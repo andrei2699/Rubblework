@@ -1,0 +1,35 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Content Media Type for JWT Strings",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/tokens/inspect": {
+      "post": {
+        "operationId": "inspectJwtToken",
+        "summary": "String property explicitly marked as application/jwt per JSON Schema Draft 2020-12",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [ "signedToken" ],
+                "properties": {
+                  "signedToken": {
+                    "type": "string",
+                    "contentMediaType": "application/jwt"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Token valid" }
+        }
+      }
+    }
+  }
+}

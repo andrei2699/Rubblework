@@ -1,0 +1,57 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Nullable Query and Header Parameters",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/search": {
+      "get": {
+        "operationId": "searchWithNullableParameters",
+        "parameters": [
+          {
+            "name": "filterKeyword",
+            "in": "query",
+            "required": false,
+            "description": "Nullable string query parameter using type array",
+            "schema": {
+              "type": [ "string", "null" ]
+            }
+          },
+          {
+            "name": "maxAge",
+            "in": "query",
+            "required": false,
+            "description": "Nullable integer query parameter",
+            "schema": {
+              "type": [ "integer", "null" ]
+            }
+          },
+          {
+            "name": "includeArchived",
+            "in": "query",
+            "required": false,
+            "description": "Nullable boolean query parameter",
+            "schema": {
+              "type": [ "boolean", "null" ]
+            }
+          },
+          {
+            "name": "X-Client-Session",
+            "in": "header",
+            "required": false,
+            "description": "Nullable custom header parameter",
+            "schema": {
+              "type": [ "string", "null" ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Search executed"
+          }
+        }
+      }
+    }
+  }
+}

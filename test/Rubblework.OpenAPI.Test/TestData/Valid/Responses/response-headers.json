@@ -1,0 +1,37 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Response Headers",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/items": {
+      "post": {
+        "operationId": "createItem",
+        "responses": {
+          "201": {
+            "description": "Created item with response headers",
+            "headers": {
+              "Location": {
+                "description": "URI of the created item",
+                "schema": { "type": "string", "format": "uri" }
+              },
+              "ETag": {
+                "description": "Entity tag for caching and concurrency control",
+                "schema": { "type": "string" }
+              },
+              "X-RateLimit-Limit": {
+                "description": "Allowed requests per minute",
+                "schema": { "type": "integer" }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "Remaining requests for window",
+                "schema": { "type": "integer" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

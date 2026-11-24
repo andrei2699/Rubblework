@@ -1,0 +1,39 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "OAuth2 Device Authorization Flow (OpenAPI 3.2)",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/smart-device/sync": {
+      "post": {
+        "operationId": "syncSmartDevice",
+        "security": [
+          {
+            "DeviceFlowOAuth": [ "device:sync" ]
+          }
+        ],
+        "responses": {
+          "200": { "description": "Device synced" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "DeviceFlowOAuth": {
+        "type": "oauth2",
+        "description": "OAuth 2.0 Device Authorization Grant per RFC 8628",
+        "flows": {
+          "deviceAuthorization": {
+            "deviceAuthorizationUrl": "https://auth.example.com/oauth/device/code",
+            "tokenUrl": "https://auth.example.com/oauth/token",
+            "scopes": {
+              "device:sync": "Allows IoT device state synchronization"
+            }
+          }
+        }
+      }
+    }
+  }
+}

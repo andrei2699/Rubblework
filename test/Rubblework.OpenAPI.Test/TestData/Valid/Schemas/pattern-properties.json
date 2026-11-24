@@ -1,0 +1,33 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Pattern Properties Validation in Schemas",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/dynamic/pattern-keys": {
+      "post": {
+        "operationId": "submitPatternKeys",
+        "summary": "Validates dictionary keys matching specific regular expressions",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "patternProperties": {
+                  "^S_": { "type": "string", "description": "Keys starting with S_ must have string values" },
+                  "^I_": { "type": "integer", "description": "Keys starting with I_ must have integer values" }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Pattern validated" }
+        }
+      }
+    }
+  }
+}

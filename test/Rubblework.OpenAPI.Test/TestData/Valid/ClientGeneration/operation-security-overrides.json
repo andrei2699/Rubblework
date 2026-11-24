@@ -1,0 +1,63 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Endpoint Security Overrides for Client Generation",
+    "version": "1.0.0"
+  },
+  "security": [
+    {
+      "BearerAuth": []
+    }
+  ],
+  "paths": {
+    "/public/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Public endpoint overrides global security with empty array",
+        "security": [],
+        "responses": {
+          "200": { "description": "Healthy" }
+        }
+      }
+    },
+    "/admin/metrics": {
+      "get": {
+        "operationId": "getMetrics",
+        "summary": "Requires both API key and OAuth2 admin scope",
+        "security": [
+          {
+            "ApiKeyAuth": [],
+            "OAuth2": [ "metrics:read" ]
+          }
+        ],
+        "responses": {
+          "200": { "description": "Metrics data" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "name": "X-API-KEY",
+        "in": "header"
+      },
+      "OAuth2": {
+        "type": "oauth2",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://auth.example.com/token",
+            "scopes": {
+              "metrics:read": "Read internal metrics"
+            }
+          }
+        }
+      }
+    }
+  }
+}

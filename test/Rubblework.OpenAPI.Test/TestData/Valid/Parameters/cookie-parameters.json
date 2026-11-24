@@ -1,0 +1,33 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Dedicated Cookie Parameter Handling",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/user/session": {
+      "get": {
+        "operationId": "getSessionData",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": true,
+            "description": "Session tracking token in Cookie header",
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "preferences_theme",
+            "in": "cookie",
+            "required": false,
+            "schema": { "type": "string", "enum": [ "light", "dark", "system" ] }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Session valid" },
+          "401": { "description": "Unauthorized" }
+        }
+      }
+    }
+  }
+}

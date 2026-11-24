@@ -1,0 +1,36 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Wildcard Media Types (*/*, application/*)",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/blobs/{blobId}": {
+      "get": {
+        "operationId": "getRawBlob",
+        "summary": "Returns arbitrary content type using wildcard media types",
+        "parameters": [
+          {
+            "name": "blobId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Arbitrary media payload",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

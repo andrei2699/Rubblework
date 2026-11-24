@@ -1,0 +1,57 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Unevaluated Properties and Items (Draft 2020-12)",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/strict-payload": {
+      "post": {
+        "operationId": "submitStrictPayload",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StrictComposition"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "OK" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BaseComponent": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" }
+        }
+      },
+      "StrictComposition": {
+        "allOf": [
+          { "$ref": "#/components/schemas/BaseComponent" },
+          {
+            "type": "object",
+            "properties": {
+              "extraDetail": { "type": "string" }
+            }
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "StrictTuple": {
+        "type": "array",
+        "prefixItems": [
+          { "type": "string" },
+          { "type": "integer" }
+        ],
+        "unevaluatedItems": false
+      }
+    }
+  }
+}

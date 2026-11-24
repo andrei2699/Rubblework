@@ -1,0 +1,19 @@
+{
+  "openapi": "3.2.0",
+  "$self": "https://api.example.com/openapi/v3.2/spec.json",
+  "jsonSchemaDialect": "https://spec.openapis.org/oas/3.1/dialect/base",
+  "info": {
+    "title": "Document Level $self and jsonSchemaDialect Specification",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/version": {
+      "get": {
+        "operationId": "getVersion",
+        "responses": {
+          "200": { "description": "Version details" }
+        }
+      }
+    }
+  }
+}

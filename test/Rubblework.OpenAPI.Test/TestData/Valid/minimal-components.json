@@ -1,0 +1,8 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Minimal OpenAPI 3.2 with Components",
+    "version": "1.0.0"
+  },
+  "components": {}
+}

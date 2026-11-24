@@ -1,0 +1,37 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Nullable Positional Tuple Items",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/tuple/nullable": {
+      "get": {
+        "operationId": "getNullableTuple",
+        "responses": {
+          "200": {
+            "description": "Tuple where first element is string or null, and second element is integer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": [ "string", "null" ],
+                      "description": "Optional label"
+                    },
+                    {
+                      "type": "integer",
+                      "description": "Required metric count"
+                    }
+                  ],
+                  "items": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

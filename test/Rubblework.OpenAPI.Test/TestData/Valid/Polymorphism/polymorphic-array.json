@@ -1,0 +1,95 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Polymorphic Array Collection",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/events": {
+      "post": {
+        "operationId": "publishEventBatch",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [ "batchId", "events" ],
+                "properties": {
+                  "batchId": { "type": "string", "format": "uuid" },
+                  "events": {
+                    "type": "array",
+                    "items": {
+                      "oneOf": [
+                        { "$ref": "#/components/schemas/ClickEvent" },
+                        { "$ref": "#/components/schemas/HoverEvent" },
+                        { "$ref": "#/components/schemas/SubmitEvent" }
+                      ],
+                      "discriminator": {
+                        "propertyName": "eventType"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": { "description": "Batch accepted" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BaseEvent": {
+        "type": "object",
+        "required": [ "eventType", "timestamp" ],
+        "properties": {
+          "eventType": { "type": "string" },
+          "timestamp": { "type": "string", "format": "date-time" }
+        }
+      },
+      "ClickEvent": {
+        "allOf": [
+          { "$ref": "#/components/schemas/BaseEvent" },
+          {
+            "type": "object",
+            "required": [ "x", "y", "button" ],
+            "properties": {
+              "x": { "type": "integer" },
+              "y": { "type": "integer" },
+              "button": { "type": "string", "enum": [ "left", "right", "middle" ] }
+            }
+          }
+        ]
+      },
+      "HoverEvent": {
+        "allOf": [
+          { "$ref": "#/components/schemas/BaseEvent" },
+          {
+            "type": "object",
+            "required": [ "targetElementId", "durationMs" ],
+            "properties": {
+              "targetElementId": { "type": "string" },
+              "durationMs": { "type": "integer" }
+            }
+          }
+        ]
+      },
+      "SubmitEvent": {
+        "allOf": [
+          { "$ref": "#/components/schemas/BaseEvent" },
+          {
+            "type": "object",
+            "required": [ "formId" ],
+            "properties": {
+              "formId": { "type": "string" }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Conditional Validation with if, then, else",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/addresses": {
+      "post": {
+        "operationId": "validateAddress",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [ "country", "postalCode", "street" ],
+                "properties": {
+                  "country": { "type": "string", "enum": [ "US", "CA", "UK" ] },
+                  "street": { "type": "string" },
+                  "postalCode": { "type": "string" }
+                },
+                "if": {
+                  "properties": { "country": { "const": "US" } }
+                },
+                "then": {
+                  "properties": {
+                    "postalCode": {
+                      "pattern": "^[0-9]{5}(-[0-9]{4})?$"
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "postalCode": {
+                      "minLength": 3,
+                      "maxLength": 10
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Address accepted" }
+        }
+      }
+    }
+  }
+}

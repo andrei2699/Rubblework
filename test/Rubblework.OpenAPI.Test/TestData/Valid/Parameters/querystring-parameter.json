@@ -1,0 +1,31 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "OpenAPI 3.2 Querystring Parameter",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/filter": {
+      "get": {
+        "operationId": "filterData",
+        "parameters": [
+          {
+            "name": "qs",
+            "in": "querystring",
+            "description": "OpenAPI 3.2 full querystring object representation",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "term": { "type": "string" },
+                "page": { "type": "integer" }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Filtered results" }
+        }
+      }
+    }
+  }
+}

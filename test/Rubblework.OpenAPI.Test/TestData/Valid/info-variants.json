@@ -1,0 +1,21 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Comprehensive Info Object Example",
+    "summary": "Demonstrating all fields in Info object",
+    "description": "Extended markdown description of the API service.",
+    "termsOfService": "https://example.com/terms",
+    "contact": {
+      "name": "API Platform Support Team",
+      "url": "https://example.com/support",
+      "email": "platform-support@example.com"
+    },
+    "license": {
+      "name": "Apache 2.0",
+      "identifier": "Apache-2.0",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0.html"
+    },
+    "version": "2.4.1"
+  },
+  "paths": {}
+}

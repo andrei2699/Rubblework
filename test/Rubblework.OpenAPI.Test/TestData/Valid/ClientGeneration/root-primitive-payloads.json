@@ -1,0 +1,46 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Top-Level Primitive Payloads in JSON",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/users/{id}/status": {
+      "put": {
+        "operationId": "updateUserStatusDirectString",
+        "summary": "Request body is a raw JSON string like \"active\", returning a boolean like true",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string",
+                "enum": [ "Active", "Inactive", "Suspended" ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returns boolean success flag directly",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

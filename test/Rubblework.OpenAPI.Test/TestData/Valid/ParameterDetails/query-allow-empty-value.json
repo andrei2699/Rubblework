@@ -1,0 +1,29 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Query Parameter with allowEmptyValue",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/records": {
+      "get": {
+        "operationId": "getRecords",
+        "summary": "Flag query parameters sent without value (?includeDeleted)",
+        "parameters": [
+          {
+            "name": "includeDeleted",
+            "in": "query",
+            "required": false,
+            "allowEmptyValue": true,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Records list" }
+        }
+      }
+    }
+  }
+}

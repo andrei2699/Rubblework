@@ -1,0 +1,53 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Different Response Schemas per Content-Type",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/analytics/dataset": {
+      "get": {
+        "operationId": "getDataset",
+        "summary": "JSON returns structured tree DTO, CSV returns plain string, PDF returns binary stream",
+        "responses": {
+          "200": {
+            "description": "Dataset formatted according to client Accept header",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JsonDatasetModel"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "JsonDatasetModel": {
+        "type": "object",
+        "required": [ "datasetId", "records" ],
+        "properties": {
+          "datasetId": { "type": "string", "format": "uuid" },
+          "records": {
+            "type": "array",
+            "items": { "type": "object" }
+          }
+        }
+      }
+    }
+  }
+}

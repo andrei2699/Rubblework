@@ -1,0 +1,45 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Numeric and Integer Types",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/numbers": {
+      "get": {
+        "operationId": "getNumbers",
+        "responses": {
+          "200": {
+            "description": "Collection of numeric types with bounds and constraints",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "plainInt": { "type": "integer" },
+                    "int32": { "type": "integer", "format": "int32" },
+                    "int64": { "type": "integer", "format": "int64" },
+                    "plainNumber": { "type": "number" },
+                    "float": { "type": "number", "format": "float" },
+                    "double": { "type": "number", "format": "double" },
+                    "boundedInt": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100,
+                      "multipleOf": 5
+                    },
+                    "exclusiveBoundedNumber": {
+                      "type": "number",
+                      "exclusiveMinimum": 0.0,
+                      "exclusiveMaximum": 1.0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

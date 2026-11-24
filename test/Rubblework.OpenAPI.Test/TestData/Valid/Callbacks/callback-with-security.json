@@ -1,0 +1,68 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Callback with Security and Client Auth Headers",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/secure-subscriptions": {
+      "post": {
+        "operationId": "createSecureSubscription",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [ "callbackUrl" ],
+                "properties": {
+                  "callbackUrl": { "type": "string", "format": "uri" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Subscription established" }
+        },
+        "callbacks": {
+          "authenticatedCallback": {
+            "{$request.body#/callbackUrl}": {
+              "post": {
+                "summary": "Callback with Bearer token authentication",
+                "security": [
+                  {
+                    "CallbackBearerAuth": []
+                  }
+                ],
+                "requestBody": {
+                  "required": true,
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "object",
+                        "properties": { "event": { "type": "string" } }
+                      }
+                    }
+                  }
+                },
+                "responses": {
+                  "200": { "description": "Authenticated callback accepted" }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "CallbackBearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}

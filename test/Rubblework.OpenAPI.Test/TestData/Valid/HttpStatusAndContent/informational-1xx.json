@@ -1,0 +1,31 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "1XX Informational Status Codes",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/websocket/connect": {
+      "get": {
+        "operationId": "upgradeWebSocket",
+        "summary": "Upgrade connection to WebSocket protocol",
+        "responses": {
+          "101": {
+            "description": "Switching Protocols to WebSocket",
+            "headers": {
+              "Upgrade": {
+                "schema": { "type": "string", "example": "websocket" }
+              },
+              "Connection": {
+                "schema": { "type": "string", "example": "Upgrade" }
+              },
+              "Sec-WebSocket-Accept": {
+                "schema": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

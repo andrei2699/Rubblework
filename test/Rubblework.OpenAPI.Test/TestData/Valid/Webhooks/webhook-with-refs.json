@@ -1,0 +1,45 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Webhooks Referencing Components",
+    "version": "1.0.0"
+  },
+  "webhooks": {
+    "invoiceIssued": {
+      "post": {
+        "operationId": "onInvoiceIssued",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/InvoiceNotificationBody"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/StandardAckResponse"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "requestBodies": {
+      "InvoiceNotificationBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "invoiceId": { "type": "string" },
+                "total": { "type": "number" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "StandardAckResponse": {
+        "description": "Event acknowledged successfully"
+      }
+    }
+  }
+}

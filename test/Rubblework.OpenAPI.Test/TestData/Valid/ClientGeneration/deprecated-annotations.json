@@ -1,0 +1,62 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Deprecated Operations, Parameters, and Properties",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/legacy/search": {
+      "get": {
+        "operationId": "legacySearch",
+        "deprecated": true,
+        "summary": "Deprecated search operation",
+        "parameters": [
+          {
+            "name": "legacyFilter",
+            "in": "query",
+            "deprecated": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "currentFilter",
+            "in": "query",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns search response with deprecated fields",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResultDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SearchResultDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "deprecatedTotal": {
+            "type": "integer",
+            "deprecated": true,
+            "description": "Deprecated total count, use totalCount instead"
+          },
+          "totalCount": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  }
+}

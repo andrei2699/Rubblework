@@ -1,0 +1,48 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Query Parameter Defined with Content Object Instead of Schema",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/advanced-query": {
+      "get": {
+        "operationId": "searchWithJsonQueryParam",
+        "summary": "Parameter serialized as a JSON string in query string (?criteria={...})",
+        "parameters": [
+          {
+            "name": "criteria",
+            "in": "query",
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchCriteriaDto"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": { "description": "OK" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SearchCriteriaDto": {
+        "type": "object",
+        "required": [ "keyword" ],
+        "properties": {
+          "keyword": { "type": "string" },
+          "minScore": { "type": "number" },
+          "tags": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

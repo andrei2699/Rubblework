@@ -1,0 +1,44 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Property Names and Contains Constraints (Draft 2020-12)",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/containers": {
+      "post": {
+        "operationId": "validateContainerConstraints",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "snakeCaseMap": {
+                    "type": "object",
+                    "propertyNames": {
+                      "pattern": "^[a-z]+(_[a-z]+)*$"
+                    },
+                    "additionalProperties": { "type": "string" }
+                  },
+                  "listContainingAdmin": {
+                    "type": "array",
+                    "items": { "type": "string" },
+                    "contains": {
+                      "const": "admin"
+                    },
+                    "minContains": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Container validated" }
+        }
+      }
+    }
+  }
+}

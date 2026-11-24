@@ -1,0 +1,43 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "HTTP 429 Too Many Requests with Retry-After Header",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/metered/resource": {
+      "get": {
+        "operationId": "getMeteredResource",
+        "summary": "Rate-limited endpoint returning 429 with retry backoff instructions",
+        "responses": {
+          "200": { "description": "OK" },
+          "429": {
+            "description": "Too Many Requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": { "type": "integer" }
+              },
+              "X-RateLimit-Reset": {
+                "description": "Unix epoch timestamp when quota resets",
+                "schema": { "type": "integer" }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [ "message", "retryAfterSeconds" ],
+                  "properties": {
+                    "message": { "type": "string" },
+                    "retryAfterSeconds": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "HTTP 304 Not Modified Caching Response",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/config/manifest": {
+      "get": {
+        "operationId": "getManifest",
+        "summary": "Returns 200 with data or 304 with empty body if ETag matches If-None-Match",
+        "parameters": [
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Manifest data with fresh ETag",
+            "headers": {
+              "ETag": { "schema": { "type": "string" } }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "version": { "type": "string" } }
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified - Client cache is valid, no body returned",
+            "headers": {
+              "ETag": { "schema": { "type": "string" } }
+            }
+          }
+        }
+      }
+    }
+  }
+}

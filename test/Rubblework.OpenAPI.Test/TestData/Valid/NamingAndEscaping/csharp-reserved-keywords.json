@@ -1,0 +1,70 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Language and C# Reserved Keywords as Identifiers",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/keywords": {
+      "post": {
+        "operationId": "submitKeywords",
+        "parameters": [
+          {
+            "name": "params",
+            "in": "query",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "default",
+            "in": "header",
+            "schema": { "type": "boolean" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReservedKeywordEntity"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Echoes reserved keywords",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservedKeywordEntity"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ReservedKeywordEntity": {
+        "type": "object",
+        "required": [ "class", "namespace", "event" ],
+        "properties": {
+          "class": { "type": "string" },
+          "namespace": { "type": "string" },
+          "event": { "type": "string" },
+          "object": { "type": "string" },
+          "string": { "type": "string" },
+          "int": { "type": "integer" },
+          "checked": { "type": "boolean" },
+          "fixed": { "type": "number" },
+          "base": { "type": "string" },
+          "void": { "type": "boolean" },
+          "override": { "type": "string" },
+          "return": { "type": "string" }
+        }
+      }
+    }
+  }
+}

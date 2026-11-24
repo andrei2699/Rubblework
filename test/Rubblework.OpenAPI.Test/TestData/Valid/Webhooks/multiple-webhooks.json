@@ -1,0 +1,54 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Multiple Webhook Subscriptions",
+    "version": "1.0.0"
+  },
+  "webhooks": {
+    "userRegistered": {
+      "post": {
+        "operationId": "onUserRegistered",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "userId": { "type": "string" },
+                  "email": { "type": "string", "format": "email" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Webhook received" }
+        }
+      }
+    },
+    "paymentSucceeded": {
+      "post": {
+        "operationId": "onPaymentSucceeded",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "transactionId": { "type": "string" },
+                  "amount": { "type": "number" },
+                  "currency": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Payment webhook processed" }
+        }
+      }
+    }
+  }
+}

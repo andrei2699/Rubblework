@@ -1,0 +1,40 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "OAuth2 Server Metadata Discovery (OpenAPI 3.2)",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/secure/profile": {
+      "get": {
+        "operationId": "getSecureProfile",
+        "security": [
+          {
+            "OAuthWithMetadata": [ "read:profile" ]
+          }
+        ],
+        "responses": {
+          "200": { "description": "Profile data" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "OAuthWithMetadata": {
+        "type": "oauth2",
+        "description": "OAuth 2.0 scheme linking RFC 8414 server metadata discovery",
+        "oauth2MetadataUrl": "https://auth.example.com/.well-known/oauth-authorization-server",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://auth.example.com/oauth/authorize",
+            "tokenUrl": "https://auth.example.com/oauth/token",
+            "scopes": {
+              "read:profile": "Read user profile"
+            }
+          }
+        }
+      }
+    }
+  }
+}

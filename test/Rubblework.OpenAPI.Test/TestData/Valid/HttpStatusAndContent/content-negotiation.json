@@ -1,0 +1,49 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Content Negotiation with Multiple Media Types",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/reports/summary": {
+      "get": {
+        "operationId": "getSummaryReport",
+        "summary": "Client specifies format via Accept header (json, xml, or csv)",
+        "responses": {
+          "200": {
+            "description": "Report rendered in requested format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportData"
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportData"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ReportData": {
+        "type": "object",
+        "required": [ "generatedAt", "totalCount" ],
+        "properties": {
+          "generatedAt": { "type": "string", "format": "date-time" },
+          "totalCount": { "type": "integer" }
+        }
+      }
+    }
+  }
+}

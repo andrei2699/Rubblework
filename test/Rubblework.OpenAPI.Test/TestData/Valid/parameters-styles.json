@@ -1,0 +1,87 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Parameter Serialization Styles",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/items/{itemId}": {
+      "parameters": [
+        {
+          "name": "itemId",
+          "in": "path",
+          "required": true,
+          "description": "Path parameter with simple style",
+          "style": "simple",
+          "explode": false,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "getItems",
+        "parameters": [
+          {
+            "name": "filter",
+            "in": "query",
+            "required": false,
+            "style": "deepObject",
+            "explode": true,
+            "allowReserved": false,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "category": { "type": "string" },
+                "minPrice": { "type": "number" }
+              }
+            }
+          },
+          {
+            "name": "tags",
+            "in": "query",
+            "style": "pipeDelimited",
+            "explode": false,
+            "schema": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "style": "spaceDelimited",
+            "explode": false,
+            "schema": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          },
+          {
+            "name": "X-Request-Trace",
+            "in": "header",
+            "required": false,
+            "deprecated": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sessionId",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful retrieval"
+          }
+        }
+      }
+    }
+  }
+}

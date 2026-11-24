@@ -1,0 +1,41 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Parameters Sharing Identical Name Across Different Locations",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/departments/{id}/employees": {
+      "get": {
+        "operationId": "getDepartmentEmployees",
+        "summary": "Parameter named 'id' exists simultaneously in path and in query",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Department identifier in path segment",
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": false,
+            "description": "Employee identifier in query parameter to filter by",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "in": "header",
+            "required": false,
+            "description": "Tracing identifier in header",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Employee list" }
+        }
+      }
+    }
+  }
+}

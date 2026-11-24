@@ -1,0 +1,111 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Nullable Fields in Request Body",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/users/profile": {
+      "put": {
+        "operationId": "updateUserProfile",
+        "summary": "Update user profile with explicit null support for clearing values",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserProfileRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Profile updated" }
+        }
+      }
+    },
+    "/users/notes": {
+      "post": {
+        "operationId": "setOptionalNotes",
+        "summary": "Entire request payload can be an object or explicit null",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  { "$ref": "#/components/schemas/UserNote" },
+                  { "type": "null" }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": { "description": "Notes updated" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "UpdateUserProfileRequest": {
+        "type": "object",
+        "required": [ "userId" ],
+        "properties": {
+          "userId": { "type": "string", "format": "uuid" },
+          "middleName": {
+            "description": "Nullable string: null means explicitly clear middle name",
+            "type": [ "string", "null" ]
+          },
+          "birthYear": {
+            "description": "Nullable integer",
+            "type": [ "integer", "null" ]
+          },
+          "creditLimit": {
+            "description": "Nullable number",
+            "type": [ "number", "null" ]
+          },
+          "marketingOptIn": {
+            "description": "Nullable boolean",
+            "type": [ "boolean", "null" ]
+          },
+          "emergencyContact": {
+            "description": "Nullable complex object reference",
+            "oneOf": [
+              { "$ref": "#/components/schemas/ContactInfo" },
+              { "type": "null" }
+            ]
+          },
+          "nicknames": {
+            "description": "Nullable array of non-null strings",
+            "type": [ "array", "null" ],
+            "items": { "type": "string" }
+          },
+          "favoriteColors": {
+            "description": "Non-null array containing nullable string items",
+            "type": "array",
+            "items": {
+              "type": [ "string", "null" ]
+            }
+          }
+        }
+      },
+      "ContactInfo": {
+        "type": "object",
+        "required": [ "name", "phone" ],
+        "properties": {
+          "name": { "type": "string" },
+          "phone": { "type": "string" }
+        }
+      },
+      "UserNote": {
+        "type": "object",
+        "required": [ "content" ],
+        "properties": {
+          "content": { "type": "string" }
+        }
+      }
+    }
+  }
+}

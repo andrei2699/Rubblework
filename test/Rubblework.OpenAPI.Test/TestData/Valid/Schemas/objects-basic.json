@@ -1,0 +1,35 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Basic Object Schemas",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/profiles": {
+      "get": {
+        "operationId": "getUserProfile",
+        "responses": {
+          "200": {
+            "description": "User profile with required and optional properties",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [ "id", "username", "email" ],
+                  "properties": {
+                    "id": { "type": "string", "format": "uuid" },
+                    "username": { "type": "string", "minLength": 3, "maxLength": 50 },
+                    "email": { "type": "string", "format": "email" },
+                    "displayName": { "type": "string" },
+                    "age": { "type": "integer", "minimum": 0 },
+                    "createdAt": { "type": "string", "format": "date-time" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

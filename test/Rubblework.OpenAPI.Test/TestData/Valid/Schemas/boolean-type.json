@@ -1,0 +1,30 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Boolean Type",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/flags": {
+      "get": {
+        "operationId": "getFlag",
+        "responses": {
+          "200": {
+            "description": "Returns boolean values",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "isEnabled": { "type": "boolean", "default": true },
+                    "hasPermission": { "type": "boolean" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

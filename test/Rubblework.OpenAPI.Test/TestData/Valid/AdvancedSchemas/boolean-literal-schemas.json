@@ -1,0 +1,39 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Boolean Literal Schemas (true and false as schemas)",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/validation/boolean-schemas": {
+      "post": {
+        "operationId": "validateBooleanSchemas",
+        "summary": "Demonstrates true (accept anything) and false (forbid/reject) schemas",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "anythingAllowed": true,
+                  "closedTuple": {
+                    "type": "array",
+                    "prefixItems": [
+                      { "type": "string" }
+                    ],
+                    "items": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Validated" }
+        }
+      }
+    }
+  }
+}

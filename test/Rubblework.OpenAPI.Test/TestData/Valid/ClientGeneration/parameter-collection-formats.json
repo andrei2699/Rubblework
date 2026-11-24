@@ -1,0 +1,63 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Query Array Collection Formats and Styles",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/data/export": {
+      "get": {
+        "operationId": "exportData",
+        "parameters": [
+          {
+            "name": "csvIds",
+            "in": "query",
+            "description": "Form explode=false produces comma-separated values (id=1,2,3)",
+            "style": "form",
+            "explode": false,
+            "schema": {
+              "type": "array",
+              "items": { "type": "integer" }
+            }
+          },
+          {
+            "name": "multiStatus",
+            "in": "query",
+            "description": "Form explode=true produces multiple query parameters (status=A&status=B)",
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          },
+          {
+            "name": "spaceFields",
+            "in": "query",
+            "description": "spaceDelimited produces space-separated values",
+            "style": "spaceDelimited",
+            "explode": false,
+            "schema": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          },
+          {
+            "name": "pipeTags",
+            "in": "query",
+            "description": "pipeDelimited produces pipe-separated values",
+            "style": "pipeDelimited",
+            "explode": false,
+            "schema": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Data exported" }
+        }
+      }
+    }
+  }
+}

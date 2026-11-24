@@ -1,0 +1,68 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Dynamic and Nested Dictionaries",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/dictionaries/dynamic": {
+      "get": {
+        "operationId": "getDynamicDictionaries",
+        "responses": {
+          "200": {
+            "description": "Various dictionary and map representations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DictionaryCollection"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DictionaryCollection": {
+        "type": "object",
+        "properties": {
+          "stringToStringMap": {
+            "type": "object",
+            "additionalProperties": { "type": "string" }
+          },
+          "stringToUntypedMap": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "stringToEmptySchemaMap": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "stringToListOfStringsMap": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          },
+          "stringToListOfObjectsMap": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": { "type": "object" }
+            }
+          },
+          "nestedStringMap": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

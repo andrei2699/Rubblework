@@ -1,0 +1,60 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Schema Composition with allOf",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/extended-entities": {
+      "get": {
+        "operationId": "getExtendedEntity",
+        "responses": {
+          "200": {
+            "description": "Combined entity using allOf composition",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditedResource"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BaseEntity": {
+        "type": "object",
+        "required": [ "id" ],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" }
+        }
+      },
+      "AuditInfo": {
+        "type": "object",
+        "required": [ "createdAt", "createdBy" ],
+        "properties": {
+          "createdAt": { "type": "string", "format": "date-time" },
+          "createdBy": { "type": "string" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "AuditedResource": {
+        "allOf": [
+          { "$ref": "#/components/schemas/BaseEntity" },
+          { "$ref": "#/components/schemas/AuditInfo" },
+          {
+            "type": "object",
+            "required": [ "name" ],
+            "properties": {
+              "name": { "type": "string" },
+              "description": { "type": "string" }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

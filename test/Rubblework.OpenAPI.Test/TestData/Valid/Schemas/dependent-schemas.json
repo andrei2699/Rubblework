@@ -1,0 +1,37 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Dependent Required and Dependent Schemas",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/checkout": {
+      "post": {
+        "operationId": "checkout",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [ "orderId" ],
+                "properties": {
+                  "orderId": { "type": "string" },
+                  "creditCard": { "type": "string" },
+                  "billingPostalCode": { "type": "string" },
+                  "billingCountry": { "type": "string" }
+                },
+                "dependentRequired": {
+                  "creditCard": [ "billingPostalCode", "billingCountry" ]
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Checkout processed" }
+        }
+      }
+    }
+  }
+}

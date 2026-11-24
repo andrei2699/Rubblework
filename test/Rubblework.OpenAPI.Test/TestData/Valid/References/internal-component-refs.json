@@ -1,0 +1,55 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Local Component References",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/accounts/{accountId}": {
+      "get": {
+        "operationId": "getAccount",
+        "parameters": [
+          { "$ref": "#/components/parameters/AccountIdParam" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Account found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Account" }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "AccountIdParam": {
+        "name": "accountId",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "string", "format": "uuid" }
+      }
+    },
+    "schemas": {
+      "Account": {
+        "type": "object",
+        "required": [ "id", "accountNumber" ],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "accountNumber": { "type": "string" }
+        }
+      }
+    },
+    "responses": {
+      "NotFoundResponse": {
+        "description": "Resource not found"
+      }
+    }
+  }
+}

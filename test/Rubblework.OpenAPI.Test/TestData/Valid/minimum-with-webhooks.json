@@ -1,0 +1,8 @@
+{
+  "openapi": "3.2",
+  "info": {
+    "title": "Spec",
+    "version": "1.0.0"
+  },
+  "webhooks": {}
+}

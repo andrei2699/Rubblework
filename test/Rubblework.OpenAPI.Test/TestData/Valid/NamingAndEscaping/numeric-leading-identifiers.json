@@ -1,0 +1,52 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Leading Numeric Identifiers",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/numeric-identifiers": {
+      "post": {
+        "operationId": "handleNumericIdentifiers",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NumericPrefixEntity"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Response with numeric leading fields",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NumericPrefixEntity"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "NumericPrefixEntity": {
+        "type": "object",
+        "properties": {
+          "1stAddress": { "type": "string" },
+          "2ndContact": { "type": "string" },
+          "2faEnabled": { "type": "boolean" },
+          "3dSecureStatus": {
+            "type": "string",
+            "enum": [ "3DS_SUCCESS", "3DS_FAILED", "2FACTOR_REQUIRED" ]
+          }
+        }
+      }
+    }
+  }
+}

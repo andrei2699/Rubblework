@@ -1,0 +1,43 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Objects with Additional Properties",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/dictionaries": {
+      "get": {
+        "operationId": "getDictionaries",
+        "responses": {
+          "200": {
+            "description": "Dictionary and open-ended objects",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "metadata": {
+                      "type": "object",
+                      "additionalProperties": { "type": "string" }
+                    },
+                    "strictObject": {
+                      "type": "object",
+                      "properties": {
+                        "id": { "type": "string" }
+                      },
+                      "additionalProperties": false
+                    },
+                    "freeForm": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Recursive Self-Referencing Schema",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/categories/tree": {
+      "get": {
+        "operationId": "getCategoryTree",
+        "responses": {
+          "200": {
+            "description": "Hierarchical category tree",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryNode"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CategoryNode": {
+        "type": "object",
+        "required": [ "id", "name" ],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryNode"
+            }
+          }
+        }
+      }
+    }
+  }
+}

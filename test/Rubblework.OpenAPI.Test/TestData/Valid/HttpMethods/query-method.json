@@ -1,0 +1,71 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Single Focused OpenAPI 3.2 QUERY Method",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/items/search": {
+      "query": {
+        "operationId": "queryItems",
+        "summary": "Execute safe idempotent query with payload",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemSearchCriteria"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Search query result collection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemSearchResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ItemSearchCriteria": {
+        "type": "object",
+        "required": [ "query" ],
+        "properties": {
+          "query": { "type": "string" },
+          "maxPrice": { "type": "number" },
+          "tags": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      },
+      "ItemSearchResult": {
+        "type": "object",
+        "required": [ "total", "results" ],
+        "properties": {
+          "total": { "type": "integer" },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [ "id", "name" ],
+              "properties": {
+                "id": { "type": "string" },
+                "name": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Callback with Response Runtime Expression",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/transfers": {
+      "post": {
+        "operationId": "initiateTransfer",
+        "responses": {
+          "201": {
+            "description": "Transfer initiated",
+            "headers": {
+              "Location": {
+                "schema": { "type": "string", "format": "uri" }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [ "transferId", "statusCallbackEndpoint" ],
+                  "properties": {
+                    "transferId": { "type": "string", "format": "uuid" },
+                    "statusCallbackEndpoint": { "type": "string", "format": "uri" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "callbacks": {
+          "transferStatusUpdated": {
+            "{$response.body#/statusCallbackEndpoint}": {
+              "post": {
+                "summary": "Notifies status changes to endpoint returned in initial response body",
+                "requestBody": {
+                  "required": true,
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "object",
+                        "required": [ "transferId", "newStatus" ],
+                        "properties": {
+                          "transferId": { "type": "string" },
+                          "newStatus": { "type": "string" }
+                        }
+                      }
+                    }
+                  }
+                },
+                "responses": {
+                  "200": { "description": "OK" }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

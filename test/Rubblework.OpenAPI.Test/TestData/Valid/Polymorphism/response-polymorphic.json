@@ -1,0 +1,92 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Polymorphic Response Body",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/transactions/{transactionId}": {
+      "get": {
+        "operationId": "getTransaction",
+        "parameters": [
+          {
+            "name": "transactionId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Transaction can be Sale, Refund, or Authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "TransactionResult": {
+        "type": "object",
+        "required": [ "transactionKind", "id", "amount" ],
+        "properties": {
+          "transactionKind": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "amount": { "type": "number" }
+        },
+        "discriminator": {
+          "propertyName": "transactionKind",
+          "mapping": {
+            "sale": "#/components/schemas/SaleTransaction",
+            "refund": "#/components/schemas/RefundTransaction",
+            "auth": "#/components/schemas/AuthorizationTransaction"
+          }
+        }
+      },
+      "SaleTransaction": {
+        "allOf": [
+          { "$ref": "#/components/schemas/TransactionResult" },
+          {
+            "type": "object",
+            "required": [ "invoiceNumber" ],
+            "properties": {
+              "invoiceNumber": { "type": "string" }
+            }
+          }
+        ]
+      },
+      "RefundTransaction": {
+        "allOf": [
+          { "$ref": "#/components/schemas/TransactionResult" },
+          {
+            "type": "object",
+            "required": [ "originalSaleId", "reason" ],
+            "properties": {
+              "originalSaleId": { "type": "string", "format": "uuid" },
+              "reason": { "type": "string" }
+            }
+          }
+        ]
+      },
+      "AuthorizationTransaction": {
+        "allOf": [
+          { "$ref": "#/components/schemas/TransactionResult" },
+          {
+            "type": "object",
+            "required": [ "expiresAt" ],
+            "properties": {
+              "expiresAt": { "type": "string", "format": "date-time" }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Single Webhook Definition",
+    "version": "1.0.0"
+  },
+  "webhooks": {
+    "orderDispatched": {
+      "post": {
+        "operationId": "onOrderDispatched",
+        "summary": "Dispatched event sent to registered webhook URL",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [ "orderId", "trackingNumber", "dispatchedAt" ],
+                "properties": {
+                  "orderId": { "type": "string", "format": "uuid" },
+                  "trackingNumber": { "type": "string" },
+                  "carrier": { "type": "string" },
+                  "dispatchedAt": { "type": "string", "format": "date-time" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Webhook received and accepted"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Templated Server URL with Variable Enums and Defaults",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://{tenant}.api.{region}.example.com:{port}/v{version}",
+      "description": "Multi-tenant regional cluster",
+      "variables": {
+        "tenant": {
+          "default": "customer",
+          "description": "Client tenant account subdomain"
+        },
+        "region": {
+          "enum": [ "us-east-1", "eu-west-1", "ap-southeast-1" ],
+          "default": "us-east-1",
+          "description": "Target geographic cloud region"
+        },
+        "port": {
+          "enum": [ "443", "8443" ],
+          "default": "443"
+        },
+        "version": {
+          "default": "2",
+          "description": "Major API version"
+        }
+      }
+    }
+  ],
+  "paths": {
+    "/status": {
+      "get": {
+        "operationId": "getClusterStatus",
+        "responses": {
+          "200": { "description": "Cluster is online" }
+        }
+      }
+    }
+  }
+}

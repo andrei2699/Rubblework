@@ -1,0 +1,36 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Extended String Formats (IRI, IDN Email, JSON Pointer, Regex)",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/formats/extended": {
+      "post": {
+        "operationId": "validateExtendedFormats",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "iri": { "type": "string", "format": "iri" },
+                  "iriReference": { "type": "string", "format": "iri-reference" },
+                  "idnEmail": { "type": "string", "format": "idn-email" },
+                  "idnHstname": { "type": "string", "format": "idn-hostname" },
+                  "regularExpression": { "type": "string", "format": "regex" },
+                  "jsonPointer": { "type": "string", "format": "json-pointer" },
+                  "relativeJsonPointer": { "type": "string", "format": "relative-json-pointer" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Formats validated" }
+        }
+      }
+    }
+  }
+}

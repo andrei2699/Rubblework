@@ -1,0 +1,30 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Components Parameters Collection",
+    "version": "1.0.0"
+  },
+  "paths": {},
+  "components": {
+    "parameters": {
+      "PageNumber": {
+        "name": "page",
+        "in": "query",
+        "description": "Zero-based page index",
+        "schema": { "type": "integer", "default": 0, "minimum": 0 }
+      },
+      "PageSize": {
+        "name": "size",
+        "in": "query",
+        "description": "Items count per page",
+        "schema": { "type": "integer", "default": 20, "maximum": 100 }
+      },
+      "CorrelationHeader": {
+        "name": "X-Correlation-Id",
+        "in": "header",
+        "required": true,
+        "schema": { "type": "string", "format": "uuid" }
+      }
+    }
+  }
+}

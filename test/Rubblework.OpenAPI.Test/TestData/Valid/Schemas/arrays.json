@@ -1,0 +1,42 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Arrays and Collections",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/tags": {
+      "get": {
+        "operationId": "getTags",
+        "responses": {
+          "200": {
+            "description": "Arrays of primitives and objects",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "stringList": {
+                      "type": "array",
+                      "items": { "type": "string" },
+                      "minItems": 1,
+                      "maxItems": 50,
+                      "uniqueItems": true
+                    },
+                    "matrixOfNumbers": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": { "type": "number" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

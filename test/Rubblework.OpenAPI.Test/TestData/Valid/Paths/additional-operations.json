@@ -1,0 +1,41 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "OpenAPI 3.2 Additional Operations",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/documents/{docId}": {
+      "parameters": [
+        {
+          "name": "docId",
+          "in": "path",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "get": {
+        "operationId": "getDocument",
+        "responses": {
+          "200": { "description": "Document contents" }
+        }
+      },
+      "additionalOperations": {
+        "LOCK": {
+          "operationId": "lockDocument",
+          "summary": "Acquire document lock",
+          "responses": {
+            "200": { "description": "Lock acquired" }
+          }
+        },
+        "UNLOCK": {
+          "operationId": "unlockDocument",
+          "summary": "Release document lock",
+          "responses": {
+            "204": { "description": "Lock released" }
+          }
+        }
+      }
+    }
+  }
+}

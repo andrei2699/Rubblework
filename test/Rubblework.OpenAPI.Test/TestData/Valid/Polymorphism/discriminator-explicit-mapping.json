@@ -1,0 +1,84 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Discriminator with Explicit Mapping",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/notifications": {
+      "get": {
+        "operationId": "getNotifications",
+        "responses": {
+          "200": {
+            "description": "Notifications resolved via explicit mapping table",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Notification"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Notification": {
+        "type": "object",
+        "required": [ "channel", "recipient" ],
+        "properties": {
+          "channel": { "type": "string" },
+          "recipient": { "type": "string" }
+        },
+        "discriminator": {
+          "propertyName": "channel",
+          "mapping": {
+            "email_channel": "#/components/schemas/EmailNotification",
+            "sms_channel": "#/components/schemas/SmsNotification",
+            "push_channel": "#/components/schemas/PushNotification"
+          }
+        }
+      },
+      "EmailNotification": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Notification" },
+          {
+            "type": "object",
+            "required": [ "subject", "htmlBody" ],
+            "properties": {
+              "subject": { "type": "string" },
+              "htmlBody": { "type": "string" }
+            }
+          }
+        ]
+      },
+      "SmsNotification": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Notification" },
+          {
+            "type": "object",
+            "required": [ "messageText" ],
+            "properties": {
+              "messageText": { "type": "string", "maxLength": 160 }
+            }
+          }
+        ]
+      },
+      "PushNotification": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Notification" },
+          {
+            "type": "object",
+            "required": [ "badge", "sound" ],
+            "properties": {
+              "badge": { "type": "integer" },
+              "sound": { "type": "string" }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

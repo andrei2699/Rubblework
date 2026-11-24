@@ -1,0 +1,25 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "TRACE Operation for Loopback Diagnostic",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/diagnostics/echo": {
+      "trace": {
+        "operationId": "traceRequest",
+        "summary": "TRACE method echoes the received request back to client",
+        "responses": {
+          "200": {
+            "description": "Echoed request payload",
+            "content": {
+              "message/http": {
+                "schema": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

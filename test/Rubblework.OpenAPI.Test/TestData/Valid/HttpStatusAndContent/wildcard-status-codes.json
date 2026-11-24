@@ -1,0 +1,61 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Wildcard Status Code Ranges (2XX, 4XX, 5XX)",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/operations": {
+      "post": {
+        "operationId": "executeOperation",
+        "summary": "Uses HTTP status code ranges rather than single 3-digit codes",
+        "responses": {
+          "2XX": {
+            "description": "Any 2xx success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "resultId": { "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Any 4xx client-side error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "clientErrorCode": { "type": "string" },
+                    "message": { "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Any 5xx server-side error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "serverFaultId": { "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Catch-all unexpected response"
+          }
+        }
+      }
+    }
+  }
+}

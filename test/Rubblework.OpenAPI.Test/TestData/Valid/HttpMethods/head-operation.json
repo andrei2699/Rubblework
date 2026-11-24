@@ -1,0 +1,45 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "HEAD Operation for Header Inspection",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/files/{fileId}": {
+      "head": {
+        "operationId": "checkFileHeaders",
+        "summary": "HEAD method returns only response headers without body",
+        "parameters": [
+          {
+            "name": "fileId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "File metadata in headers",
+            "headers": {
+              "Content-Length": {
+                "schema": { "type": "integer" }
+              },
+              "Content-Type": {
+                "schema": { "type": "string" }
+              },
+              "Last-Modified": {
+                "schema": { "type": "string", "format": "date-time" }
+              },
+              "ETag": {
+                "schema": { "type": "string" }
+              }
+            }
+          },
+          "404": {
+            "description": "File not found"
+          }
+        }
+      }
+    }
+  }
+}

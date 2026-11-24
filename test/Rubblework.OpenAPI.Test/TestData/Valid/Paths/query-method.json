@@ -1,0 +1,62 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "OpenAPI 3.2 QUERY Method",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/analytics/query": {
+      "query": {
+        "operationId": "executeAnalyticsQuery",
+        "summary": "Run safe idempotent analytics query with body",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [ "metrics", "dimensions", "dateRange" ],
+                "properties": {
+                  "metrics": {
+                    "type": "array",
+                    "items": { "type": "string" }
+                  },
+                  "dimensions": {
+                    "type": "array",
+                    "items": { "type": "string" }
+                  },
+                  "dateRange": {
+                    "type": "object",
+                    "required": [ "startDate", "endDate" ],
+                    "properties": {
+                      "startDate": { "type": "string", "format": "date" },
+                      "endDate": { "type": "string", "format": "date" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Analytics query dataset",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "rows": {
+                      "type": "array",
+                      "items": { "type": "object" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

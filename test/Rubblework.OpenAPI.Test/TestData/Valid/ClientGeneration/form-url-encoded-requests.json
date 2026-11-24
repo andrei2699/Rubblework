@@ -1,0 +1,52 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Form URL Encoded Request Body",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/oauth/token": {
+      "post": {
+        "operationId": "requestOAuthToken",
+        "summary": "Client sends application/x-www-form-urlencoded key-value body",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [ "grant_type", "client_id" ],
+                "properties": {
+                  "grant_type": { "type": "string", "enum": [ "client_credentials", "authorization_code" ] },
+                  "client_id": { "type": "string" },
+                  "client_secret": { "type": "string" },
+                  "scope": { "type": "string" },
+                  "code": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Token response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [ "access_token", "token_type", "expires_in" ],
+                  "properties": {
+                    "access_token": { "type": "string" },
+                    "token_type": { "type": "string" },
+                    "expires_in": { "type": "integer" },
+                    "refresh_token": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

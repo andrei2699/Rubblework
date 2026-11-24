@@ -1,0 +1,61 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Multiple 2XX Success Status Codes with Distinct Return Types",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/jobs/trigger": {
+      "post": {
+        "operationId": "triggerJobExecution",
+        "summary": "200 returns finished result, 202 returns queued job status, 204 returns no-op",
+        "responses": {
+          "200": {
+            "description": "Job completed immediately synchronously",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobCompletedResult"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Job accepted and queued for background processing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobQueuedStatus"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Job was already up to date, no content returned"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "JobCompletedResult": {
+        "type": "object",
+        "required": [ "jobId", "outputPayload" ],
+        "properties": {
+          "jobId": { "type": "string", "format": "uuid" },
+          "outputPayload": { "type": "string" }
+        }
+      },
+      "JobQueuedStatus": {
+        "type": "object",
+        "required": [ "jobId", "pollUrl" ],
+        "properties": {
+          "jobId": { "type": "string", "format": "uuid" },
+          "pollUrl": { "type": "string", "format": "uri" },
+          "estimatedDurationSeconds": { "type": "integer" }
+        }
+      }
+    }
+  }
+}

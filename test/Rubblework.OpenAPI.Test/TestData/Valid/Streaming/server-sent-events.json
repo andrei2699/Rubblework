@@ -1,0 +1,40 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Server-Sent Events (SSE) Streaming",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/notifications/live": {
+      "get": {
+        "operationId": "streamNotifications",
+        "summary": "Stream real-time notifications via SSE",
+        "responses": {
+          "200": {
+            "description": "SSE event stream of live notification objects",
+            "content": {
+              "text/event-stream": {
+                "itemSchema": {
+                  "type": "object",
+                  "required": [ "id", "event", "data" ],
+                  "properties": {
+                    "id": { "type": "string" },
+                    "event": { "type": "string", "enum": [ "status", "alert", "heartbeat" ] },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "message": { "type": "string" },
+                        "timestamp": { "type": "string", "format": "date-time" }
+                      }
+                    },
+                    "retry": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

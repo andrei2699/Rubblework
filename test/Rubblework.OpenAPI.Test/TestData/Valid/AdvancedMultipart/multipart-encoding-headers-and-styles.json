@@ -1,0 +1,55 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Multipart Encoding with Custom Part Headers and Styles",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/complex-upload": {
+      "post": {
+        "operationId": "uploadComplexMultipart",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [ "profilePicture", "userTags" ],
+                "properties": {
+                  "profilePicture": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "userTags": {
+                    "type": "array",
+                    "items": { "type": "string" }
+                  }
+                }
+              },
+              "encoding": {
+                "profilePicture": {
+                  "contentType": "image/jpeg, image/png",
+                  "headers": {
+                    "X-Image-Checksum": {
+                      "schema": { "type": "string" }
+                    },
+                    "Content-Transfer-Encoding": {
+                      "schema": { "type": "string" }
+                    }
+                  }
+                },
+                "userTags": {
+                  "style": "form",
+                  "explode": true
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Uploaded" }
+        }
+      }
+    }
+  }
+}

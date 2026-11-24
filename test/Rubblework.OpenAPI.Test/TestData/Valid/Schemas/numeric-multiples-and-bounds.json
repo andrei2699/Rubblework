@@ -1,0 +1,41 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Numeric Multiples (multipleOf) for Currencies and Increments",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/transactions/amounts": {
+      "post": {
+        "operationId": "validateCurrencyAmount",
+        "summary": "multipleOf: 0.01 represents 2-decimal precision monetary amount",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [ "monetaryAmount", "stepCount" ],
+                "properties": {
+                  "monetaryAmount": {
+                    "type": "number",
+                    "multipleOf": 0.01,
+                    "minimum": 0.01
+                  },
+                  "stepCount": {
+                    "type": "integer",
+                    "multipleOf": 5,
+                    "minimum": 5
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Amount valid" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Single Focused DELETE Method",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/items/{id}": {
+      "delete": {
+        "operationId": "deleteItem",
+        "summary": "Delete an item returning a deletion confirmation payload",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Confirmation response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteConfirmationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DeleteConfirmationResponse": {
+        "type": "object",
+        "required": [ "id", "deleted", "deletedAt" ],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "deleted": { "type": "boolean" },
+          "deletedAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    }
+  }
+}

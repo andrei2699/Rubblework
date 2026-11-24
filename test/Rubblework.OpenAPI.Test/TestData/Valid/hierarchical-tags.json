@@ -1,0 +1,43 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Hierarchical Tags Example",
+    "version": "1.0.0"
+  },
+  "tags": [
+    {
+      "name": "Store",
+      "summary": "E-Commerce store domain",
+      "description": "Root store operations",
+      "kind": "group"
+    },
+    {
+      "name": "Inventory",
+      "summary": "Inventory management",
+      "parent": "Store",
+      "kind": "nav",
+      "externalDocs": {
+        "url": "https://docs.example.com/inventory",
+        "description": "Full inventory spec"
+      }
+    },
+    {
+      "name": "Orders",
+      "summary": "Order fulfillment",
+      "parent": "Store",
+      "kind": "nav"
+    }
+  ],
+  "paths": {
+    "/inventory/items": {
+      "get": {
+        "tags": [ "Inventory" ],
+        "responses": {
+          "200": {
+            "description": "Inventory list"
+          }
+        }
+      }
+    }
+  }
+}

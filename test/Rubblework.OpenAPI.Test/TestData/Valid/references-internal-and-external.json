@@ -1,0 +1,61 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Internal and External References",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/widgets": {
+      "$ref": "#/components/pathItems/WidgetPath"
+    },
+    "/gadgets": {
+      "get": {
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PageNumber",
+            "description": "Overridden description for page number parameter"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/WidgetResponse",
+            "summary": "Overridden summary for widget response"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "PageNumber": {
+        "name": "page",
+        "in": "query",
+        "description": "Default page description",
+        "schema": { "type": "integer" }
+      }
+    },
+    "responses": {
+      "WidgetResponse": {
+        "description": "Default widget response description",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "https://example.com/schemas/external-widget.json"
+            }
+          }
+        }
+      }
+    },
+    "pathItems": {
+      "WidgetPath": {
+        "get": {
+          "responses": {
+            "200": {
+              "description": "All widgets"
+            }
+          }
+        }
+      }
+    }
+  }
+}

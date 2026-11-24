@@ -1,0 +1,46 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Dynamic Anchors and References ($dynamicAnchor / $dynamicRef)",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/trees/extensible": {
+      "post": {
+        "operationId": "parseExtensibleTree",
+        "summary": "Extensible recursive tree using $dynamicAnchor and $dynamicRef",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TreeNode"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Tree processed" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "TreeNode": {
+        "$dynamicAnchor": "nodeAnchor",
+        "type": "object",
+        "required": [ "value" ],
+        "properties": {
+          "value": { "type": "string" },
+          "children": {
+            "type": "array",
+            "items": {
+              "$dynamicRef": "#nodeAnchor"
+            }
+          }
+        }
+      }
+    }
+  }
+}

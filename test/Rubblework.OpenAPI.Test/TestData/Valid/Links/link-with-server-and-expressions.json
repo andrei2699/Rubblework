@@ -1,0 +1,59 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "OpenAPI Links with Dynamic Target Server and Runtime Expressions",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/orders": {
+      "post": {
+        "operationId": "submitOrder",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [ "orderId" ],
+                "properties": {
+                  "orderId": { "type": "string" },
+                  "customerId": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Order created, links directly to external payment server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [ "checkoutToken" ],
+                  "properties": {
+                    "checkoutToken": { "type": "string" }
+                  }
+                }
+              }
+            },
+            "links": {
+              "PayOnPaymentGateway": {
+                "operationId": "processExternalPayment",
+                "server": {
+                  "url": "https://secure-gateway.paymentpartner.com",
+                  "description": "External payment gateway server"
+                },
+                "parameters": {
+                  "token": "$response.body#/checkoutToken",
+                  "orderReference": "$request.body#/orderId"
+                },
+                "description": "Link targeting dedicated payment cluster"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

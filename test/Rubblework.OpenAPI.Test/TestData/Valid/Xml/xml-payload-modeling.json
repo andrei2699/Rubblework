@@ -1,0 +1,65 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "XML Payload Modeling and Custom Namespaces",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/inventory/items": {
+      "post": {
+        "operationId": "addInventoryXml",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/xml": {
+              "schema": {
+                "$ref": "#/components/schemas/InventoryItemXml"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created item in XML format",
+            "content": {
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryItemXml"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "InventoryItemXml": {
+        "type": "object",
+        "xml": {
+          "name": "item",
+          "namespace": "https://example.com/schema/inventory",
+          "prefix": "inv"
+        },
+        "properties": {
+          "id": {
+            "type": "string",
+            "xml": {
+              "attribute": true
+            }
+          },
+          "title": { "type": "string" },
+          "tags": {
+            "type": "array",
+            "items": { "type": "string" },
+            "xml": {
+              "name": "tagList",
+              "wrapped": true
+            }
+          }
+        }
+      }
+    }
+  }
+}

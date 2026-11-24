@@ -1,0 +1,51 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Typed Path Parameters for Route Generation",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/organizations/{orgId}/departments/{deptCode}/records/{recordDate}/{status}": {
+      "get": {
+        "operationId": "getTypedRouteRecord",
+        "summary": "Path parameters mapped to strongly-typed client method parameters (Guid, int, DateOnly, Enum)",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "description": "UUID format maps to System.Guid in C#",
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "deptCode",
+            "in": "path",
+            "required": true,
+            "description": "Integer format maps to int",
+            "schema": { "type": "integer", "format": "int32" }
+          },
+          {
+            "name": "recordDate",
+            "in": "path",
+            "required": true,
+            "description": "Date format maps to DateOnly",
+            "schema": { "type": "string", "format": "date" }
+          },
+          {
+            "name": "status",
+            "in": "path",
+            "required": true,
+            "description": "Enum parameter maps to generated enum",
+            "schema": {
+              "type": "string",
+              "enum": [ "Active", "Archived", "Draft" ]
+            }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Record data" }
+        }
+      }
+    }
+  }
+}

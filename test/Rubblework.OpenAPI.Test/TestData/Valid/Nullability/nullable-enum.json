@@ -1,0 +1,45 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Nullable Enum Type",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/preferences": {
+      "get": {
+        "operationId": "getUserPreferences",
+        "responses": {
+          "200": {
+            "description": "Preferences with nullable enum values",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserPreferencesDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "UserPreferencesDto": {
+        "type": "object",
+        "properties": {
+          "theme": {
+            "description": "Nullable string enum where null represents system default",
+            "type": [ "string", "null" ],
+            "enum": [ "Light", "Dark", "HighContrast", null ]
+          },
+          "notificationFrequency": {
+            "description": "Nullable integer enum",
+            "type": [ "integer", "null" ],
+            "enum": [ 1, 7, 30, null ]
+          }
+        }
+      }
+    }
+  }
+}

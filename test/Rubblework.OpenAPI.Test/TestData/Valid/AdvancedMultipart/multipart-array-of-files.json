@@ -1,0 +1,51 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Multipart Form with Array of Files (Batch File Upload)",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/attachments/batch": {
+      "post": {
+        "operationId": "uploadMultipleAttachments",
+        "summary": "Uploads multiple files under a single array field in multipart form",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [ "files" ],
+                "properties": {
+                  "folderId": { "type": "string", "format": "uuid" },
+                  "files": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Files uploaded successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "uploadedCount": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

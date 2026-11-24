@@ -1,0 +1,98 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Multi-Level Hierarchical Inheritance",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/entities/hierarchy": {
+      "get": {
+        "operationId": "getEntitiesInHierarchy",
+        "responses": {
+          "200": {
+            "description": "Deep polymorphic object hierarchy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LivingEntity"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "LivingEntity": {
+        "type": "object",
+        "required": [ "kingdom" ],
+        "properties": {
+          "kingdom": { "type": "string" }
+        },
+        "discriminator": {
+          "propertyName": "kingdom",
+          "mapping": {
+            "animal": "#/components/schemas/Animal",
+            "plant": "#/components/schemas/Plant"
+          }
+        }
+      },
+      "Animal": {
+        "allOf": [
+          { "$ref": "#/components/schemas/LivingEntity" },
+          {
+            "type": "object",
+            "required": [ "classType" ],
+            "properties": {
+              "classType": { "type": "string" }
+            },
+            "discriminator": {
+              "propertyName": "classType",
+              "mapping": {
+                "mammal": "#/components/schemas/Mammal",
+                "bird": "#/components/schemas/Bird"
+              }
+            }
+          }
+        ]
+      },
+      "Plant": {
+        "allOf": [
+          { "$ref": "#/components/schemas/LivingEntity" },
+          {
+            "type": "object",
+            "properties": {
+              "photosynthetic": { "type": "boolean", "default": true }
+            }
+          }
+        ]
+      },
+      "Mammal": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Animal" },
+          {
+            "type": "object",
+            "properties": {
+              "warmBlooded": { "type": "boolean", "default": true },
+              "furColor": { "type": "string" }
+            }
+          }
+        ]
+      },
+      "Bird": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Animal" },
+          {
+            "type": "object",
+            "properties": {
+              "wingspanCm": { "type": "number" },
+              "canFly": { "type": "boolean", "default": true }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

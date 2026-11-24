@@ -1,0 +1,58 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Mixed Type Union Schemas",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/orders": {
+      "post": {
+        "operationId": "placeOrder",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [ "orderId", "customer" ],
+                "properties": {
+                  "orderId": { "type": "string", "format": "uuid" },
+                  "customer": {
+                    "description": "Customer can be an ID reference string or a full inlined Customer object",
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "Existing customer UUID reference"
+                      },
+                      {
+                        "$ref": "#/components/schemas/InlineCustomer",
+                        "description": "New customer details inline"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Order created" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "InlineCustomer": {
+        "type": "object",
+        "required": [ "name", "email" ],
+        "properties": {
+          "name": { "type": "string" },
+          "email": { "type": "string", "format": "email" },
+          "phone": { "type": "string" }
+        }
+      }
+    }
+  }
+}

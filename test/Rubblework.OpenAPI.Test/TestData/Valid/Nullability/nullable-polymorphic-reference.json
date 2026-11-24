@@ -1,0 +1,79 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Nullable Polymorphic Reference with Discriminator",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/audit/event": {
+      "get": {
+        "operationId": "getAuditEvent",
+        "responses": {
+          "200": {
+            "description": "Event with a polymorphic target entity that can be null",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditEventDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AuditEventDto": {
+        "type": "object",
+        "required": [ "eventId", "eventType" ],
+        "properties": {
+          "eventId": { "type": "string", "format": "uuid" },
+          "eventType": { "type": "string" },
+          "targetEntity": {
+            "description": "Polymorphic target can be UserTarget, DocumentTarget, or null",
+            "oneOf": [
+              { "$ref": "#/components/schemas/UserTarget" },
+              { "$ref": "#/components/schemas/DocumentTarget" },
+              { "type": "null" }
+            ],
+            "discriminator": {
+              "propertyName": "targetKind"
+            }
+          }
+        }
+      },
+      "BaseTarget": {
+        "type": "object",
+        "required": [ "targetKind", "targetId" ],
+        "properties": {
+          "targetKind": { "type": "string" },
+          "targetId": { "type": "string" }
+        }
+      },
+      "UserTarget": {
+        "allOf": [
+          { "$ref": "#/components/schemas/BaseTarget" },
+          {
+            "type": "object",
+            "properties": {
+              "userEmail": { "type": "string", "format": "email" }
+            }
+          }
+        ]
+      },
+      "DocumentTarget": {
+        "allOf": [
+          { "$ref": "#/components/schemas/BaseTarget" },
+          {
+            "type": "object",
+            "properties": {
+              "fileName": { "type": "string" }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

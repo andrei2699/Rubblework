@@ -1,0 +1,36 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "JSON and Multipart Request Bodies",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/profiles/avatar": {
+      "post": {
+        "operationId": "uploadAvatar",
+        "summary": "Upload profile avatar image file",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [ "avatarFile" ],
+                "properties": {
+                  "caption": { "type": "string" },
+                  "avatarFile": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Avatar uploaded" }
+        }
+      }
+    }
+  }
+}

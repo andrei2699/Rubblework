@@ -1,0 +1,93 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Security Schemes Showcase",
+    "version": "1.0.0"
+  },
+  "paths": {},
+  "components": {
+    "securitySchemes": {
+      "HeaderApiKey": {
+        "type": "apiKey",
+        "name": "X-API-Key",
+        "in": "header"
+      },
+      "QueryApiKey": {
+        "type": "apiKey",
+        "name": "api_key",
+        "in": "query"
+      },
+      "CookieApiKey": {
+        "type": "apiKey",
+        "name": "token",
+        "in": "cookie"
+      },
+      "BasicAuth": {
+        "type": "http",
+        "scheme": "basic"
+      },
+      "BearerJwt": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      },
+      "OAuth2Flows": {
+        "type": "oauth2",
+        "description": "OAuth 2.0 with all standard and 3.2 flows",
+        "oauth2MetadataUrl": "https://auth.example.com/.well-known/oauth-authorization-server",
+        "flows": {
+          "implicit": {
+            "authorizationUrl": "https://auth.example.com/oauth/authorize",
+            "scopes": {
+              "read:items": "Read items"
+            }
+          },
+          "password": {
+            "tokenUrl": "https://auth.example.com/oauth/token",
+            "scopes": {
+              "write:items": "Write items"
+            }
+          },
+          "clientCredentials": {
+            "tokenUrl": "https://auth.example.com/oauth/token",
+            "scopes": {
+              "admin": "Administrative access"
+            }
+          },
+          "authorizationCode": {
+            "authorizationUrl": "https://auth.example.com/oauth/authorize",
+            "tokenUrl": "https://auth.example.com/oauth/token",
+            "refreshUrl": "https://auth.example.com/oauth/refresh",
+            "scopes": {
+              "read:profile": "Read user profile"
+            }
+          },
+          "deviceAuthorization": {
+            "deviceAuthorizationUrl": "https://auth.example.com/oauth/device/code",
+            "tokenUrl": "https://auth.example.com/oauth/token",
+            "scopes": {
+              "device:sync": "Device synchronization"
+            }
+          }
+        }
+      },
+      "OpenIdConnectAuth": {
+        "type": "openIdConnect",
+        "openIdConnectUrl": "https://auth.example.com/.well-known/openid-configuration"
+      },
+      "MutualTlsAuth": {
+        "type": "mutualTLS"
+      }
+    }
+  },
+  "security": [
+    {
+      "BearerJwt": []
+    },
+    {
+      "OAuth2Flows": [
+        "read:items"
+      ]
+    }
+  ]
+}

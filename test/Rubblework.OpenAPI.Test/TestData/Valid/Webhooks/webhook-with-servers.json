@@ -1,0 +1,37 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Webhook with Custom Servers List",
+    "version": "1.0.0"
+  },
+  "webhooks": {
+    "telemetryAlert": {
+      "servers": [
+        {
+          "url": "https://webhook-inbound.monitoring.example.com",
+          "description": "Dedicated webhook ingress cluster"
+        }
+      ],
+      "post": {
+        "operationId": "onTelemetryAlert",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "alertLevel": { "type": "string", "enum": [ "WARNING", "CRITICAL" ] },
+                  "message": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": { "description": "Alert queued" }
+        }
+      }
+    }
+  }
+}

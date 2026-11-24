@@ -1,0 +1,85 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Nested Independent Polymorphic Models",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/pipeline/step": {
+      "post": {
+        "operationId": "configurePipelineStep",
+        "summary": "Model containing multiple independent polymorphic properties (trigger and action)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PipelineStepConfig"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Step configured" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PipelineStepConfig": {
+        "type": "object",
+        "required": [ "stepName", "trigger", "action" ],
+        "properties": {
+          "stepName": { "type": "string" },
+          "trigger": {
+            "oneOf": [
+              { "$ref": "#/components/schemas/CronTrigger" },
+              { "$ref": "#/components/schemas/EventTrigger" }
+            ],
+            "discriminator": { "propertyName": "triggerType" }
+          },
+          "action": {
+            "oneOf": [
+              { "$ref": "#/components/schemas/HttpRequestAction" },
+              { "$ref": "#/components/schemas/EmailAlertAction" }
+            ],
+            "discriminator": { "propertyName": "actionType" }
+          }
+        }
+      },
+      "CronTrigger": {
+        "type": "object",
+        "required": [ "triggerType", "cronExpression" ],
+        "properties": {
+          "triggerType": { "type": "string" },
+          "cronExpression": { "type": "string" }
+        }
+      },
+      "EventTrigger": {
+        "type": "object",
+        "required": [ "triggerType", "topicName" ],
+        "properties": {
+          "triggerType": { "type": "string" },
+          "topicName": { "type": "string" }
+        }
+      },
+      "HttpRequestAction": {
+        "type": "object",
+        "required": [ "actionType", "targetEndpoint" ],
+        "properties": {
+          "actionType": { "type": "string" },
+          "targetEndpoint": { "type": "string", "format": "uri" }
+        }
+      },
+      "EmailAlertAction": {
+        "type": "object",
+        "required": [ "actionType", "recipientEmail" ],
+        "properties": {
+          "actionType": { "type": "string" },
+          "recipientEmail": { "type": "string", "format": "email" }
+        }
+      }
+    }
+  }
+}

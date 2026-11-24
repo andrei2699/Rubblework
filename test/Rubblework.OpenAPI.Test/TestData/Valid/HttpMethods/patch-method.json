@@ -1,0 +1,65 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Single Focused PATCH Method",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/items/{id}": {
+      "patch": {
+        "operationId": "patchItem",
+        "summary": "Partial update of an item",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchItemRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated item response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PatchItemRequest": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "price": { "type": "number" }
+        }
+      },
+      "ItemResponse": {
+        "type": "object",
+        "required": [ "id", "name", "price" ],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "price": { "type": "number" }
+        }
+      }
+    }
+  }
+}

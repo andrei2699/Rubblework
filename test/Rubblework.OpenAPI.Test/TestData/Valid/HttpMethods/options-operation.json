@@ -1,0 +1,32 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "OPTIONS Operation for Capability Discovery",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/resources": {
+      "options": {
+        "operationId": "getResourceOptions",
+        "summary": "OPTIONS method for CORS preflight or allowed methods discovery",
+        "responses": {
+          "204": {
+            "description": "Allowed methods returned in Allow header",
+            "headers": {
+              "Allow": {
+                "description": "Comma-separated list of allowed HTTP verbs",
+                "schema": { "type": "string", "example": "GET, POST, OPTIONS, HEAD" }
+              },
+              "Access-Control-Allow-Methods": {
+                "schema": { "type": "string", "example": "GET, POST, PUT, DELETE, OPTIONS" }
+              },
+              "Access-Control-Max-Age": {
+                "schema": { "type": "integer", "example": 86400 }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

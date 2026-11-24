@@ -1,0 +1,64 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Webhook with Signature Verification Headers and Parameters",
+    "version": "1.0.0"
+  },
+  "webhooks": {
+    "gitHubPushEvent": {
+      "post": {
+        "operationId": "onPushEvent",
+        "summary": "Webhook receiver expecting HMAC signature and event headers",
+        "parameters": [
+          {
+            "name": "X-Hub-Signature-256",
+            "in": "header",
+            "required": true,
+            "description": "HMAC-SHA256 hex digest of the payload",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "X-GitHub-Event",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string", "example": "push" }
+          },
+          {
+            "name": "X-GitHub-Delivery",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "tenant",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [ "ref", "commits" ],
+                "properties": {
+                  "ref": { "type": "string" },
+                  "commits": {
+                    "type": "array",
+                    "items": { "type": "object" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Webhook verified and processed" },
+          "401": { "description": "Invalid HMAC signature" }
+        }
+      }
+    }
+  }
+}

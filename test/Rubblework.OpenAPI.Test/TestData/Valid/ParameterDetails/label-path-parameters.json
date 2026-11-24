@@ -1,0 +1,31 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Label Path Parameters (style: label)",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/files/{fileDescriptor}": {
+      "get": {
+        "operationId": "getFileWithLabelStyle",
+        "summary": "RFC 6570 dot-prefixed label style parameter (.tar.gz)",
+        "parameters": [
+          {
+            "name": "fileDescriptor",
+            "in": "path",
+            "required": true,
+            "style": "label",
+            "explode": false,
+            "schema": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          }
+        ],
+        "responses": {
+          "200": { "description": "OK" }
+        }
+      }
+    }
+  }
+}

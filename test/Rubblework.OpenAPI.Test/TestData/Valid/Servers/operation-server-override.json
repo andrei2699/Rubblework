@@ -1,0 +1,38 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Operation-Level Server Overrides",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.example.com",
+      "description": "Default server for all operations"
+    }
+  ],
+  "paths": {
+    "/standard/endpoint": {
+      "get": {
+        "operationId": "getStandard",
+        "responses": {
+          "200": { "description": "OK" }
+        }
+      }
+    },
+    "/special/isolated-service": {
+      "post": {
+        "operationId": "postToIsolatedServer",
+        "summary": "This operation routes to a completely different host server",
+        "servers": [
+          {
+            "url": "https://isolated-cluster.internal.example.net:8443",
+            "description": "Isolated cluster dedicated to heavy computations"
+          }
+        ],
+        "responses": {
+          "202": { "description": "Dispatched to isolated cluster" }
+        }
+      }
+    }
+  }
+}

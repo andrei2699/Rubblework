@@ -1,0 +1,40 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Deep Object Query Parameter Serialization",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/filter-search": {
+      "get": {
+        "operationId": "searchDeepObject",
+        "summary": "DeepObject style serializes nested object as filter[role]=Admin&filter[active]=true",
+        "parameters": [
+          {
+            "name": "filter",
+            "in": "query",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "role": { "type": "string" },
+                "active": { "type": "boolean" },
+                "range": {
+                  "type": "object",
+                  "properties": {
+                    "start": { "type": "integer" },
+                    "end": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Search filtered" }
+        }
+      }
+    }
+  }
+}

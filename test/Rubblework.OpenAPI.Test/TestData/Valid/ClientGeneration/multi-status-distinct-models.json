@@ -1,0 +1,103 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Distinct Models per Status Code",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/invoices/{invoiceId}/pay": {
+      "post": {
+        "operationId": "payInvoice",
+        "parameters": [
+          {
+            "name": "invoiceId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Payment completed successfully",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PaymentSuccessDto" }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error details",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ValidationErrorDto" }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment declined details",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PaymentDeclinedDto" }
+              }
+            }
+          },
+          "404": {
+            "description": "Invoice not found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/NotFoundDto" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PaymentSuccessDto": {
+        "type": "object",
+        "required": [ "receiptId", "amountPaid", "paidAt" ],
+        "properties": {
+          "receiptId": { "type": "string", "format": "uuid" },
+          "amountPaid": { "type": "number" },
+          "paidAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "ValidationErrorDto": {
+        "type": "object",
+        "required": [ "validationErrors" ],
+        "properties": {
+          "validationErrors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [ "field", "message" ],
+              "properties": {
+                "field": { "type": "string" },
+                "message": { "type": "string" }
+              }
+            }
+          }
+        }
+      },
+      "PaymentDeclinedDto": {
+        "type": "object",
+        "required": [ "declineCode", "reason" ],
+        "properties": {
+          "declineCode": { "type": "string" },
+          "reason": { "type": "string" },
+          "retryAllowed": { "type": "boolean" }
+        }
+      },
+      "NotFoundDto": {
+        "type": "object",
+        "required": [ "resourceName", "resourceId" ],
+        "properties": {
+          "resourceName": { "type": "string" },
+          "resourceId": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "JSON Lines and NDJSON Streaming",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/logs/stream": {
+      "get": {
+        "operationId": "streamLogs",
+        "summary": "Stream continuous log entries line by line",
+        "responses": {
+          "200": {
+            "description": "Continuous stream of JSON log lines",
+            "content": {
+              "application/x-ndjson": {
+                "itemSchema": {
+                  "type": "object",
+                  "required": [ "level", "message", "timestamp" ],
+                  "properties": {
+                    "level": { "type": "string", "enum": [ "DEBUG", "INFO", "WARN", "ERROR" ] },
+                    "message": { "type": "string" },
+                    "timestamp": { "type": "string", "format": "date-time" },
+                    "context": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

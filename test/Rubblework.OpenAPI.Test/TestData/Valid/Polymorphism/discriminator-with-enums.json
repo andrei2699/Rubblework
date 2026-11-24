@@ -1,0 +1,86 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Discriminator Property with Enums",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/devices": {
+      "get": {
+        "operationId": "getDevices",
+        "responses": {
+          "200": {
+            "description": "Device list where discriminator values are constrained by an enum",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Device"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Device": {
+        "type": "object",
+        "required": [ "deviceType", "serialNumber" ],
+        "properties": {
+          "deviceType": {
+            "type": "string",
+            "enum": [ "Mobile", "Desktop", "Tablet" ]
+          },
+          "serialNumber": { "type": "string" }
+        },
+        "discriminator": {
+          "propertyName": "deviceType",
+          "mapping": {
+            "Mobile": "#/components/schemas/MobileDevice",
+            "Desktop": "#/components/schemas/DesktopDevice",
+            "Tablet": "#/components/schemas/TabletDevice"
+          }
+        }
+      },
+      "MobileDevice": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Device" },
+          {
+            "type": "object",
+            "properties": {
+              "imei": { "type": "string" },
+              "has5G": { "type": "boolean" }
+            }
+          }
+        ]
+      },
+      "DesktopDevice": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Device" },
+          {
+            "type": "object",
+            "properties": {
+              "formFactor": { "type": "string", "enum": [ "Tower", "Mini", "AllInOne" ] }
+            }
+          }
+        ]
+      },
+      "TabletDevice": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Device" },
+          {
+            "type": "object",
+            "properties": {
+              "screenDiagonalInches": { "type": "number" }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

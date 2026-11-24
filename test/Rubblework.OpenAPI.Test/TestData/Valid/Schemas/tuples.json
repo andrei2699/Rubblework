@@ -1,0 +1,44 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Tuples with prefixItems",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/coordinates": {
+      "get": {
+        "operationId": "getCoordinates",
+        "responses": {
+          "200": {
+            "description": "Fixed positional tuple items",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "geoPoint": {
+                      "type": "array",
+                      "prefixItems": [
+                        { "type": "number", "description": "Latitude" },
+                        { "type": "number", "description": "Longitude" }
+                      ],
+                      "items": false
+                    },
+                    "recordWithRest": {
+                      "type": "array",
+                      "prefixItems": [
+                        { "type": "integer" },
+                        { "type": "string" }
+                      ],
+                      "items": { "type": "string" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

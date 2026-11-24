@@ -1,0 +1,29 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Specification Extensions Example",
+    "version": "1.0.0",
+    "x-api-tier": "enterprise",
+    "x-internal-team": "core-platform"
+  },
+  "x-code-samples": [
+    {
+      "lang": "csharp",
+      "source": "var client = new ApiClient();"
+    }
+  ],
+  "paths": {
+    "/products": {
+      "x-rate-limit": "1000/minute",
+      "get": {
+        "x-visibility": "public",
+        "responses": {
+          "200": {
+            "description": "Products returned",
+            "x-cache-ttl": 300
+          }
+        }
+      }
+    }
+  }
+}

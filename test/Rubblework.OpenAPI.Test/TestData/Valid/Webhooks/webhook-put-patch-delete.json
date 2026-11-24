@@ -1,0 +1,48 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Webhooks Using PUT and DELETE HTTP Methods",
+    "version": "1.0.0"
+  },
+  "webhooks": {
+    "syncResource": {
+      "put": {
+        "operationId": "onFullSyncRequired",
+        "summary": "PUT webhook instructing receiver to replace local resource mirror",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [ "resourceId", "state" ],
+                "properties": {
+                  "resourceId": { "type": "string" },
+                  "state": { "type": "object" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": { "description": "Local mirror synchronized" }
+        }
+      },
+      "delete": {
+        "operationId": "onResourceDeleted",
+        "summary": "DELETE webhook instructing receiver to purge local cache",
+        "parameters": [
+          {
+            "name": "resourceId",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Purge acknowledged" }
+        }
+      }
+    }
+  }
+}

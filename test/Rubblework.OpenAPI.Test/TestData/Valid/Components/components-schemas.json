@@ -1,0 +1,28 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Components Schemas Collection",
+    "version": "1.0.0"
+  },
+  "paths": {},
+  "components": {
+    "schemas": {
+      "UserId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "Timestamp": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "GeoLocation": {
+        "type": "object",
+        "required": [ "latitude", "longitude" ],
+        "properties": {
+          "latitude": { "type": "number" },
+          "longitude": { "type": "number" }
+        }
+      }
+    }
+  }
+}

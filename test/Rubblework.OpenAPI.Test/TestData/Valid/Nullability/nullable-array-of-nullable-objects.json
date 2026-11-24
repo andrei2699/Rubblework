@@ -1,0 +1,49 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Nullable Array Containing Nullable Objects",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/elements/nullable-list": {
+      "get": {
+        "operationId": "getNullableList",
+        "responses": {
+          "200": {
+            "description": "The entire list can be null, and each item in the list can also be null",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "nullableListOfNullableItems": {
+                      "type": [ "array", "null" ],
+                      "items": {
+                        "oneOf": [
+                          { "$ref": "#/components/schemas/ItemEntry" },
+                          { "type": "null" }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ItemEntry": {
+        "type": "object",
+        "required": [ "key" ],
+        "properties": {
+          "key": { "type": "string" },
+          "value": { "type": "string" }
+        }
+      }
+    }
+  }
+}

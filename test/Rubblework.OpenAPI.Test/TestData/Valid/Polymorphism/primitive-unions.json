@@ -1,0 +1,38 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Primitive Union Types",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/scalar-union": {
+      "post": {
+        "operationId": "parseScalar",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "scalarValue": {
+                    "description": "Can be string, integer, number, or boolean",
+                    "oneOf": [
+                      { "type": "string" },
+                      { "type": "integer" },
+                      { "type": "number" },
+                      { "type": "boolean" }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Parsed successfully" }
+        }
+      }
+    }
+  }
+}

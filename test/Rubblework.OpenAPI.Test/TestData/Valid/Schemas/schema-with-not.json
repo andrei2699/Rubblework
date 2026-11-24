@@ -1,0 +1,38 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Schema with not Operator",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/accounts/validate-username": {
+      "post": {
+        "operationId": "validateUsername",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [ "username" ],
+                "properties": {
+                  "username": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 30,
+                    "not": {
+                      "enum": [ "admin", "root", "system", "superuser", "administrator" ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Username is valid and available" }
+        }
+      }
+    }
+  }
+}

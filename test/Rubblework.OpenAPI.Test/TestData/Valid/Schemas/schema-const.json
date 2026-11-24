@@ -1,0 +1,36 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Exact Value Matching with const",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/protocol/handshake": {
+      "post": {
+        "operationId": "handshake",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [ "protocolVersion", "magicBytes" ],
+                "properties": {
+                  "protocolVersion": {
+                    "const": "3.2-alpha"
+                  },
+                  "magicBytes": {
+                    "const": 3735928559
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Handshake successful" }
+        }
+      }
+    }
+  }
+}

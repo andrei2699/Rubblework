@@ -1,0 +1,48 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Binary Download Stream Response",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/reports/{reportId}/download": {
+      "get": {
+        "operationId": "downloadReportPdf",
+        "summary": "Returns file stream directly for client download methods (e.g. Task<Stream>)",
+        "parameters": [
+          {
+            "name": "reportId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Binary PDF document stream",
+            "headers": {
+              "Content-Disposition": {
+                "description": "Attachment filename header",
+                "schema": { "type": "string" }
+              }
+            },
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

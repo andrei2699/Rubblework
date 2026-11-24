@@ -1,0 +1,37 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Array with uniqueItems Set Constraint",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/user/roles": {
+      "put": {
+        "operationId": "setUserRoles",
+        "summary": "uniqueItems: true maps to HashSet<T> or ISet<T> in generated clients",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [ "userId", "roleNames" ],
+                "properties": {
+                  "userId": { "type": "string", "format": "uuid" },
+                  "roleNames": {
+                    "type": "array",
+                    "items": { "type": "string" },
+                    "uniqueItems": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Roles updated" }
+        }
+      }
+    }
+  }
+}

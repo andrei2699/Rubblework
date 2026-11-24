@@ -1,0 +1,41 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Webhook Defined via PathItem Component Ref",
+    "version": "1.0.0"
+  },
+  "webhooks": {
+    "auditRecordCreated": {
+      "$ref": "#/components/pathItems/AuditWebhookPathItem"
+    }
+  },
+  "components": {
+    "pathItems": {
+      "AuditWebhookPathItem": {
+        "summary": "Reusable webhook path item for audit events",
+        "post": {
+          "operationId": "onAuditRecordCreated",
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [ "auditId", "action" ],
+                  "properties": {
+                    "auditId": { "type": "string", "format": "uuid" },
+                    "action": { "type": "string" },
+                    "timestamp": { "type": "string", "format": "date-time" }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": { "description": "Audit recorded" }
+          }
+        }
+      }
+    }
+  }
+}

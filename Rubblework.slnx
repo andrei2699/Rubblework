@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/Rubblework.OpenAPI/Rubblework.OpenAPI.csproj" />
+  <Project Path="test/Rubblework.OpenAPI.Test/Rubblework.OpenAPI.Test.csproj" />
+</Solution>

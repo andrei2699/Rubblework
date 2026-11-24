@@ -1,0 +1,72 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Multiple Status Codes",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/resources/{id}": {
+      "get": {
+        "operationId": "getResourceById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resource found successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "string" },
+                    "value": { "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request - invalid parameter syntax"
+          },
+          "401": {
+            "description": "Unauthorized - authentication required"
+          },
+          "403": {
+            "description": "Forbidden - insufficient permissions"
+          },
+          "404": {
+            "description": "Not Found - resource does not exist"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "default": {
+            "description": "Catch-all error response"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteResourceById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Resource deleted successfully with no content"
+          }
+        }
+      }
+    }
+  }
+}

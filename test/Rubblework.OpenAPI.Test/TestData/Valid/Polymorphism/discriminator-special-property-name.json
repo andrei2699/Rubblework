@@ -1,0 +1,68 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Discriminator Using Symbol Prefix Property Name ($type or @type)",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/serialized/nodes": {
+      "get": {
+        "operationId": "getNodesWithSymbolDiscriminator",
+        "responses": {
+          "200": {
+            "description": "Polymorphic objects using $type as the discriminator key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedNode"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "TypedNode": {
+        "type": "object",
+        "required": [ "$type", "nodeId" ],
+        "properties": {
+          "$type": { "type": "string" },
+          "nodeId": { "type": "string" }
+        },
+        "discriminator": {
+          "propertyName": "$type",
+          "mapping": {
+            "file": "#/components/schemas/FileNode",
+            "directory": "#/components/schemas/DirectoryNode"
+          }
+        }
+      },
+      "FileNode": {
+        "allOf": [
+          { "$ref": "#/components/schemas/TypedNode" },
+          {
+            "type": "object",
+            "required": [ "sizeBytes" ],
+            "properties": {
+              "sizeBytes": { "type": "integer", "format": "int64" }
+            }
+          }
+        ]
+      },
+      "DirectoryNode": {
+        "allOf": [
+          { "$ref": "#/components/schemas/TypedNode" },
+          {
+            "type": "object",
+            "properties": {
+              "itemCount": { "type": "integer" }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

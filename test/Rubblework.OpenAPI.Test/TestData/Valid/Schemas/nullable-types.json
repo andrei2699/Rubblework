@@ -1,0 +1,40 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Nullable Types in OpenAPI 3.1 and 3.2",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/nullable": {
+      "get": {
+        "operationId": "getNullableValues",
+        "responses": {
+          "200": {
+            "description": "Values that can be null using JSON Schema Draft 2020-12 type arrays",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "optionalString": {
+                      "type": [ "string", "null" ]
+                    },
+                    "optionalInteger": {
+                      "type": [ "integer", "null" ]
+                    },
+                    "optionalObject": {
+                      "type": [ "object", "null" ],
+                      "properties": {
+                        "name": { "type": "string" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

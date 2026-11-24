@@ -1,0 +1,105 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Nullable Responses and Payloads",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/cache/lookup": {
+      "get": {
+        "operationId": "lookupCache",
+        "summary": "Response payload that can be either a cached entity or explicit JSON null",
+        "responses": {
+          "200": {
+            "description": "Cache hit returns cached data, cache miss returns null",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    { "$ref": "#/components/schemas/CachedPayload" },
+                    { "type": "null" }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/orders/{orderId}/status": {
+      "get": {
+        "operationId": "getOrderStatus",
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Order status with nullable fields",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderStatusDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CachedPayload": {
+        "type": "object",
+        "required": [ "key", "value" ],
+        "properties": {
+          "key": { "type": "string" },
+          "value": { "type": "string" },
+          "expiresAt": { "type": [ "string", "null" ], "format": "date-time" }
+        }
+      },
+      "OrderStatusDto": {
+        "type": "object",
+        "required": [ "orderId", "status" ],
+        "properties": {
+          "orderId": { "type": "string" },
+          "status": { "type": "string", "enum": [ "Pending", "Processing", "Completed", "Cancelled" ] },
+          "cancellationReason": {
+            "description": "Null unless status is Cancelled",
+            "type": [ "string", "null" ]
+          },
+          "shippedAt": {
+            "description": "Null if not yet shipped",
+            "type": [ "string", "null" ],
+            "format": "date-time"
+          },
+          "trackingUrl": {
+            "description": "Null if no tracking exists",
+            "type": [ "string", "null" ],
+            "format": "uri"
+          },
+          "deliveredBy": {
+            "description": "Nullable nested reference",
+            "oneOf": [
+              { "$ref": "#/components/schemas/CarrierInfo" },
+              { "type": "null" }
+            ]
+          }
+        }
+      },
+      "CarrierInfo": {
+        "type": "object",
+        "required": [ "carrierName" ],
+        "properties": {
+          "carrierName": { "type": "string" },
+          "contactPhone": { "type": [ "string", "null" ] }
+        }
+      }
+    }
+  }
+}

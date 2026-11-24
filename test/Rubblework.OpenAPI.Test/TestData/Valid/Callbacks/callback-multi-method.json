@@ -1,0 +1,59 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Multi-Method Callbacks on Runtime Expressions",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/streams": {
+      "post": {
+        "operationId": "createStream",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [ "callbackUrl" ],
+                "properties": {
+                  "callbackUrl": { "type": "string", "format": "uri" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Stream created" }
+        },
+        "callbacks": {
+          "streamLifecycle": {
+            "{$request.body#/callbackUrl}": {
+              "post": {
+                "summary": "Push new stream frame",
+                "requestBody": {
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "object",
+                        "properties": { "frameData": { "type": "string" } }
+                      }
+                    }
+                  }
+                },
+                "responses": {
+                  "200": { "description": "Frame received" }
+                }
+              },
+              "delete": {
+                "summary": "Notify callback listener that stream is terminated",
+                "responses": {
+                  "204": { "description": "Termination acknowledged" }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

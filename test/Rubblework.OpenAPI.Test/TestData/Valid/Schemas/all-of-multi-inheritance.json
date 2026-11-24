@@ -1,0 +1,69 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Multiple Inheritance with allOf",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/products/composite": {
+      "get": {
+        "operationId": "getCompositeProduct",
+        "responses": {
+          "200": {
+            "description": "Product inheriting from Identifiable, Timestamped, and Tagged interfaces",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompositeProduct"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Identifiable": {
+        "type": "object",
+        "required": [ "id" ],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" }
+        }
+      },
+      "Timestamped": {
+        "type": "object",
+        "required": [ "createdAt", "updatedAt" ],
+        "properties": {
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "Taggable": {
+        "type": "object",
+        "properties": {
+          "tags": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      },
+      "CompositeProduct": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Identifiable" },
+          { "$ref": "#/components/schemas/Timestamped" },
+          { "$ref": "#/components/schemas/Taggable" },
+          {
+            "type": "object",
+            "required": [ "sku", "price" ],
+            "properties": {
+              "sku": { "type": "string" },
+              "price": { "type": "number", "minimum": 0 }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

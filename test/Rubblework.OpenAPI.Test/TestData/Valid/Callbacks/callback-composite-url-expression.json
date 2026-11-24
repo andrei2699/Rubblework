@@ -1,0 +1,67 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Callback with Composite URL Runtime Expression",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/hooks": {
+      "post": {
+        "operationId": "registerHook",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [ "baseUrl" ],
+                "properties": {
+                  "baseUrl": { "type": "string", "format": "uri" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Hook registered",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [ "hookId" ],
+                  "properties": {
+                    "hookId": { "type": "string", "format": "uuid" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "callbacks": {
+          "compositeHookEvent": {
+            "{$request.body#/baseUrl}/events/{$response.body#/hookId}": {
+              "post": {
+                "summary": "Constructed from request base URL and response hook identifier",
+                "requestBody": {
+                  "required": true,
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "object",
+                        "properties": { "timestamp": { "type": "string" } }
+                      }
+                    }
+                  }
+                },
+                "responses": {
+                  "200": { "description": "Delivered" }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

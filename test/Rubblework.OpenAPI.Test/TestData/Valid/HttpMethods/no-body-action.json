@@ -1,0 +1,31 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Void Action with No Body and 204 No Content",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/orders/{orderId}/cancel": {
+      "post": {
+        "operationId": "cancelOrder",
+        "summary": "Trigger action without request body, returning 204 void result",
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Order cancelled successfully, empty body"
+          },
+          "409": {
+            "description": "Order cannot be cancelled in its current state"
+          }
+        }
+      }
+    }
+  }
+}

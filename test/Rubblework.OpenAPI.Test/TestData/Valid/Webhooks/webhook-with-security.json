@@ -1,0 +1,48 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Webhook with Security Requirements",
+    "version": "1.0.0"
+  },
+  "webhooks": {
+    "paymentNotification": {
+      "post": {
+        "operationId": "onPaymentNotification",
+        "summary": "Webhook secured with API Key header",
+        "security": [
+          {
+            "WebhookApiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [ "paymentId", "status" ],
+                "properties": {
+                  "paymentId": { "type": "string" },
+                  "status": { "type": "string", "enum": [ "succeeded", "failed" ] }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Acknowledged" },
+          "401": { "description": "Unauthorized webhook call" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "WebhookApiKey": {
+        "type": "apiKey",
+        "name": "X-Webhook-Secret",
+        "in": "header"
+      }
+    }
+  }
+}

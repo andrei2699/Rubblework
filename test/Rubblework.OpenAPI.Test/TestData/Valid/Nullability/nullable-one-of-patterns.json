@@ -1,0 +1,98 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Nullable Definitions Using oneOf",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/users/nullable-oneof": {
+      "get": {
+        "operationId": "getUserWithNullableOneOf",
+        "parameters": [
+          {
+            "name": "lookupKey",
+            "in": "query",
+            "required": false,
+            "description": "Nullable query parameter expressed with oneOf",
+            "schema": {
+              "oneOf": [
+                { "type": "string" },
+                { "type": "null" }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns entity with properties nullable via oneOf",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NullableOneOfEntity"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "NullableOneOfEntity": {
+        "type": "object",
+        "required": [ "id" ],
+        "properties": {
+          "id": { "type": "string" },
+          "nullableString": {
+            "oneOf": [
+              { "type": "string" },
+              { "type": "null" }
+            ]
+          },
+          "nullableInteger": {
+            "oneOf": [
+              { "type": "integer" },
+              { "type": "null" }
+            ]
+          },
+          "nullableBoolean": {
+            "oneOf": [
+              { "type": "boolean" },
+              { "type": "null" }
+            ]
+          },
+          "nullableArray": {
+            "oneOf": [
+              {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              { "type": "null" }
+            ]
+          },
+          "nullableAddress": {
+            "oneOf": [
+              { "$ref": "#/components/schemas/AddressDto" },
+              { "type": "null" }
+            ]
+          }
+        }
+      },
+      "AddressDto": {
+        "type": "object",
+        "required": [ "street", "city" ],
+        "properties": {
+          "street": { "type": "string" },
+          "city": { "type": "string" },
+          "state": {
+            "oneOf": [
+              { "type": "string" },
+              { "type": "null" }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Optional Parameters with Default Values",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/logs": {
+      "get": {
+        "operationId": "getLogs",
+        "summary": "Generator produces client method with optional arguments having default values",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "default": 50 }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "default": 0 }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [ "asc", "desc" ],
+              "default": "desc"
+            }
+          },
+          {
+            "name": "verbose",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "boolean", "default": false }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Log entries",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "type": "string" }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Missing Paths, Components, and Webhooks",
+    "version": "1.0.0"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Query Parameter with allowReserved",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/proxy/fetch": {
+      "get": {
+        "operationId": "fetchProxyUrl",
+        "summary": "Parameter with allowReserved=true preserves RFC 3986 reserved characters without percent-encoding",
+        "parameters": [
+          {
+            "name": "targetUrl",
+            "in": "query",
+            "required": true,
+            "allowReserved": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Resource fetched" }
+        }
+      }
+    }
+  }
+}

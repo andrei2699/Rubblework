@@ -1,0 +1,45 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Hierarchical Tag Grouping for Client Class Generation",
+    "version": "1.0.0"
+  },
+  "tags": [
+    {
+      "name": "ECommerce",
+      "summary": "Root domain client module",
+      "kind": "group"
+    },
+    {
+      "name": "Inventory",
+      "summary": "Inventory submodule: client.ECommerce.Inventory",
+      "parent": "ECommerce",
+      "kind": "nav"
+    },
+    {
+      "name": "Warehouses",
+      "summary": "Warehouses nested under Inventory: client.ECommerce.Inventory.Warehouses",
+      "parent": "Inventory",
+      "kind": "nav"
+    }
+  ],
+  "paths": {
+    "/inventory/warehouses/{id}": {
+      "get": {
+        "tags": [ "Warehouses" ],
+        "operationId": "getWarehouseById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Warehouse details" }
+        }
+      }
+    }
+  }
+}

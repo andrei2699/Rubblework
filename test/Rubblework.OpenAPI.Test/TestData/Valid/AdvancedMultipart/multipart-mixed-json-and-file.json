@@ -1,0 +1,62 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Multipart Request with JSON Metadata and Binary File",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/documents/submit": {
+      "post": {
+        "operationId": "submitDocumentWithMetadata",
+        "summary": "Multipart payload combining a JSON body part and a binary file part",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [ "metadata", "fileContent" ],
+                "properties": {
+                  "metadata": {
+                    "$ref": "#/components/schemas/DocumentMetadataPart"
+                  },
+                  "fileContent": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "version": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "encoding": {
+                "metadata": {
+                  "contentType": "application/json"
+                },
+                "fileContent": {
+                  "contentType": "application/pdf, image/tiff"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Submitted successfully" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DocumentMetadataPart": {
+        "type": "object",
+        "required": [ "title", "author" ],
+        "properties": {
+          "title": { "type": "string" },
+          "author": { "type": "string" },
+          "confidential": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Recursive Polymorphic AST Expression Tree",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/evaluate": {
+      "post": {
+        "operationId": "evaluateExpression",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Expression"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Evaluation result number",
+            "content": {
+              "application/json": {
+                "schema": { "type": "number" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Expression": {
+        "type": "object",
+        "required": [ "nodeType" ],
+        "properties": {
+          "nodeType": { "type": "string" }
+        },
+        "discriminator": {
+          "propertyName": "nodeType",
+          "mapping": {
+            "literal": "#/components/schemas/LiteralExpression",
+            "binary": "#/components/schemas/BinaryExpression",
+            "unary": "#/components/schemas/UnaryExpression"
+          }
+        }
+      },
+      "LiteralExpression": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Expression" },
+          {
+            "type": "object",
+            "required": [ "value" ],
+            "properties": {
+              "value": { "type": "number" }
+            }
+          }
+        ]
+      },
+      "BinaryExpression": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Expression" },
+          {
+            "type": "object",
+            "required": [ "operator", "left", "right" ],
+            "properties": {
+              "operator": { "type": "string", "enum": [ "+", "-", "*", "/" ] },
+              "left": { "$ref": "#/components/schemas/Expression" },
+              "right": { "$ref": "#/components/schemas/Expression" }
+            }
+          }
+        ]
+      },
+      "UnaryExpression": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Expression" },
+          {
+            "type": "object",
+            "required": [ "operator", "operand" ],
+            "properties": {
+              "operator": { "type": "string", "enum": [ "-", "!" ] },
+              "operand": { "$ref": "#/components/schemas/Expression" }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

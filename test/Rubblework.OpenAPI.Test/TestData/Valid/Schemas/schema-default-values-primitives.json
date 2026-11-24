@@ -1,0 +1,62 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Default Values on All Scalar Primitive Types",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/settings/defaults": {
+      "get": {
+        "operationId": "getDefaultSettings",
+        "responses": {
+          "200": {
+            "description": "Object initializing every primitive with an explicit default value",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DefaultsModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DefaultsModel": {
+        "type": "object",
+        "properties": {
+          "stringWithDefault": {
+            "type": "string",
+            "default": "unassigned"
+          },
+          "intWithDefault": {
+            "type": "integer",
+            "default": 100
+          },
+          "doubleWithDefault": {
+            "type": "number",
+            "format": "double",
+            "default": 9.99
+          },
+          "boolWithDefault": {
+            "type": "boolean",
+            "default": true
+          },
+          "enumWithDefault": {
+            "type": "string",
+            "enum": [ "Active", "Inactive", "Pending" ],
+            "default": "Pending"
+          },
+          "emptyArrayDefault": {
+            "type": "array",
+            "items": { "type": "string" },
+            "default": []
+          }
+        }
+      }
+    }
+  }
+}

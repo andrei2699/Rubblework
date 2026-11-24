@@ -1,0 +1,69 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Special Characters, Punctuation, and Kebab Case in Identifiers",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/special-names": {
+      "post": {
+        "operationId": "processSpecialNames",
+        "parameters": [
+          {
+            "name": "X-Client-Api-Version",
+            "in": "header",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "filter-by-tag",
+            "in": "query",
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpecialCharacterModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Echoed model",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpecialCharacterModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SpecialCharacterModel": {
+        "type": "object",
+        "required": [ "@type", "$id", "first-name" ],
+        "properties": {
+          "@type": { "type": "string" },
+          "@context": { "type": "string" },
+          "$id": { "type": "string", "format": "uri" },
+          "$schema": { "type": "string" },
+          "first-name": { "type": "string" },
+          "last_name": { "type": "string" },
+          "address.line1": { "type": "string" },
+          "enumWithSymbols": {
+            "type": "string",
+            "enum": [ "+1", "-1", "N/A", "in progress", "foo.bar", "a/b" ]
+          }
+        }
+      }
+    }
+  }
+}

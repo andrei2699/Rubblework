@@ -1,0 +1,63 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Composite AND vs Alternative OR Security Schemes",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/composite-auth-endpoint": {
+      "get": {
+        "operationId": "compositeProtected",
+        "summary": "Requires BOTH ApiKey AND Bearer token simultaneously (AND requirement)",
+        "security": [
+          {
+            "ApiKeyScheme": [],
+            "BearerScheme": []
+          }
+        ],
+        "responses": {
+          "200": { "description": "Authenticated with both credentials" }
+        }
+      }
+    },
+    "/alternative-auth-endpoint": {
+      "get": {
+        "operationId": "alternativeProtected",
+        "summary": "Requires EITHER ApiKey OR OAuth2 token (OR requirement)",
+        "security": [
+          {
+            "ApiKeyScheme": []
+          },
+          {
+            "OAuth2Scheme": [ "read:data" ]
+          }
+        ],
+        "responses": {
+          "200": { "description": "Authenticated with one credential" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "ApiKeyScheme": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-KEY"
+      },
+      "BearerScheme": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "OAuth2Scheme": {
+        "type": "oauth2",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://auth.example.com/token",
+            "scopes": { "read:data": "Read access" }
+          }
+        }
+      }
+    }
+  }
+}

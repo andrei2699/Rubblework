@@ -1,0 +1,45 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Path Level Parameters and Overrides",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/organizations/{orgId}/members": {
+      "parameters": [
+        {
+          "name": "orgId",
+          "in": "path",
+          "required": true,
+          "description": "Target organization identifier applied to all operations under path",
+          "schema": { "type": "string", "format": "uuid" }
+        },
+        {
+          "name": "X-Tenant-Id",
+          "in": "header",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "get": {
+        "operationId": "listMembers",
+        "parameters": [
+          {
+            "name": "role",
+            "in": "query",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Member list" }
+        }
+      },
+      "post": {
+        "operationId": "addMember",
+        "responses": {
+          "201": { "description": "Member added" }
+        }
+      }
+    }
+  }
+}

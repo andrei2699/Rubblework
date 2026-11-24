@@ -1,0 +1,78 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Nullable Properties in Polymorphic Subtypes",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/tasks/current": {
+      "get": {
+        "operationId": "getCurrentTask",
+        "responses": {
+          "200": {
+            "description": "Polymorphic task where base and derived models have nullable fields",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseTask"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BaseTask": {
+        "type": "object",
+        "required": [ "taskType", "id", "title" ],
+        "properties": {
+          "taskType": { "type": "string" },
+          "id": { "type": "string", "format": "uuid" },
+          "title": { "type": "string" },
+          "description": { "type": [ "string", "null" ] },
+          "assignedToUserId": { "type": [ "string", "null" ], "format": "uuid" },
+          "completedAt": { "type": [ "string", "null" ], "format": "date-time" }
+        },
+        "discriminator": {
+          "propertyName": "taskType",
+          "mapping": {
+            "manual": "#/components/schemas/ManualTask",
+            "automated": "#/components/schemas/AutomatedTask"
+          }
+        }
+      },
+      "ManualTask": {
+        "allOf": [
+          { "$ref": "#/components/schemas/BaseTask" },
+          {
+            "type": "object",
+            "properties": {
+              "instructions": { "type": [ "string", "null" ] },
+              "checklist": {
+                "type": [ "array", "null" ],
+                "items": { "type": "string" }
+              }
+            }
+          }
+        ]
+      },
+      "AutomatedTask": {
+        "allOf": [
+          { "$ref": "#/components/schemas/BaseTask" },
+          {
+            "type": "object",
+            "required": [ "scriptPath" ],
+            "properties": {
+              "scriptPath": { "type": "string" },
+              "cronSchedule": { "type": [ "string", "null" ] },
+              "lastError": { "type": [ "string", "null" ] }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

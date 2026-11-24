@@ -1,0 +1,50 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Reference With Sibling Summary and Description Overrides",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/catalog/items": {
+      "get": {
+        "operationId": "listItems",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LimitParam",
+            "summary": "Custom page size limit",
+            "description": "Overrides default parameter description for this specific operation"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ItemListResponse",
+            "description": "Overrides component response description with local context"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "LimitParam": {
+        "name": "limit",
+        "in": "query",
+        "description": "Generic limit parameter",
+        "schema": { "type": "integer", "default": 20 }
+      }
+    },
+    "responses": {
+      "ItemListResponse": {
+        "description": "Generic list response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

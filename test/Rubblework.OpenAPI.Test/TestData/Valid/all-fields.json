@@ -1,0 +1,195 @@
+{
+  "openapi": "3.2",
+  "$self": "https://exemple.com",
+  "info": {
+    "title": "Spec",
+    "version": "1.0.0",
+    "summary": "description",
+    "termsOfService": "https://terms.com",
+    "contact": {
+      "name": "Support",
+      "url": "https://support.com",
+      "email": "api-support@example.com"
+    },
+    "license": {
+      "name": "Apache 2.0",
+      "identifier": "Apache-2.0",
+      "url": "https://apache.org"
+    }
+  },
+  "jsonSchemaDialect": "https://openapis.org",
+  "servers": [
+    {
+      "url": "https://{env}.api.exemple.com/{version}",
+      "name": "My Server",
+      "description": "Server",
+      "variables": {
+        "env": {
+          "enum": [
+            "prod",
+            "staging",
+            "dev"
+          ],
+          "default": "prod",
+          "description": "environment"
+        },
+        "version": {
+          "default": "v1",
+          "description": "API Version"
+        }
+      }
+    }
+  ],
+  "paths": {
+    "/orders/{id}": {
+      "get": {
+        "tags": [
+          "Orders"
+        ],
+        "summary": "Get order details",
+        "description": "Returns all information associated with an order based on its unique ID.",
+        "operationId": "getOrderById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Unique identifier (UUID) of the order",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Order found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Order"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Order not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {
+    "newOrder": {
+      "post": {
+        "summary": "New order notification",
+        "description": "Event automatically sent to the client system when an order is placed.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Order"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Webhook received successfully"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT token obtained after authentication"
+      }
+    },
+    "schemas": {
+      "Order": {
+        "type": "object",
+        "required": [
+          "id",
+          "total",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "total": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "example": 249.99
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "processing",
+              "shipped",
+              "delivered",
+              "cancelled"
+            ],
+            "default": "processing"
+          },
+          "customer": {
+            "$ref": "customer.json"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 404
+          },
+          "message": {
+            "type": "string",
+            "example": "The requested resource does not exist."
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "BearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Orders",
+      "description": "Operations orders",
+      "externalDocs": {
+        "description": "Complete guide",
+        "url": "https://example.com"
+      },
+      "parent": "parent",
+      "kind": "nav"
+    }
+  ],
+  "externalDocs": {
+    "description": "General platform documentation",
+    "url": "https://example.com"
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Polymorphic Dictionary / Additional Properties",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/configurations": {
+      "get": {
+        "operationId": "getConfigurations",
+        "responses": {
+          "200": {
+            "description": "Dictionary of configuration values where each entry is one of multiple setting types",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "oneOf": [
+                      { "$ref": "#/components/schemas/StringSetting" },
+                      { "$ref": "#/components/schemas/IntegerSetting" },
+                      { "$ref": "#/components/schemas/ToggleSetting" }
+                    ],
+                    "discriminator": {
+                      "propertyName": "settingKind"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BaseSetting": {
+        "type": "object",
+        "required": [ "settingKind", "key" ],
+        "properties": {
+          "settingKind": { "type": "string" },
+          "key": { "type": "string" }
+        }
+      },
+      "StringSetting": {
+        "allOf": [
+          { "$ref": "#/components/schemas/BaseSetting" },
+          {
+            "type": "object",
+            "required": [ "textValue" ],
+            "properties": {
+              "textValue": { "type": "string" }
+            }
+          }
+        ]
+      },
+      "IntegerSetting": {
+        "allOf": [
+          { "$ref": "#/components/schemas/BaseSetting" },
+          {
+            "type": "object",
+            "required": [ "intValue" ],
+            "properties": {
+              "intValue": { "type": "integer" }
+            }
+          }
+        ]
+      },
+      "ToggleSetting": {
+        "allOf": [
+          { "$ref": "#/components/schemas/BaseSetting" },
+          {
+            "type": "object",
+            "required": [ "flagValue" ],
+            "properties": {
+              "flagValue": { "type": "boolean" }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

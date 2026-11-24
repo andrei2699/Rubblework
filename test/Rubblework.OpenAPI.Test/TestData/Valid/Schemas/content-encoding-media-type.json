@@ -1,0 +1,37 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Base64 Content Encoding and Content Media Type",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/images/encoded": {
+      "post": {
+        "operationId": "uploadEncodedImage",
+        "summary": "String field specifying contentEncoding and contentMediaType per JSON Schema Draft 2020-12",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [ "filename", "imageDataBase64" ],
+                "properties": {
+                  "filename": { "type": "string" },
+                  "imageDataBase64": {
+                    "type": "string",
+                    "contentEncoding": "base64",
+                    "contentMediaType": "image/png"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Image saved" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Local Schema Definitions Using $defs (JSON Schema Draft 2020-12)",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/order-batches": {
+      "post": {
+        "operationId": "submitOrderBatch",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchContainer"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Batch accepted" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BatchContainer": {
+        "type": "object",
+        "$defs": {
+          "BatchItem": {
+            "type": "object",
+            "required": [ "sku", "quantity" ],
+            "properties": {
+              "sku": { "type": "string" },
+              "quantity": { "type": "integer", "minimum": 1 }
+            }
+          }
+        },
+        "required": [ "batchId", "items" ],
+        "properties": {
+          "batchId": { "type": "string", "format": "uuid" },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BatchContainer/$defs/BatchItem"
+            }
+          }
+        }
+      }
+    }
+  }
+}

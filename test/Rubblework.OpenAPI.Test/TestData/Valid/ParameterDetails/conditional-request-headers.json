@@ -1,0 +1,51 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Conditional HTTP Request Headers",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/articles/{articleId}": {
+      "put": {
+        "operationId": "updateArticleOptimisticLock",
+        "summary": "Optimistic concurrency using If-Match and If-None-Match headers",
+        "parameters": [
+          {
+            "name": "articleId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "ETag of the version to update",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "If-Unmodified-Since",
+            "in": "header",
+            "required": false,
+            "schema": { "type": "string", "format": "date-time" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": { "title": { "type": "string" } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Updated" },
+          "412": { "description": "Precondition Failed (ETag mismatch)" }
+        }
+      }
+    }
+  }
+}

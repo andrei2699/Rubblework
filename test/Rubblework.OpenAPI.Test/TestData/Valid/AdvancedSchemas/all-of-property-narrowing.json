@@ -1,0 +1,54 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Schema allOf Property Narrowing and Refinement",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/orders/finalized": {
+      "get": {
+        "operationId": "getFinalizedOrder",
+        "responses": {
+          "200": {
+            "description": "Returns finalized order where status is narrowed to Closed or Cancelled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinalizedOrder"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "GeneralOrder": {
+        "type": "object",
+        "required": [ "orderId", "status" ],
+        "properties": {
+          "orderId": { "type": "string" },
+          "status": { "type": "string" }
+        }
+      },
+      "FinalizedOrder": {
+        "allOf": [
+          { "$ref": "#/components/schemas/GeneralOrder" },
+          {
+            "type": "object",
+            "required": [ "finalizedAt" ],
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [ "Closed", "Cancelled" ]
+              },
+              "finalizedAt": { "type": "string", "format": "date-time" }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

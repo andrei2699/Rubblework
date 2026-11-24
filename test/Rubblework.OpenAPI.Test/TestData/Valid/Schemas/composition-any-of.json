@@ -1,0 +1,54 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Composition with anyOf",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/query-filters": {
+      "post": {
+        "operationId": "applyFilters",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "description": "At least one of text query, category filter, or date range filter must be satisfied",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "required": [ "textQuery" ],
+                    "properties": {
+                      "textQuery": { "type": "string" }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [ "categoryIds" ],
+                    "properties": {
+                      "categoryIds": {
+                        "type": "array",
+                        "items": { "type": "integer" }
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [ "createdAfter", "createdBefore" ],
+                    "properties": {
+                      "createdAfter": { "type": "string", "format": "date-time" },
+                      "createdBefore": { "type": "string", "format": "date-time" }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Filter applied" }
+        }
+      }
+    }
+  }
+}

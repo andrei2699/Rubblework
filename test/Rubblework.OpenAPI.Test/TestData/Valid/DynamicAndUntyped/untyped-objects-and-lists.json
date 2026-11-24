@@ -1,0 +1,69 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Untyped Objects, Dynamic Payloads, and Lists of Objects",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/dynamic/data": {
+      "post": {
+        "operationId": "processDynamicData",
+        "summary": "Accepts and returns free-form dynamic JSON without strict schema",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DynamicContainer"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returns arbitrary dynamic response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DynamicContainer"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DynamicContainer": {
+        "type": "object",
+        "required": [ "containerId" ],
+        "properties": {
+          "containerId": { "type": "string", "format": "uuid" },
+          "emptySchemaObject": {},
+          "untypedObject": {
+            "type": "object"
+          },
+          "listOfUntypedObjects": {
+            "type": "array",
+            "items": {}
+          },
+          "listOfGenericObjects": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "nestedListOfLists": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {}
+            }
+          }
+        }
+      }
+    }
+  }
+}

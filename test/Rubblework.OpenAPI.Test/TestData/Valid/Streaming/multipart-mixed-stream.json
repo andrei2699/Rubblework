@@ -1,0 +1,37 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Multipart Mixed Streaming",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/data/feed": {
+      "get": {
+        "operationId": "streamMultipartFeed",
+        "summary": "Stream multipart payload with itemSchema and prefixEncoding",
+        "responses": {
+          "200": {
+            "description": "Multipart stream of data chunks and metadata",
+            "content": {
+              "multipart/mixed": {
+                "itemSchema": {
+                  "type": "object",
+                  "required": [ "chunkIndex", "payload" ],
+                  "properties": {
+                    "chunkIndex": { "type": "integer" },
+                    "payload": { "type": "string", "format": "binary" }
+                  }
+                },
+                "itemEncoding": {
+                  "payload": {
+                    "contentType": "application/octet-stream"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
