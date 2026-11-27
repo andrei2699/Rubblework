@@ -1,0 +1,97 @@
+using Basic.Reference.Assemblies;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Rubblework.OpenApi;
+
+namespace Rubblework.OpenAPI.Test;
+
+public static class TestHelper
+{
+    public static void VerifySnapshot(string source)
+    {
+        VerifySnapshot("", source);
+    }
+
+    public static void VerifySnapshot(string specPath, string source)
+    {
+        var syntaxTree = CSharpSyntaxTree.ParseText(source);
+
+        var compilation = CSharpCompilation.Create(
+            assemblyName: "Tests",
+            syntaxTrees: [syntaxTree],
+            references: Net100.References.All,
+            options: new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
+        );
+
+        var generator = new OpenApiGenerator();
+
+        GeneratorDriver driver = CSharpGeneratorDriver.Create(generator);
+
+        if (!string.IsNullOrEmpty(specPath))
+        {
+            var additionalText = new TestAdditionalText(specPath, File.ReadAllText(specPath));
+
+            driver = driver.AddAdditionalTexts([additionalText]);
+        }
+
+        driver = driver.RunGenerators(compilation);
+
+        driver = driver.RunGeneratorsAndUpdateCompilation(
+            compilation,
+            out var updatedCompilation,
+            out var generatorDiagnostics
+        );
+
+        var genErrors = generatorDiagnostics
+            .Where(d => d.Severity == DiagnosticSeverity.Error)
+            .ToList();
+
+        var compilationErrors = updatedCompilation
+            .GetDiagnostics()
+            .Where(d => d.Severity == DiagnosticSeverity.Error)
+            .ToList();
+
+        if (genErrors.Count > 0 || compilationErrors.Count > 0)
+        {
+            var details = string.Join(
+                Environment.NewLine,
+                genErrors
+                    .Concat(compilationErrors)
+                    .Select(d => $"{d.Id} at {d.Location.GetLineSpan()}: {d.GetMessage()}")
+            );
+
+            throw new InvalidOperationException(
+                $"Diagnostics found:{Environment.NewLine}{details}"
+            );
+        }
+
+        var textResult = driver
+            .GetRunResult()
+            .Results.SelectMany(r => r.GeneratedSources)
+            .Select(s => $"""
+                {s.HintName}
+                {s.SourceText}
+                """
+            )
+            .Aggregate(
+                (current, acc) =>
+                    current + Environment.NewLine + "-----" + Environment.NewLine + acc
+            );
+        if (!textResult.EndsWith(Environment.NewLine))
+        {
+            textResult += Environment.NewLine;
+        }
+
+        var discriminator = string.IsNullOrWhiteSpace(specPath)
+            ? null
+            : Path.GetFileNameWithoutExtension(specPath);
+
+        textResult.ShouldMatchSnapshot(builder =>
+        {
+            if (!string.IsNullOrEmpty(discriminator))
+            {
+                builder.WithDiscriminator(discriminator);
+            }
+        });
+    }
+}
