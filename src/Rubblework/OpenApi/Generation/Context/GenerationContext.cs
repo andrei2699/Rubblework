@@ -54,15 +54,15 @@ internal sealed class GenerationContext
                     {
                         JsonSchemaType.Null => "Void",
                         JsonSchemaType.Boolean => "bool",
-                        JsonSchemaType.Integer => "int", // TODO: add the rest of the formats
-                        JsonSchemaType.Number => "float",
-                        JsonSchemaType.String => "string",
+                        JsonSchemaType.Integer => GetIntegerType(property.Value.Format),
+                        JsonSchemaType.Number => GetNumberType(property.Value.Format),
+                        JsonSchemaType.String => GetStringType(property.Value.Format),
                         // TODO: handle array and object
                         _ => throw new ArgumentOutOfRangeException(),
                     };
-                    // TOOD: get existing ref
-                    // TODO: handle c# keywords
-                    recordParameters.Add(new Parameter(property.Key, type));
+                    // TODO: get existing ref
+                    // TODO: handle nullable types
+                    recordParameters.Add(new Parameter(property.Key, type, false));
                 }
 
                 var name = $"{methodName}Response";
@@ -80,26 +80,47 @@ internal sealed class GenerationContext
                 return "Void?";
             }
             case JsonSchemaType.Boolean:
-            {
                 return "bool";
-            }
             case JsonSchemaType.Integer:
-            {
-                // TODO: handle the format
-                return "int";
-            }
+                return GetIntegerType(schema.Format);
             case JsonSchemaType.Number:
-            {
-                // TODO: handle the format
-                return "float";
-            }
+                return GetNumberType(schema.Format);
             case JsonSchemaType.String:
-            {
-                // TODO: handle the format
-                return "string";
-            }
+                return GetStringType(schema.Format);
             default:
                 throw new ArgumentOutOfRangeException();
         }
+    }
+
+    private static string GetIntegerType(string? format)
+    {
+        return format switch
+        {
+            "uint16" => "System.UInt16",
+            "uint32" => "System.UInt32",
+            "uint64" => "System.UInt64",
+            "int16" => "System.Int16",
+            "int32" => "System.Int32",
+            "int64" => "System.Int64",
+            _ => "int",
+        };
+    }
+
+    private static string GetNumberType(string? format)
+    {
+        return format switch
+        {
+            "float" => "float",
+            _ => "double",
+        };
+    }
+
+    private static string GetStringType(string? format)
+    {
+        return format switch
+        {
+            // TODO: handle the format
+            _ => "string",
+        };
     }
 }
