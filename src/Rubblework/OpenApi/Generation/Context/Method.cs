@@ -4,7 +4,9 @@ internal sealed record Method(
     string Name,
     HttpMethod Verb,
     string Url,
-    List<Parameter> Parameters,
+    List<Parameter> PathParameters,
+    List<Parameter> QueryParameters,
+    List<Parameter> Headers,
     List<Response> Response
 ) : IGenerationElement
 {
@@ -13,9 +15,16 @@ internal sealed record Method(
         var responseType = "int";
         var parametersString = string.Join(
             ", ",
-            Parameters.Select(p => p.Format()).Concat(["CancellationToken token = default"])
+            PathParameters
+                .Select(p => p.Format())
+                .Concat(QueryParameters.Select(p => p.Format()))
+                .Concat(Headers.Select(p => p.Format()))
+                .Concat(["CancellationToken token = default"])
         );
 
+        var url = PathParameters.Count == 0 ? $"\"{Url}\"" : $"$\"{Url}\"";
+
+        // TODO: handle the response type
         // TODO: handle the void case
         // TODO: handle parameters
         // TODO: handle all the status code, including patterns
@@ -24,7 +33,11 @@ internal sealed record Method(
         return $$"""
             public async Task<{{responseType}}> {{Name}}({{parametersString}})
             {
-               var response = await _client.{{GetClientMethod()}}("{{Url}}", cancellationToken: token);
+               using var requestMessage = new HttpRequestMessage(HttpMethod.{{GetHttpMethod()}}, {{url}});
+               
+               {{AddHeaders()}}
+               
+               var response = await _client.SendAsync(requestMessage, cancellationToken: token);
                   
                if (response.StatusCode == HttpStatusCode.OK)
                {
@@ -37,18 +50,15 @@ internal sealed record Method(
             """;
     }
 
-    private string GetClientMethod()
+    private string AddHeaders()
     {
-        if (Verb == HttpMethod.Get)
-        {
-            return "GetAsync";
-        }
+        //  requestMessage.Headers.Add(name, value);
+        return "";
+    }
 
-        if (Verb == HttpMethod.Post)
-        {
-            return "PostAsync";
-        }
-
-        throw new ArgumentOutOfRangeException(nameof(Verb));
+    private string GetHttpMethod()
+    {
+        var verbMethod = Verb.Method;
+        return char.ToUpperInvariant(verbMethod[0]) + verbMethod.Substring(1).ToLowerInvariant();
     }
 }

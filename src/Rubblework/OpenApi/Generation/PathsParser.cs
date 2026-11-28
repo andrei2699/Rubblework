@@ -42,8 +42,57 @@ internal static class PathsParser
                 openApiOperation.Value.Responses
             );
 
-            context.AddMethod(new Method(methodName, openApiOperation.Key, url, [], responses));
+            var pathParameters = ParsePathParameters(
+                openApiOperation.Value.Parameters,
+                ParameterLocation.Path
+            );
+            var queryParameters = ParsePathParameters(
+                openApiOperation.Value.Parameters,
+                ParameterLocation.Query
+            );
+            var headers = ParsePathParameters(
+                openApiOperation.Value.Parameters,
+                ParameterLocation.Header
+            );
+
+            context.AddMethod(
+                new Method(
+                    methodName,
+                    openApiOperation.Key,
+                    url,
+                    pathParameters,
+                    queryParameters,
+                    headers,
+                    responses
+                )
+            );
         }
+    }
+
+    private static List<Parameter> ParsePathParameters(
+        IList<IOpenApiParameter>? parameters,
+        ParameterLocation? parameterLocation
+    )
+    {
+        if (parameters is null)
+        {
+            return [];
+        }
+
+        return
+        [
+            .. parameters
+                .Where(p => p.Schema is not null)
+                .Where(p => p.In == parameterLocation)
+                .Select(parameter =>
+                {
+                    // TODO: handle missing name
+                    // TODO: handle nullable
+                    var name = parameter.Name ?? "TODO";
+                    var type = GenerationContext.GetParameterType(parameter.Schema!);
+                    return new Parameter(name, type, !parameter.Required);
+                }),
+        ];
     }
 
     private static List<Response> ParseMethodResponses(

@@ -44,6 +44,11 @@ internal static class ClientGenerator
     {
         var context = new GenerationContext();
 
+        if (openApiDocument.Components is not null)
+        {
+            ComponentsParser.Parse(context, openApiDocument.Components);
+        }
+
         PathsParser.Parse(context, openApiDocument.Paths);
 
         return context;
