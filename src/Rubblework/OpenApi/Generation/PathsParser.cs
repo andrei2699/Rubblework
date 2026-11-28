@@ -57,7 +57,7 @@ internal static class PathsParser
                     PathParameters: pathParameters,
                     QueryParameters: queryParameters,
                     Headers: headers,
-                    Response: responses
+                    Responses: responses
                 )
             );
         }

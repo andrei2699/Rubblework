@@ -1,3 +1,6 @@
+using System.Net;
+using System.Text;
+
 namespace Rubblework.OpenApi.Generation.Context;
 
 internal sealed record Method(
@@ -8,14 +11,13 @@ internal sealed record Method(
     List<Parameter> PathParameters,
     List<Parameter> QueryParameters,
     List<Parameter> Headers,
-    List<Response> Response
+    List<Response> Responses
 ) : IGenerationElement
 {
     private const string RequestBodyParameterName = "__requestBody__";
 
     public string Format()
     {
-        var responseType = "int";
         var parametersString = string.Join(
             ", ",
             PathParameters
@@ -23,15 +25,10 @@ internal sealed record Method(
                 .Concat(QueryParameters.Select(p => p.Format()))
                 .Concat(GetRequestBodyAsParameterList())
                 .Concat(Headers.Select(p => p.Format()))
-                .Concat(["CancellationToken token = default"])
+                .Concat(["global::System.Threading.CancellationToken token = default"])
         );
 
         var url = PathParameters.Count == 0 ? $"\"{Url}\"" : $"$\"{Url}\"";
-
-        // TODO: handle the response type
-        // TODO: handle the void case
-        // TODO: handle all the status code, including patterns
-        // TODO: extract the common json extraction in common method
 
         var requestMessageCustomizations = $"""
                {AddHeaders()}
@@ -39,28 +36,30 @@ internal sealed record Method(
             """.Trim();
 
         return $$"""
-            public async Task<{{responseType}}> {{Name}}({{parametersString}})
+            public async {{GetReturnValue()}} {{Name}}({{parametersString}})
             {
-               using var requestMessage = new HttpRequestMessage(HttpMethod.{{GetHttpMethod()}}, {{url}});
+               using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.{{GetHttpMethod()}}, {{url}});
                {{requestMessageCustomizations}}
 
                var response = await _client.SendAsync(requestMessage, cancellationToken: token);
                   
-               if (response.StatusCode == HttpStatusCode.OK)
-               {
-                   var responseStream = await response.Content.ReadAsStreamAsync();
-
-                   return await JsonSerializer.DeserializeAsync<int>(responseStream, cancellationToken: token);
-               }
-               throw new ArgumentException("Unexpected response", "{{Verb}}");
+               {{GetResponses()}}
             }
             """;
     }
 
     private string AddHeaders()
     {
-        //  requestMessage.Headers.Add(name, value);
-        return "";
+        var stringBuilder = new StringBuilder();
+
+        foreach (var header in Headers)
+        {
+            stringBuilder.AppendLine(
+                $"requestMessage.Headers.Add(\"{header.Name}\", {header.Name});"
+            );
+        }
+
+        return stringBuilder.ToString();
     }
 
     private string AddRequestBody()
@@ -73,8 +72,9 @@ internal sealed record Method(
         return RequestBody switch
         {
             Record =>
-                $"requestMessage.Content = new StringContent(JsonSerializer.Serialize({RequestBodyParameterName}));",
-            string => $"requestMessage.Content = new StringContent({RequestBodyParameterName});",
+                $"requestMessage.Content = new global::System.Net.Http.StringContent(global::System.Text.Json.JsonSerializer.Serialize({RequestBodyParameterName}));",
+            string =>
+                $"requestMessage.Content = new global::System.Net.Http.StringContent({RequestBodyParameterName});",
             null => "",
         };
     }
@@ -99,5 +99,57 @@ internal sealed record Method(
     {
         var verbMethod = Verb.Method;
         return char.ToUpperInvariant(verbMethod[0]) + verbMethod.Substring(1).ToLowerInvariant();
+    }
+
+    private string GetReturnValue()
+    {
+        return Responses.Count == 0
+            ? "global::System.Threading.Tasks.Task"
+            :
+            // TODO: compute the return value union
+            $"global::System.Threading.Tasks.Task<{Responses.First().Value.GetTypeName()}>";
+    }
+
+    private string GetResponses()
+    {
+        var stringBuilder = new StringBuilder();
+        // TODO: handle patterns of response codes
+
+        if (Responses.Count == 0)
+        {
+            stringBuilder.AppendLine("response.EnsureSuccessStatusCode();");
+            return stringBuilder.ToString();
+        }
+
+        foreach (var response in Responses)
+        {
+            if (Enum.TryParse<HttpStatusCode>(response.StatusCode, out var statusCode))
+            {
+                // TODO: deserialize to the correct return value
+
+                stringBuilder.AppendLine(
+                    $$"""
+                    if ((int)response.StatusCode == {{(int)statusCode}})
+                    {
+                        var responseStream = await response.Content.ReadAsStreamAsync();
+
+                        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<{{response.Value.GetTypeName()}}>(responseStream, cancellationToken: token);
+                        return r; 
+                    }
+                    """
+                );
+            }
+            else
+            {
+                throw new NotImplementedException("Should see to support patterns");
+            }
+        }
+
+        stringBuilder.AppendLine();
+        stringBuilder.AppendLine(
+            $"throw new global::System.ArgumentException(\"Unexpected response\", \"{Verb}\");"
+        );
+
+        return stringBuilder.ToString();
     }
 }

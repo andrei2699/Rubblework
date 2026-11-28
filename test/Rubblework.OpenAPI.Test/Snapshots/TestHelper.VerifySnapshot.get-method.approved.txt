@@ -40,20 +40,23 @@ Client_spec.g.cs
            _client = client;
        }
        
-       public async Task<int> getItemById(global::System.Guid id, CancellationToken token = default)
+       public async global::System.Threading.Tasks.Task<ItemResponse> getItemById(global::System.Guid id, global::System.Threading.CancellationToken token = default)
 {
-   using var requestMessage = new HttpRequestMessage(HttpMethod.Get, $"/items/{id}");
+   using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Get, $"/items/{id}");
    
 
    var response = await _client.SendAsync(requestMessage, cancellationToken: token);
       
-   if (response.StatusCode == HttpStatusCode.OK)
-   {
-       var responseStream = await response.Content.ReadAsStreamAsync();
+   if ((int)response.StatusCode == 200)
+{
+    var responseStream = await response.Content.ReadAsStreamAsync();
 
-       return await JsonSerializer.DeserializeAsync<int>(responseStream, cancellationToken: token);
-   }
-   throw new ArgumentException("Unexpected response", "GET");
+    var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<ItemResponse>(responseStream, cancellationToken: token);
+    return r; 
+}
+
+throw new global::System.ArgumentException("Unexpected response", "GET");
+
 }
 
    }

@@ -40,20 +40,15 @@ Client_spec.g.cs
            _client = client;
        }
        
-       public async Task<int> cancelOrder(global::System.Guid orderId, CancellationToken token = default)
+       public async global::System.Threading.Tasks.Task cancelOrder(global::System.Guid orderId, global::System.Threading.CancellationToken token = default)
 {
-   using var requestMessage = new HttpRequestMessage(HttpMethod.Post, $"/orders/{orderId}/cancel");
+   using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Post, $"/orders/{orderId}/cancel");
    
 
    var response = await _client.SendAsync(requestMessage, cancellationToken: token);
       
-   if (response.StatusCode == HttpStatusCode.OK)
-   {
-       var responseStream = await response.Content.ReadAsStreamAsync();
+   response.EnsureSuccessStatusCode();
 
-       return await JsonSerializer.DeserializeAsync<int>(responseStream, cancellationToken: token);
-   }
-   throw new ArgumentException("Unexpected response", "POST");
 }
 
    }
