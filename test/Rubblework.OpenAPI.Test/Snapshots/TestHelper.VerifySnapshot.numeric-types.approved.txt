@@ -59,4 +59,4 @@ Client_spec.g.cs
 
    }
    
-   public sealed record getNumbersResponse(int plainInt, System.Int32 int32, System.Int64 int64, double plainNumber, float @float, double @double, int boundedInt, double exclusiveBoundedNumber);
+   public sealed record getNumbersResponse(int plainInt, global::System.Int32 int32, global::System.Int64 int64, double plainNumber, float @float, double @double, int boundedInt, double exclusiveBoundedNumber);

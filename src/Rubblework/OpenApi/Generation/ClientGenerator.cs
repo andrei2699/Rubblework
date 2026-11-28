@@ -39,7 +39,6 @@ internal static class ClientGenerator
             """;
     }
 
-    // TODO: do a pass and collect methods and their classes, after that generate the final string
     private static GenerationContext GenerateContext(OpenApiDocument openApiDocument)
     {
         var context = new GenerationContext();

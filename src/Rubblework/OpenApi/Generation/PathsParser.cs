@@ -34,7 +34,6 @@ internal static class PathsParser
             // TODO: handle the case for missing operationId
             // TODO: handle the case for duplicate operationId
             var methodName = openApiOperation.Value.OperationId ?? "TODO";
-            // TODO: handle the parameters (query, headers, etc.)
 
             var responses = ParseMethodResponses(
                 context,

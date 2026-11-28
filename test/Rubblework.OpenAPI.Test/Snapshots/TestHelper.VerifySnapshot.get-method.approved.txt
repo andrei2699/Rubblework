@@ -40,7 +40,7 @@ Client_spec.g.cs
            _client = client;
        }
        
-       public async Task<int> getItemById(string id, CancellationToken token = default)
+       public async Task<int> getItemById(global::System.Guid id, CancellationToken token = default)
 {
    using var requestMessage = new HttpRequestMessage(HttpMethod.Get, $"/items/{id}");
    
@@ -59,4 +59,4 @@ Client_spec.g.cs
 
    }
    
-   public sealed record ItemResponse(string id, string name, double price);
+   public sealed record ItemResponse(global::System.Guid id, string name, double price);

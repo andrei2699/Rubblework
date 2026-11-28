@@ -156,12 +156,12 @@ internal sealed class GenerationContext
     {
         return format switch
         {
-            "uint16" => "System.UInt16",
-            "uint32" => "System.UInt32",
-            "uint64" => "System.UInt64",
-            "int16" => "System.Int16",
-            "int32" => "System.Int32",
-            "int64" => "System.Int64",
+            "uint16" => "global::System.UInt16",
+            "uint32" => "global::System.UInt32",
+            "uint64" => "global::System.UInt64",
+            "int16" => "global::System.Int16",
+            "int32" => "global::System.Int32",
+            "int64" => "global::System.Int64",
             _ => "int",
         };
     }
@@ -179,7 +179,14 @@ internal sealed class GenerationContext
     {
         return format switch
         {
-            // TODO: handle the format
+            "date" => "global::System.DateOnly",
+            "time" => "global::System.TimeOnly",
+            "date-time" => "global::System.DateTimeOffset",
+            "duration" => "global::System.TimeSpan",
+            "uri" or "url" => "global::System.Uri",
+            "uuid" or "guid" => "global::System.Guid",
+            "byte" => "byte[]",
+            "binary" => "global::System.IO.Stream",
             _ => "string",
         };
     }
