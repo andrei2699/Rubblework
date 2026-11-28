@@ -44,8 +44,7 @@ Client_spec.g.cs
 {
    using var requestMessage = new HttpRequestMessage(HttpMethod.Get, $"/items/{id}");
    
-   
-   
+
    var response = await _client.SendAsync(requestMessage, cancellationToken: token);
       
    if (response.StatusCode == HttpStatusCode.OK)

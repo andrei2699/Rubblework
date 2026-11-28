@@ -47,7 +47,7 @@ internal sealed class GenerationContext
         }
     }
 
-    public ResponseValue GetOrCreateResponseValue(string methodName, IOpenApiSchema schema)
+    public StringOrRecord GetOrCreateResponseValue(string methodName, IOpenApiSchema schema)
     {
         if (
             schema is OpenApiSchemaReference { Reference.Id: not null } reference

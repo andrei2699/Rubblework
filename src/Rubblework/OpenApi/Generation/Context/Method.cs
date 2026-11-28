@@ -4,12 +4,15 @@ internal sealed record Method(
     string Name,
     HttpMethod Verb,
     string Url,
+    StringOrRecord? RequestBody,
     List<Parameter> PathParameters,
     List<Parameter> QueryParameters,
     List<Parameter> Headers,
     List<Response> Response
 ) : IGenerationElement
 {
+    private const string RequestBodyParameterName = "__requestBody__";
+
     public string Format()
     {
         var responseType = "int";
@@ -18,6 +21,7 @@ internal sealed record Method(
             PathParameters
                 .Select(p => p.Format())
                 .Concat(QueryParameters.Select(p => p.Format()))
+                .Concat(GetRequestBodyAsParameterList())
                 .Concat(Headers.Select(p => p.Format()))
                 .Concat(["CancellationToken token = default"])
         );
@@ -26,17 +30,20 @@ internal sealed record Method(
 
         // TODO: handle the response type
         // TODO: handle the void case
-        // TODO: handle parameters
         // TODO: handle all the status code, including patterns
         // TODO: extract the common json extraction in common method
+
+        var requestMessageCustomizations = $"""
+               {AddHeaders()}
+               {AddRequestBody()}
+            """.Trim();
 
         return $$"""
             public async Task<{{responseType}}> {{Name}}({{parametersString}})
             {
                using var requestMessage = new HttpRequestMessage(HttpMethod.{{GetHttpMethod()}}, {{url}});
-               
-               {{AddHeaders()}}
-               
+               {{requestMessageCustomizations}}
+
                var response = await _client.SendAsync(requestMessage, cancellationToken: token);
                   
                if (response.StatusCode == HttpStatusCode.OK)
@@ -54,6 +61,38 @@ internal sealed record Method(
     {
         //  requestMessage.Headers.Add(name, value);
         return "";
+    }
+
+    private string AddRequestBody()
+    {
+        if (RequestBody is null)
+        {
+            return "";
+        }
+
+        return RequestBody switch
+        {
+            Record =>
+                $"requestMessage.Content = new StringContent(JsonSerializer.Serialize({RequestBodyParameterName}));",
+            string => $"requestMessage.Content = new StringContent({RequestBodyParameterName});",
+            null => "",
+        };
+    }
+
+    private List<string> GetRequestBodyAsParameterList()
+    {
+        if (RequestBody is null)
+        {
+            return [];
+        }
+
+        var type = RequestBody switch
+        {
+            string => "string",
+            Record(var name, _) => name,
+        };
+
+        return [new Parameter(RequestBodyParameterName, type, false).Format()];
     }
 
     private string GetHttpMethod()

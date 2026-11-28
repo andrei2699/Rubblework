@@ -26,43 +26,38 @@ internal static class PathsParser
 
         foreach (var openApiOperation in openApiPathItem.Operations)
         {
-            if (openApiOperation.Value.Responses is null)
+            var operation = openApiOperation.Value;
+            if (operation.Responses is null)
             {
                 continue;
             }
 
             // TODO: handle the case for missing operationId
             // TODO: handle the case for duplicate operationId
-            var methodName = openApiOperation.Value.OperationId ?? "TODO";
+            var methodName = operation.OperationId ?? "TODO";
 
-            var responses = ParseMethodResponses(
-                context,
-                methodName,
-                openApiOperation.Value.Responses
-            );
+            var requestBody = ParseMethodRequestBody(context, methodName, operation.RequestBody);
 
-            var pathParameters = ParsePathParameters(
-                openApiOperation.Value.Parameters,
-                ParameterLocation.Path
-            );
+            // TODO: generate "raw" response as well to allow extracting of headers, should be parameterized
+            var responses = ParseMethodResponses(context, methodName, operation.Responses);
+
+            var pathParameters = ParsePathParameters(operation.Parameters, ParameterLocation.Path);
             var queryParameters = ParsePathParameters(
-                openApiOperation.Value.Parameters,
+                operation.Parameters,
                 ParameterLocation.Query
             );
-            var headers = ParsePathParameters(
-                openApiOperation.Value.Parameters,
-                ParameterLocation.Header
-            );
+            var headers = ParsePathParameters(operation.Parameters, ParameterLocation.Header);
 
             context.AddMethod(
                 new Method(
-                    methodName,
-                    openApiOperation.Key,
-                    url,
-                    pathParameters,
-                    queryParameters,
-                    headers,
-                    responses
+                    Name: methodName,
+                    Verb: openApiOperation.Key,
+                    Url: url,
+                    RequestBody: requestBody,
+                    PathParameters: pathParameters,
+                    QueryParameters: queryParameters,
+                    Headers: headers,
+                    Response: responses
                 )
             );
         }
@@ -92,6 +87,31 @@ internal static class PathsParser
                     return new Parameter(name, type, !parameter.Required);
                 }),
         ];
+    }
+
+    private static StringOrRecord? ParseMethodRequestBody(
+        GenerationContext context,
+        string methodName,
+        IOpenApiRequestBody? requestBody
+    )
+    {
+        if (requestBody?.Content is null)
+        {
+            return null;
+        }
+
+        foreach (var openApiMediaType in requestBody.Content)
+        {
+            if (openApiMediaType.Value.Schema is null)
+            {
+                continue;
+            }
+
+            // TODO: handle different types of content types
+            return context.GetOrCreateResponseValue(methodName, openApiMediaType.Value.Schema);
+        }
+
+        return null;
     }
 
     private static List<Response> ParseMethodResponses(
