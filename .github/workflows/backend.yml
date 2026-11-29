@@ -44,7 +44,7 @@ jobs:
         run: dotnet csharpier check .
 
       - name: Build backend
-        run: dotnet build MCProbe.slnx --configuration Release
+        run: dotnet build Rubblework.slnx --configuration Release
 
       - name: Test backend
-        run: dotnet test --solution MCProbe.slnx --configuration Release --no-build
+        run: dotnet test --solution Rubblework.slnx --configuration Release --no-build
