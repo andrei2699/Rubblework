@@ -41,12 +41,21 @@ internal static class PathsParser
             // TODO: generate "raw" response as well to allow extracting of headers, should be parameterized
             var responses = ParseMethodResponses(context, methodName, operation.Responses);
 
-            var pathParameters = ParsePathParameters(operation.Parameters, ParameterLocation.Path);
+            var pathParameters = ParsePathParameters(
+                context,
+                operation.Parameters,
+                ParameterLocation.Path
+            );
             var queryParameters = ParsePathParameters(
+                context,
                 operation.Parameters,
                 ParameterLocation.Query
             );
-            var headers = ParsePathParameters(operation.Parameters, ParameterLocation.Header);
+            var headers = ParsePathParameters(
+                context,
+                operation.Parameters,
+                ParameterLocation.Header
+            );
 
             context.AddMethod(
                 new Method(
@@ -64,6 +73,7 @@ internal static class PathsParser
     }
 
     private static List<Parameter> ParsePathParameters(
+        GenerationContext context,
         IList<IOpenApiParameter>? parameters,
         ParameterLocation? parameterLocation
     )
@@ -83,13 +93,13 @@ internal static class PathsParser
                     // TODO: handle missing name
                     // TODO: handle nullable
                     var name = parameter.Name ?? "TODO";
-                    var type = GenerationContext.GetParameterType(parameter.Schema!);
+                    var type = context.GetOrGenerateType(name, parameter.Schema!);
                     return new Parameter(name, type, !parameter.Required);
                 }),
         ];
     }
 
-    private static StringOrRecord? ParseMethodRequestBody(
+    private static GeneratedType? ParseMethodRequestBody(
         GenerationContext context,
         string methodName,
         IOpenApiRequestBody? requestBody
@@ -108,7 +118,7 @@ internal static class PathsParser
             }
 
             // TODO: handle different types of content types
-            return context.GetOrCreateResponseValue(methodName, openApiMediaType.Value.Schema);
+            return context.GetOrGenerateType($"{methodName}Request", openApiMediaType.Value.Schema);
         }
 
         return null;
@@ -136,8 +146,8 @@ internal static class PathsParser
                 }
 
                 // TODO: handle different types of content types
-                var responseValue = context.GetOrCreateResponseValue(
-                    methodName,
+                var responseValue = context.GetOrGenerateType(
+                    $"{methodName}Response",
                     openApiMediaType.Value.Schema
                 );
                 responses.Add(new Response(openApiResponse.Key, responseValue));

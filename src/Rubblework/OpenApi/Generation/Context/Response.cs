@@ -1,3 +1,3 @@
 namespace Rubblework.OpenApi.Generation.Context;
 
-internal sealed record Response(string StatusCode, StringOrRecord Value);
+internal sealed record Response(string StatusCode, GeneratedType Value);

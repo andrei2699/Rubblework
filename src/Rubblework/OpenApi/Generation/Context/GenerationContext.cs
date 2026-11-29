@@ -5,16 +5,19 @@ namespace Rubblework.OpenApi.Generation.Context;
 
 internal sealed class GenerationContext
 {
-    private readonly Dictionary<string, Record> _records = new();
+    private readonly Dictionary<string, GeneratedType> _generatedTypes = new();
     private readonly List<Method> _methods = [];
 
     public string FormatRecords()
     {
         var stringBuilder = new StringBuilder();
 
-        foreach (var recordsValue in _records.Values)
+        foreach (var generatedType in _generatedTypes.Values)
         {
-            stringBuilder.AppendLine(recordsValue.Format());
+            if (generatedType is Record record)
+            {
+                stringBuilder.AppendLine(record.Format());
+            }
         }
 
         return stringBuilder.ToString();
@@ -35,144 +38,113 @@ internal sealed class GenerationContext
     public void AddMethod(Method method)
     {
         _methods.Add(method);
+
+        foreach (var generatedType in method.GetAllGeneratedTypes())
+        {
+            if (generatedType is Record or Array)
+            {
+                _generatedTypes[generatedType.GetTypeName()] = generatedType;
+            }
+        }
     }
 
     public void AddComponent(string componentName, IOpenApiSchema schema)
     {
-        var records = CreateRecordFromObject(componentName, schema);
+        var generatedTypes = GetOrGenerateTypes(componentName, schema);
 
-        foreach (var record in records)
+        foreach (var type in generatedTypes)
         {
-            _records.Add(record.Name, record);
+            if (type is Record or Array)
+            {
+                _generatedTypes[type.GetTypeName()] = type;
+            }
         }
     }
 
-    public StringOrRecord GetOrCreateResponseValue(string methodName, IOpenApiSchema schema)
+    public GeneratedType GetOrGenerateType(string generatedTypeName, IOpenApiSchema schema)
     {
-        if (TryGetExistingRecord(schema, out var stringOrRecord))
-        {
-            return stringOrRecord;
-        }
-
-        var parameterType = GetParameterType(schema);
-
-        if (parameterType is not "object")
-        {
-            return parameterType;
-        }
-
-        var records = CreateRecordFromObject($"{methodName}Response", schema);
-
-        var responseRecord = records.Last();
-
-        foreach (var record in records)
-        {
-            _records.Add(record.Name, record);
-        }
-
-        return responseRecord;
+        return GetOrGenerateTypes(generatedTypeName, schema).Last();
     }
 
-    public static string GetParameterType(IOpenApiSchema schema)
+    private List<GeneratedType> GetOrGenerateTypes(string generatedTypeName, IOpenApiSchema schema)
     {
+        if (TryGetExistingGeneratedType(schema, out var existingType))
+        {
+            return [existingType];
+        }
+
         return schema.Type switch
         {
-            JsonSchemaType.Boolean => "bool",
-            JsonSchemaType.Integer => GetIntegerType(schema.Format),
-            JsonSchemaType.Number => GetNumberType(schema.Format),
-            JsonSchemaType.String => GetStringType(schema.Format),
-            _ => "object",
+            JsonSchemaType.Boolean => [new Primitive("bool")],
+            JsonSchemaType.Integer => [new Primitive(GetIntegerType(schema.Format))],
+            JsonSchemaType.Number => [new Primitive(GetNumberType(schema.Format))],
+            JsonSchemaType.String => [new Primitive(GetStringType(schema.Format))],
+            JsonSchemaType.Object => GetOrGenerateRecordType(generatedTypeName, schema),
+            JsonSchemaType.Array => GetOrGenerateArrayType(generatedTypeName, schema),
+            // TODO: handle these cases
+            JsonSchemaType.Null => throw new ArgumentOutOfRangeException(),
+            null => [],
+            _ => throw new ArgumentOutOfRangeException(),
         };
     }
 
-    private List<Record> CreateRecordFromObject(string name, IOpenApiSchema schema)
-    {
-        var records = new List<Record>();
-        var properties = schema.Properties ?? new Dictionary<string, IOpenApiSchema>();
-
-        var recordParameters = properties
-            .Select(property => CreateRecordParameter(name, property, records))
-            .ToList();
-
-        records.Add(new Record(name, recordParameters));
-        return records;
-    }
-
-    // TODO: handle nullable types
-    private Parameter CreateRecordParameter(
-        string name,
-        KeyValuePair<string, IOpenApiSchema> property,
-        List<Record> records
+    private List<GeneratedType> GetOrGenerateRecordType(
+        string generatedTypeName,
+        IOpenApiSchema schema
     )
     {
-        var parameterName = property.Key;
-        var parameterSchema = property.Value;
-        string type;
+        var generatedTypes = new List<GeneratedType>();
+        var parameters = new List<Parameter>();
+        var properties = schema.Properties ?? new Dictionary<string, IOpenApiSchema>();
 
-        var parameterType = GetParameterType(parameterSchema);
-
-        if (parameterType is not "object")
+        foreach (var property in properties)
         {
-            return new Parameter(parameterName, parameterType, false);
+            var parameterName = property.Key;
+            var types = GetOrGenerateTypes($"{generatedTypeName}_{parameterName}", property.Value);
+
+            generatedTypes.AddRange(types);
+
+            // TODO: handle nullable types
+            parameters.Add(new Parameter(parameterName, types.Last(), false));
         }
 
-        switch (parameterSchema.Type)
-        {
-            case JsonSchemaType.Object:
-            {
-                // if (TryGetExistingRecord(parameterSchema, out var stringOrRecord) && stringOrRecord is Record existingRecord)
-                // {
-                //     return existingRecord.;
-                // }
-
-                var internalObjectName = $"{name}_{parameterName}";
-                type = internalObjectName;
-                records.AddRange(CreateRecordFromObject(internalObjectName, parameterSchema));
-
-                return new Parameter(parameterName, type, false);
-            }
-            case JsonSchemaType.Array when parameterSchema.Items is null:
-            {
-                var internalObjectName = $"{name}_{parameterName}";
-                type = $"global::System.Collections.Generic.List<{internalObjectName}>";
-                return new Parameter(parameterName, type, false);
-            }
-            case JsonSchemaType.Array:
-            {
-                var itemsType = GetParameterType(parameterSchema.Items);
-
-                if (itemsType is not "object")
-                {
-                    type = $"global::System.Collections.Generic.List<{itemsType}>";
-                }
-                else
-                {
-                    var internalObjectName = $"{name}_{parameterName}";
-                    type = $"global::System.Collections.Generic.List<{internalObjectName}>";
-                    records.AddRange(
-                        CreateRecordFromObject(internalObjectName, parameterSchema.Items)
-                    );
-                }
-
-                return new Parameter(parameterName, type, false);
-            }
-            default:
-                throw new ArgumentOutOfRangeException();
-        }
+        generatedTypes.Add(new Record(generatedTypeName, parameters));
+        return generatedTypes;
     }
 
-    private bool TryGetExistingRecord(IOpenApiSchema schema, out StringOrRecord stringOrRecord)
+    private List<GeneratedType> GetOrGenerateArrayType(
+        string generatedTypeName,
+        IOpenApiSchema schema
+    )
+    {
+        if (schema.Items is null)
+        {
+            return [new Array("global::System.Collections.Generic.List<object>")];
+        }
+
+        var generatedItemTypes = GetOrGenerateTypes(generatedTypeName, schema.Items);
+
+        var itemType = generatedItemTypes.Last();
+
+        generatedItemTypes.Add(
+            new Array($"global::System.Collections.Generic.List<{itemType.GetTypeName()}>")
+        );
+
+        return generatedItemTypes;
+    }
+
+    private bool TryGetExistingGeneratedType(IOpenApiSchema schema, out GeneratedType generatedType)
     {
         if (
             schema is OpenApiSchemaReference { Reference.Id: not null } reference
-            && _records.TryGetValue(reference.Reference.Id, out var existingRecord)
+            && _generatedTypes.TryGetValue(reference.Reference.Id, out var existingRecord)
         )
         {
-            stringOrRecord = existingRecord;
+            generatedType = existingRecord;
             return true;
         }
 
-        stringOrRecord = default;
+        generatedType = default;
 
         return false;
     }

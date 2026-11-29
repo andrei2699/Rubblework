@@ -48,7 +48,7 @@ public sealed partial class OpenApiGeneratorTests
     }
 
     [Fact]
-    public void PathMethod()
+    public void PatchMethod()
     {
         const string path = "TestData/Valid/HttpMethods/patch-method.json";
         var source = GetSourceWithPathWithFileScopedNamespace(path);

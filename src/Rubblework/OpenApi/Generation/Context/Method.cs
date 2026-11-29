@@ -7,7 +7,7 @@ internal sealed record Method(
     string Name,
     HttpMethod Verb,
     string Url,
-    StringOrRecord? RequestBody,
+    GeneratedType? RequestBody,
     List<Parameter> PathParameters,
     List<Parameter> QueryParameters,
     List<Parameter> Headers,
@@ -15,6 +15,23 @@ internal sealed record Method(
 ) : IGenerationElement
 {
     private const string RequestBodyParameterName = "__requestBody__";
+
+    public List<GeneratedType> GetAllGeneratedTypes()
+    {
+        var types = new List<GeneratedType>();
+
+        if (RequestBody is not null)
+        {
+            types.Add(RequestBody.Value);
+        }
+
+        types.AddRange(PathParameters.Select(p => p.Type));
+        types.AddRange(QueryParameters.Select(p => p.Type));
+        types.AddRange(Headers.Select(p => p.Type));
+        types.AddRange(Responses.Select(r => r.Value));
+
+        return types;
+    }
 
     public string Format()
     {
@@ -71,9 +88,9 @@ internal sealed record Method(
 
         return RequestBody switch
         {
-            Record =>
+            Record or Array =>
                 $"requestMessage.Content = new global::System.Net.Http.StringContent(global::System.Text.Json.JsonSerializer.Serialize({RequestBodyParameterName}));",
-            string =>
+            Primitive =>
                 $"requestMessage.Content = new global::System.Net.Http.StringContent({RequestBodyParameterName});",
             null => "",
         };
@@ -86,13 +103,7 @@ internal sealed record Method(
             return [];
         }
 
-        var type = RequestBody switch
-        {
-            string => "string",
-            Record(var name, _) => name,
-        };
-
-        return [new Parameter(RequestBodyParameterName, type, false).Format()];
+        return [new Parameter(RequestBodyParameterName, RequestBody.Value, false).Format()];
     }
 
     private string GetHttpMethod()

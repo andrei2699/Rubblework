@@ -1,11 +1,12 @@
 namespace Rubblework.OpenApi.Generation.Context;
 
-internal sealed record Parameter(string Name, string Type, bool IsNullable) : IGenerationElement
+internal sealed record Parameter(string Name, GeneratedType Type, bool IsNullable)
+    : IGenerationElement
 {
     public string Format()
     {
         var name = IsReservedKeywordName() ? $"@{Name}" : Name;
-        var type = IsNullable ? $"{Type}?" : Type;
+        var type = IsNullable ? $"{Type.GetTypeName()}?" : Type.GetTypeName();
 
         return $"{type} {name}";
     }
