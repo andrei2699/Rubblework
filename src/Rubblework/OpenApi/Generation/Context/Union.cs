@@ -1,11 +1,21 @@
+using Rubblework.OpenApi.Generation.Format;
+
 namespace Rubblework.OpenApi.Generation.Context;
 
-internal sealed record Union(string Name, List<GeneratedType> Types) : IGenerationElement
+internal sealed record Union(string Name, List<GeneratedType> Types) : ICodeFormatter
 {
-    public string Format()
+    public CodeSnippet Format()
     {
-        var typesString = string.Join(", ", Types.Select(p => p.GetTypeName()));
+        var typesString = CodeSnippet.Join(
+            ", ",
+            Types.Select(p => CodeSnippet.FromIdentifier(p.GetTypeName()))
+        );
 
-        return $"public union {Name}({typesString});";
+        return CodeSnippet
+            .FromString("public union ")
+            .WithIdentifier(Name)
+            .WithString("(")
+            .WithSnippet(typesString)
+            .WithString(");");
     }
 }

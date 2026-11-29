@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using Rubblework.OpenApi.Generation.Format;
 using Rubblework.Utils;
 
 namespace Rubblework.OpenApi.Generation.Context;
@@ -13,7 +14,7 @@ internal sealed record Method(
     List<Parameter> QueryParameters,
     List<Parameter> Headers,
     List<Response> Responses
-) : IGenerationElement
+) : ICodeFormatter
 {
     private const string RequestBodyParameterName = "__requestBody__";
 
@@ -40,16 +41,20 @@ internal sealed record Method(
         return types;
     }
 
-    public string Format()
+    public CodeSnippet Format()
     {
-        var parametersString = string.Join(
+        var parametersString = CodeSnippet.Join(
             ", ",
             PathParameters
                 .Select(p => p.Format())
                 .Concat(QueryParameters.Select(p => p.Format()))
                 .Concat(GetRequestBodyAsParameterList())
                 .Concat(Headers.Select(p => p.Format()))
-                .Concat(["global::System.Threading.CancellationToken token = default"])
+                .Concat([
+                    CodeSnippet.FromString(
+                        "global::System.Threading.CancellationToken token = default"
+                    ),
+                ])
         );
 
         var url = PathParameters.Count == 0 ? $"\"{Url}\"" : $"$\"{Url}\"";
@@ -58,18 +63,24 @@ internal sealed record Method(
                {AddHeaders()}
                {AddRequestBody()}
             """.Trim();
+        return CodeSnippet
+            .FromString("public async ")
+            .WithSnippet(GetReturnValue())
+            .WithString($" {Name}(")
+            .WithSnippet(parametersString)
+            .WithStringNewLine(")")
+            .WithStringNewLine(
+                $$"""
+                {
+                    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.{{GetHttpMethod()}}, {{url}});
+                    {{requestMessageCustomizations}}
 
-        return $$"""
-            public async {{GetReturnValue()}} {{Name}}({{parametersString}})
-            {
-               using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.{{GetHttpMethod()}}, {{url}});
-               {{requestMessageCustomizations}}
+                    var response = await _client.SendAsync(requestMessage, cancellationToken: token);
 
-               var response = await _client.SendAsync(requestMessage, cancellationToken: token);
-                  
-               {{GetResponses()}}
-            }
-            """;
+                """
+            )
+            .WithSnippet(GetResponses())
+            .WithString("}");
     }
 
     private string AddHeaders()
@@ -108,14 +119,15 @@ internal sealed record Method(
         };
     }
 
-    private List<string> GetRequestBodyAsParameterList()
+    private List<CodeSnippet> GetRequestBodyAsParameterList()
     {
         if (RequestBody is null)
         {
             return [];
         }
 
-        return [new Parameter(RequestBodyParameterName, RequestBody.Value, false).Format()];
+        var parameter = new Parameter(RequestBodyParameterName, RequestBody.Value, false);
+        return [parameter.Format()];
     }
 
     private string GetHttpMethod()
@@ -123,13 +135,13 @@ internal sealed record Method(
         return Verb.Method.ToLowerInvariant().CapitalizeFirstLetter();
     }
 
-    private string GetReturnValue()
+    private CodeSnippet GetReturnValue()
     {
         var countOfVoidTypes = Responses.Count(r => r.Value is VoidType);
 
         if (Responses.Count == 0 || countOfVoidTypes == Responses.Count)
         {
-            return "global::System.Threading.Tasks.Task";
+            return CodeSnippet.FromString("global::System.Threading.Tasks.Task");
         }
 
         var shouldBeNullable = Responses.Count > 1 && countOfVoidTypes >= 1;
@@ -141,7 +153,10 @@ internal sealed record Method(
 
         responseType = shouldBeNullable ? $"{responseType}?" : responseType;
 
-        return $"global::System.Threading.Tasks.Task<{responseType}>";
+        return CodeSnippet
+            .FromString("global::System.Threading.Tasks.Task<")
+            .WithIdentifier(responseType)
+            .WithString(">");
     }
 
     private Union? GetResponseUnion()
@@ -151,78 +166,83 @@ internal sealed record Method(
         return responseTypes.Count <= 1 ? null : new Union($"{Name}_Union_Response", responseTypes);
     }
 
-    private string GetResponses()
+    private CodeSnippet GetResponses()
     {
-        var stringBuilder = new StringBuilder();
-
         if (Responses.Count == 0)
         {
-            stringBuilder.AppendLine("response.EnsureSuccessStatusCode();");
-            return stringBuilder.ToString();
+            return CodeSnippet.FromStringNewLine("response.EnsureSuccessStatusCode();");
         }
+
+        var codeSnippet = CodeSnippet.FromString("");
 
         foreach (var response in Responses.Where(r => r.StatusCode != "default"))
         {
-            UpdateGeneratedResponseCode(response, stringBuilder);
+            codeSnippet = UpdateGeneratedResponseCode(response, codeSnippet);
         }
 
-        stringBuilder.AppendLine();
+        codeSnippet = codeSnippet.WithNewLine();
 
         var defaultResponse = Responses.FirstOrDefault(r => r.StatusCode == "default");
         if (defaultResponse is not null)
         {
-            UpdateGeneratedResponseCode(defaultResponse, stringBuilder);
+            codeSnippet = UpdateGeneratedResponseCode(defaultResponse, codeSnippet);
         }
         else
         {
             // TODO: should configure if we throw error or just use response.EnsureSuccessStatusCode(); for the unhandled cases
-            stringBuilder.AppendLine(
-                $"throw new global::System.ArgumentException(\"Unexpected response\", \"{Verb}\");"
-            );
+            codeSnippet = codeSnippet
+                .WithStringNewLine(
+                    $"  throw new global::System.ArgumentException(\"Unexpected response\", \"{Verb}\");"
+                )
+                .WithNewLine();
         }
 
-        return stringBuilder.ToString();
+        return codeSnippet;
     }
 
-    private void UpdateGeneratedResponseCode(Response response, StringBuilder stringBuilder)
+    private CodeSnippet UpdateGeneratedResponseCode(Response response, CodeSnippet codeSnippet)
     {
         var ifExpression = GenerateStatusCodeExpression(response.StatusCode);
 
-        if (response.Value is VoidType)
+        if (response.Value is not VoidType)
         {
-            var isMultiResponse =
-                Responses.Select(r => r.Value.GetTypeName()).Distinct().Count() > 1;
+            return codeSnippet
+                .WithString(
+                    $$"""
+                        if ({{ifExpression}})
+                        {
+                            var responseStream = await response.Content.ReadAsStreamAsync();
 
-            stringBuilder.AppendLine(
-                isMultiResponse
-                    ? $$"""
+                            var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<
+                    """
+                )
+                .WithIdentifier(response.Value.GetTypeName())
+                .WithStringNewLine(
+                    """
+                    >(responseStream, cancellationToken: token);
+                            return r; 
+                        }
+                    """
+                );
+        }
+
+        var isMultiResponse = Responses.Select(r => r.Value.GetTypeName()).Distinct().Count() > 1;
+
+        return codeSnippet.WithStringNewLine(
+            isMultiResponse
+                ? $$"""
                     if ({{ifExpression}})
                     {
                         return null;
                     }
-                    """
-                    : $$"""
+                """
+                : $$"""
                     if ({{ifExpression}})
                     {
                         return;
                     }
-                    """
-            );
-        }
-        else
-        {
-            stringBuilder.AppendLine(
-                $$"""
-                if ({{ifExpression}})
-                {
-                    var responseStream = await response.Content.ReadAsStreamAsync();
-
-                    var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<{{response.Value.GetTypeName()}}>(responseStream, cancellationToken: token);
-                    return r; 
-                }
                 """
-            );
-        }
+        );
     }
 
     private static string GenerateStatusCodeExpression(string statusCodePattern)

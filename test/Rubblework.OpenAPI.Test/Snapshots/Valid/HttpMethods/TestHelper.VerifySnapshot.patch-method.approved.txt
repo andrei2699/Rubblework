@@ -61,24 +61,24 @@ Client_spec.g.cs
        
        public async global::System.Threading.Tasks.Task<ItemResponse> patchItem(global::System.Guid id, PatchItemRequest __requestBody__, global::System.Threading.CancellationToken token = default)
 {
-   using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Patch, $"/items/{id}");
-   requestMessage.Content = new global::System.Net.Http.StringContent(
+    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Patch, $"/items/{id}");
+    requestMessage.Content = new global::System.Net.Http.StringContent(
        global::System.Text.Json.JsonSerializer.Serialize(__requestBody__),
        global::System.Text.Encoding.UTF8,
        "application/json"
        );
 
-   var response = await _client.SendAsync(requestMessage, cancellationToken: token);
-      
-   if ((int)response.StatusCode == 200)
-{
-    var responseStream = await response.Content.ReadAsStreamAsync();
+    var response = await _client.SendAsync(requestMessage, cancellationToken: token);
 
-    var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<ItemResponse>(responseStream, cancellationToken: token);
-    return r; 
-}
+    if ((int)response.StatusCode == 200)
+    {
+        var responseStream = await response.Content.ReadAsStreamAsync();
 
-throw new global::System.ArgumentException("Unexpected response", "PATCH");
+        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<ItemResponse>(responseStream, cancellationToken: token);
+        return r; 
+    }
+
+  throw new global::System.ArgumentException("Unexpected response", "PATCH");
 
 }
 

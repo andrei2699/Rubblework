@@ -61,8 +61,8 @@ Client_spec.g.cs
        
        public async global::System.Threading.Tasks.Task<ReservedKeywordEntity> submitKeywords(string? @params, ReservedKeywordEntity __requestBody__, bool? @default, global::System.Threading.CancellationToken token = default)
 {
-   using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Post, "/keywords");
-   requestMessage.Headers.Add("default", @default.ToString());
+    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Post, "/keywords");
+    requestMessage.Headers.Add("default", @default.ToString());
 
    requestMessage.Content = new global::System.Net.Http.StringContent(
        global::System.Text.Json.JsonSerializer.Serialize(__requestBody__),
@@ -70,17 +70,17 @@ Client_spec.g.cs
        "application/json"
        );
 
-   var response = await _client.SendAsync(requestMessage, cancellationToken: token);
-      
-   if ((int)response.StatusCode == 200)
-{
-    var responseStream = await response.Content.ReadAsStreamAsync();
+    var response = await _client.SendAsync(requestMessage, cancellationToken: token);
 
-    var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<ReservedKeywordEntity>(responseStream, cancellationToken: token);
-    return r; 
-}
+    if ((int)response.StatusCode == 200)
+    {
+        var responseStream = await response.Content.ReadAsStreamAsync();
 
-throw new global::System.ArgumentException("Unexpected response", "POST");
+        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<ReservedKeywordEntity>(responseStream, cancellationToken: token);
+        return r; 
+    }
+
+  throw new global::System.ArgumentException("Unexpected response", "POST");
 
 }
 

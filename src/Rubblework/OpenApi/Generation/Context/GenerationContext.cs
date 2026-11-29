@@ -1,5 +1,5 @@
-using System.Text;
 using Microsoft.OpenApi;
+using Rubblework.OpenApi.Generation.Format;
 
 namespace Rubblework.OpenApi.Generation.Context;
 
@@ -8,36 +8,27 @@ internal sealed class GenerationContext
     private readonly Dictionary<string, GeneratedType> _generatedTypes = new();
     private readonly List<Method> _methods = [];
 
-    public string FormatRecords()
+    public CodeSnippet FormatRecords()
     {
-        var stringBuilder = new StringBuilder();
+        var codeSnippet = CodeSnippet.FromString("");
 
-        foreach (var generatedType in _generatedTypes.Values)
-        {
-            switch (generatedType)
+        return _generatedTypes.Values.Aggregate(codeSnippet, (current, generatedType) =>
+            generatedType switch
             {
-                case Record record:
-                    stringBuilder.AppendLine(record.Format());
-                    break;
-                case Union union:
-                    stringBuilder.AppendLine(union.Format());
-                    break;
+                Record record => current.WithSnippet(record.Format()).WithNewLine(),
+                Union union => current.WithSnippet(union.Format()).WithNewLine(),
+                _ => current,
             }
-        }
-
-        return stringBuilder.ToString();
+        );
     }
 
-    public string FormatMethods()
+    public CodeSnippet FormatMethods()
     {
-        var stringBuilder = new StringBuilder();
+        var codeSnippet = CodeSnippet.FromString("");
 
-        foreach (var method in _methods)
-        {
-            stringBuilder.AppendLine(method.Format());
-        }
-
-        return stringBuilder.ToString();
+        return _methods.Aggregate(codeSnippet, (current, method) =>
+            current.WithSnippet(method.Format()).WithNewLine()
+        );
     }
 
     public void AddMethod(Method method)

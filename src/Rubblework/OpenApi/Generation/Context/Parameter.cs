@@ -1,14 +1,15 @@
+using Rubblework.OpenApi.Generation.Format;
+
 namespace Rubblework.OpenApi.Generation.Context;
 
-internal sealed record Parameter(string Name, GeneratedType Type, bool IsNullable)
-    : IGenerationElement
+internal sealed record Parameter(string Name, GeneratedType Type, bool IsNullable) : ICodeFormatter
 {
-    public string Format()
+    public CodeSnippet Format()
     {
-        return $"{GetTypeName()} {GetNormalizedName()}";
+        return CodeSnippet.FromIdentifier(GetTypeName()).WithString($" {GetNormalizedName()}");
     }
 
-    public string GetTypeName()
+    private string GetTypeName()
     {
         return IsNullable ? $"{Type.GetTypeName()}?" : Type.GetTypeName();
     }

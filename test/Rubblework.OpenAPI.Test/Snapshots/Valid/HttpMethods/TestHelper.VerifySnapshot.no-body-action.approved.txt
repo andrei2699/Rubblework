@@ -61,21 +61,21 @@ Client_spec.g.cs
        
        public async global::System.Threading.Tasks.Task cancelOrder(global::System.Guid orderId, global::System.Threading.CancellationToken token = default)
 {
-   using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Post, $"/orders/{orderId}/cancel");
-   
+    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Post, $"/orders/{orderId}/cancel");
+    
 
-   var response = await _client.SendAsync(requestMessage, cancellationToken: token);
-      
-   if ((int)response.StatusCode == 204)
-{
-    return;
-}
-if ((int)response.StatusCode == 409)
-{
-    return;
-}
+    var response = await _client.SendAsync(requestMessage, cancellationToken: token);
 
-throw new global::System.ArgumentException("Unexpected response", "POST");
+    if ((int)response.StatusCode == 204)
+    {
+        return;
+    }
+    if ((int)response.StatusCode == 409)
+    {
+        return;
+    }
+
+  throw new global::System.ArgumentException("Unexpected response", "POST");
 
 }
 

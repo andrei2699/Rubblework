@@ -61,123 +61,123 @@ Client_spec.g.cs
        
        public async global::System.Threading.Tasks.Task<global::System.Collections.Generic.List<Product>> listProducts(string? category, global::System.Threading.CancellationToken token = default)
 {
-   using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Get, "/products");
-   
+    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Get, "/products");
+    
 
-   var response = await _client.SendAsync(requestMessage, cancellationToken: token);
-      
-   if ((int)response.StatusCode == 200)
-{
-    var responseStream = await response.Content.ReadAsStreamAsync();
+    var response = await _client.SendAsync(requestMessage, cancellationToken: token);
 
-    var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<global::System.Collections.Generic.List<Product>>(responseStream, cancellationToken: token);
-    return r; 
-}
+    if ((int)response.StatusCode == 200)
+    {
+        var responseStream = await response.Content.ReadAsStreamAsync();
 
-throw new global::System.ArgumentException("Unexpected response", "GET");
+        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<global::System.Collections.Generic.List<Product>>(responseStream, cancellationToken: token);
+        return r; 
+    }
+
+  throw new global::System.ArgumentException("Unexpected response", "GET");
 
 }
 public async global::System.Threading.Tasks.Task<Product> createProduct(CreateProductRequest __requestBody__, global::System.Threading.CancellationToken token = default)
 {
-   using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Post, "/products");
-   requestMessage.Content = new global::System.Net.Http.StringContent(
+    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Post, "/products");
+    requestMessage.Content = new global::System.Net.Http.StringContent(
        global::System.Text.Json.JsonSerializer.Serialize(__requestBody__),
        global::System.Text.Encoding.UTF8,
        "application/json"
        );
 
-   var response = await _client.SendAsync(requestMessage, cancellationToken: token);
-      
-   if ((int)response.StatusCode == 201)
-{
-    var responseStream = await response.Content.ReadAsStreamAsync();
+    var response = await _client.SendAsync(requestMessage, cancellationToken: token);
 
-    var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Product>(responseStream, cancellationToken: token);
-    return r; 
-}
+    if ((int)response.StatusCode == 201)
+    {
+        var responseStream = await response.Content.ReadAsStreamAsync();
 
-throw new global::System.ArgumentException("Unexpected response", "POST");
+        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Product>(responseStream, cancellationToken: token);
+        return r; 
+    }
+
+  throw new global::System.ArgumentException("Unexpected response", "POST");
 
 }
 public async global::System.Threading.Tasks.Task<Product?> getProductById(global::System.Threading.CancellationToken token = default)
 {
-   using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Get, "/products/{productId}");
-   
+    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Get, "/products/{productId}");
+    
 
-   var response = await _client.SendAsync(requestMessage, cancellationToken: token);
-      
-   if ((int)response.StatusCode == 200)
-{
-    var responseStream = await response.Content.ReadAsStreamAsync();
+    var response = await _client.SendAsync(requestMessage, cancellationToken: token);
 
-    var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Product>(responseStream, cancellationToken: token);
-    return r; 
-}
-if ((int)response.StatusCode == 404)
-{
-    return null;
-}
+    if ((int)response.StatusCode == 200)
+    {
+        var responseStream = await response.Content.ReadAsStreamAsync();
 
-throw new global::System.ArgumentException("Unexpected response", "GET");
+        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Product>(responseStream, cancellationToken: token);
+        return r; 
+    }
+    if ((int)response.StatusCode == 404)
+    {
+        return null;
+    }
+
+  throw new global::System.ArgumentException("Unexpected response", "GET");
 
 }
 public async global::System.Threading.Tasks.Task<Product> replaceProduct(CreateProductRequest __requestBody__, global::System.Threading.CancellationToken token = default)
 {
-   using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Put, "/products/{productId}");
-   requestMessage.Content = new global::System.Net.Http.StringContent(
+    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Put, "/products/{productId}");
+    requestMessage.Content = new global::System.Net.Http.StringContent(
        global::System.Text.Json.JsonSerializer.Serialize(__requestBody__),
        global::System.Text.Encoding.UTF8,
        "application/json"
        );
 
-   var response = await _client.SendAsync(requestMessage, cancellationToken: token);
-      
-   if ((int)response.StatusCode == 200)
-{
-    var responseStream = await response.Content.ReadAsStreamAsync();
+    var response = await _client.SendAsync(requestMessage, cancellationToken: token);
 
-    var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Product>(responseStream, cancellationToken: token);
-    return r; 
-}
+    if ((int)response.StatusCode == 200)
+    {
+        var responseStream = await response.Content.ReadAsStreamAsync();
 
-throw new global::System.ArgumentException("Unexpected response", "PUT");
+        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Product>(responseStream, cancellationToken: token);
+        return r; 
+    }
+
+  throw new global::System.ArgumentException("Unexpected response", "PUT");
 
 }
 public async global::System.Threading.Tasks.Task<Product> updateProductPartial(UpdateProductRequest __requestBody__, global::System.Threading.CancellationToken token = default)
 {
-   using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Patch, "/products/{productId}");
-   requestMessage.Content = new global::System.Net.Http.StringContent(
+    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Patch, "/products/{productId}");
+    requestMessage.Content = new global::System.Net.Http.StringContent(
        global::System.Text.Json.JsonSerializer.Serialize(__requestBody__),
        global::System.Text.Encoding.UTF8,
        "application/json"
        );
 
-   var response = await _client.SendAsync(requestMessage, cancellationToken: token);
-      
-   if ((int)response.StatusCode == 200)
-{
-    var responseStream = await response.Content.ReadAsStreamAsync();
+    var response = await _client.SendAsync(requestMessage, cancellationToken: token);
 
-    var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Product>(responseStream, cancellationToken: token);
-    return r; 
-}
+    if ((int)response.StatusCode == 200)
+    {
+        var responseStream = await response.Content.ReadAsStreamAsync();
 
-throw new global::System.ArgumentException("Unexpected response", "PATCH");
+        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Product>(responseStream, cancellationToken: token);
+        return r; 
+    }
+
+  throw new global::System.ArgumentException("Unexpected response", "PATCH");
 
 }
 public async global::System.Threading.Tasks.Task deleteProduct(global::System.Threading.CancellationToken token = default)
 {
-   using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Delete, "/products/{productId}");
-   
+    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Delete, "/products/{productId}");
+    
 
-   var response = await _client.SendAsync(requestMessage, cancellationToken: token);
-      
-   if ((int)response.StatusCode == 204)
-{
-    return;
-}
+    var response = await _client.SendAsync(requestMessage, cancellationToken: token);
 
-throw new global::System.ArgumentException("Unexpected response", "DELETE");
+    if ((int)response.StatusCode == 204)
+    {
+        return;
+    }
+
+  throw new global::System.ArgumentException("Unexpected response", "DELETE");
 
 }
 

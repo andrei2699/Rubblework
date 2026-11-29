@@ -1,11 +1,18 @@
+using Rubblework.OpenApi.Generation.Format;
+
 namespace Rubblework.OpenApi.Generation.Context;
 
-internal sealed record Record(string Name, List<Parameter> Parameters) : IGenerationElement
+internal sealed record Record(string Name, List<Parameter> Parameters) : ICodeFormatter
 {
-    public string Format()
+    public CodeSnippet Format()
     {
-        var parametersString = string.Join(", ", Parameters.Select(p => p.Format()));
+        var parametersString = CodeSnippet.Join(", ", Parameters.Select(p => p.Format()));
 
-        return $"public sealed record {Name}({parametersString});";
+        return CodeSnippet
+            .FromString("public sealed record ")
+            .WithIdentifier(Name)
+            .WithString("(")
+            .WithSnippet(parametersString)
+            .WithString(");");
     }
 }

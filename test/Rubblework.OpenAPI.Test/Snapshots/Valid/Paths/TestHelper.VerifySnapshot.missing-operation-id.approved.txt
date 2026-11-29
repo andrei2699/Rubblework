@@ -61,39 +61,39 @@ Client_spec.g.cs
        
        public async global::System.Threading.Tasks.Task<Get_users_userId_settings_200_Response> Get_users_userId_settings(string userId, global::System.Threading.CancellationToken token = default)
 {
-   using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Get, $"/users/{userId}/settings");
-   
+    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Get, $"/users/{userId}/settings");
+    
 
-   var response = await _client.SendAsync(requestMessage, cancellationToken: token);
-      
-   if ((int)response.StatusCode == 200)
-{
-    var responseStream = await response.Content.ReadAsStreamAsync();
+    var response = await _client.SendAsync(requestMessage, cancellationToken: token);
 
-    var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Get_users_userId_settings_200_Response>(responseStream, cancellationToken: token);
-    return r; 
-}
+    if ((int)response.StatusCode == 200)
+    {
+        var responseStream = await response.Content.ReadAsStreamAsync();
 
-throw new global::System.ArgumentException("Unexpected response", "GET");
+        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Get_users_userId_settings_200_Response>(responseStream, cancellationToken: token);
+        return r; 
+    }
+
+  throw new global::System.ArgumentException("Unexpected response", "GET");
 
 }
 public async global::System.Threading.Tasks.Task Put_users_userId_settings(string userId, Put_users_userId_settingsRequest __requestBody__, global::System.Threading.CancellationToken token = default)
 {
-   using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Put, $"/users/{userId}/settings");
-   requestMessage.Content = new global::System.Net.Http.StringContent(
+    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Put, $"/users/{userId}/settings");
+    requestMessage.Content = new global::System.Net.Http.StringContent(
        global::System.Text.Json.JsonSerializer.Serialize(__requestBody__),
        global::System.Text.Encoding.UTF8,
        "application/json"
        );
 
-   var response = await _client.SendAsync(requestMessage, cancellationToken: token);
-      
-   if ((int)response.StatusCode == 200)
-{
-    return;
-}
+    var response = await _client.SendAsync(requestMessage, cancellationToken: token);
 
-throw new global::System.ArgumentException("Unexpected response", "PUT");
+    if ((int)response.StatusCode == 200)
+    {
+        return;
+    }
+
+  throw new global::System.ArgumentException("Unexpected response", "PUT");
 
 }
 

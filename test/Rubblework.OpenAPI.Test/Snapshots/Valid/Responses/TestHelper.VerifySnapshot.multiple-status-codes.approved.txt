@@ -61,58 +61,57 @@ Client_spec.g.cs
        
        public async global::System.Threading.Tasks.Task<getResourceById_200_Response?> getResourceById(string id, global::System.Threading.CancellationToken token = default)
 {
-   using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Get, $"/resources/{id}");
-   
+    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Get, $"/resources/{id}");
+    
 
-   var response = await _client.SendAsync(requestMessage, cancellationToken: token);
-      
-   if ((int)response.StatusCode == 200)
-{
-    var responseStream = await response.Content.ReadAsStreamAsync();
+    var response = await _client.SendAsync(requestMessage, cancellationToken: token);
 
-    var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<getResourceById_200_Response>(responseStream, cancellationToken: token);
-    return r; 
-}
-if ((int)response.StatusCode == 400)
-{
-    return null;
-}
-if ((int)response.StatusCode == 401)
-{
-    return null;
-}
-if ((int)response.StatusCode == 403)
-{
-    return null;
-}
-if ((int)response.StatusCode == 404)
-{
-    return null;
-}
-if ((int)response.StatusCode == 500)
-{
-    return null;
-}
+    if ((int)response.StatusCode == 200)
+    {
+        var responseStream = await response.Content.ReadAsStreamAsync();
 
-if (true)
-{
-    return null;
-}
+        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<getResourceById_200_Response>(responseStream, cancellationToken: token);
+        return r; 
+    }
+    if ((int)response.StatusCode == 400)
+    {
+        return null;
+    }
+    if ((int)response.StatusCode == 401)
+    {
+        return null;
+    }
+    if ((int)response.StatusCode == 403)
+    {
+        return null;
+    }
+    if ((int)response.StatusCode == 404)
+    {
+        return null;
+    }
+    if ((int)response.StatusCode == 500)
+    {
+        return null;
+    }
 
+    if (true)
+    {
+        return null;
+    }
 }
 public async global::System.Threading.Tasks.Task deleteResourceById(string id, global::System.Threading.CancellationToken token = default)
 {
-   using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Delete, $"/resources/{id}");
-   
+    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Delete, $"/resources/{id}");
+    
 
-   var response = await _client.SendAsync(requestMessage, cancellationToken: token);
-      
-   if ((int)response.StatusCode == 204)
-{
-    return;
-}
+    var response = await _client.SendAsync(requestMessage, cancellationToken: token);
 
-throw new global::System.ArgumentException("Unexpected response", "DELETE");
+    if ((int)response.StatusCode == 204)
+    {
+        return;
+    }
+
+  throw new global::System.ArgumentException("Unexpected response", "DELETE");
 
 }
 

@@ -61,24 +61,24 @@ Client_spec.g.cs
        
        public async global::System.Threading.Tasks.Task<createUserWithExamples_201_Response> createUserWithExamples(string? source, createUserWithExamplesRequest __requestBody__, global::System.Threading.CancellationToken token = default)
 {
-   using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Post, "/users");
-   requestMessage.Content = new global::System.Net.Http.StringContent(
+    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Post, "/users");
+    requestMessage.Content = new global::System.Net.Http.StringContent(
        global::System.Text.Json.JsonSerializer.Serialize(__requestBody__),
        global::System.Text.Encoding.UTF8,
        "application/json"
        );
 
-   var response = await _client.SendAsync(requestMessage, cancellationToken: token);
-      
-   if ((int)response.StatusCode == 201)
-{
-    var responseStream = await response.Content.ReadAsStreamAsync();
+    var response = await _client.SendAsync(requestMessage, cancellationToken: token);
 
-    var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<createUserWithExamples_201_Response>(responseStream, cancellationToken: token);
-    return r; 
-}
+    if ((int)response.StatusCode == 201)
+    {
+        var responseStream = await response.Content.ReadAsStreamAsync();
 
-throw new global::System.ArgumentException("Unexpected response", "POST");
+        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<createUserWithExamples_201_Response>(responseStream, cancellationToken: token);
+        return r; 
+    }
+
+  throw new global::System.ArgumentException("Unexpected response", "POST");
 
 }
 
