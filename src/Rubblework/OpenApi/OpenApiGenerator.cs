@@ -271,6 +271,9 @@ public sealed class OpenApiGenerator : IIncrementalGenerator
             return false;
         }
 
-        return specRefPath.Contains(modelSpecPath);
+        var normalizedSpecRef = specRefPath.Replace('\\', '/');
+        var normalizedModel = modelSpecPath.Replace('\\', '/');
+
+        return normalizedSpecRef.Contains(normalizedModel);
     }
 }
