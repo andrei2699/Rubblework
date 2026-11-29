@@ -180,7 +180,7 @@ internal static class PathsParser
 
                 // TODO: handle different types of content types
                 var responseValue = context.GetOrGenerateType(
-                    $"{methodName}Response",
+                    $"{methodName}_{openApiResponse.Key}_Response",
                     openApiMediaType.Value.Schema
                 );
                 responses.Add(new Response(openApiResponse.Key, responseValue));

@@ -31,6 +31,12 @@ internal sealed record Method(
         types.AddRange(Headers.Select(p => p.Type));
         types.AddRange(Responses.Select(r => r.Value));
 
+        var unionResponse = GetResponseUnion();
+        if (unionResponse is not null)
+        {
+            types.Add(unionResponse);
+        }
+
         return types;
     }
 
@@ -112,12 +118,6 @@ internal sealed record Method(
         return Verb.Method.ToLowerInvariant().CapitalizeFirstLetter();
     }
 
-    private bool IsNullableReturnValue()
-    {
-        var countOfVoidTypes = Responses.Count(r => r.Value is VoidType);
-        return Responses.Count > 1 && countOfVoidTypes == Responses.Count - 1;
-    }
-
     private string GetReturnValue()
     {
         var countOfVoidTypes = Responses.Count(r => r.Value is VoidType);
@@ -127,19 +127,28 @@ internal sealed record Method(
             return "global::System.Threading.Tasks.Task";
         }
 
-        var shouldBeNullable = IsNullableReturnValue();
-        var nonVoidType = Responses.First(r => r.Value is not VoidType).Value.GetTypeName();
+        var shouldBeNullable = Responses.Count > 1 && countOfVoidTypes >= 1;
 
-        nonVoidType = shouldBeNullable ? $"{nonVoidType}?" : nonVoidType;
+        var responseUnion = GetResponseUnion();
+        var responseType = responseUnion is null
+            ? Responses.First(r => r.Value is not VoidType).Value.GetTypeName()
+            : responseUnion.Name;
 
-        // TODO: compute the return value union
-        return $"global::System.Threading.Tasks.Task<{nonVoidType}>";
+        responseType = shouldBeNullable ? $"{responseType}?" : responseType;
+
+        return $"global::System.Threading.Tasks.Task<{responseType}>";
+    }
+
+    private Union? GetResponseUnion()
+    {
+        var responseTypes = Responses.Select(r => r.Value).Where(r => r is not VoidType).ToList();
+
+        return responseTypes.Count <= 1 ? null : new Union($"{Name}_Union_Response", responseTypes);
     }
 
     private string GetResponses()
     {
         var stringBuilder = new StringBuilder();
-        // TODO: handle patterns of response codes
 
         if (Responses.Count == 0)
         {
@@ -147,60 +156,91 @@ internal sealed record Method(
             return stringBuilder.ToString();
         }
 
-        foreach (var response in Responses)
+        foreach (var response in Responses.Where(r => r.StatusCode != "default"))
         {
             UpdateGeneratedResponseCode(response, stringBuilder);
         }
 
         stringBuilder.AppendLine();
-        // TODO: should configure if we throw error or just use response.EnsureSuccessStatusCode(); for the unhandled cases
-        stringBuilder.AppendLine(
-            $"throw new global::System.ArgumentException(\"Unexpected response\", \"{Verb}\");"
-        );
+
+        var defaultResponse = Responses.FirstOrDefault(r => r.StatusCode == "default");
+        if (defaultResponse is not null)
+        {
+            UpdateGeneratedResponseCode(defaultResponse, stringBuilder);
+        }
+        else
+        {
+            // TODO: should configure if we throw error or just use response.EnsureSuccessStatusCode(); for the unhandled cases
+            stringBuilder.AppendLine(
+                $"throw new global::System.ArgumentException(\"Unexpected response\", \"{Verb}\");"
+            );
+        }
 
         return stringBuilder.ToString();
     }
 
     private void UpdateGeneratedResponseCode(Response response, StringBuilder stringBuilder)
     {
-        if (Enum.TryParse<HttpStatusCode>(response.StatusCode, out var statusCode))
-        {
-            if (response.Value is VoidType)
-            {
-                stringBuilder.AppendLine(
-                    IsNullableReturnValue()
-                        ? $$"""
-                        if ((int)response.StatusCode == {{(int)statusCode}})
-                        {
-                            return null;
-                        }
-                        """
-                        : $$"""
-                        if ((int)response.StatusCode == {{(int)statusCode}})
-                        {
-                            return;
-                        }
-                        """
-                );
-            }
-            else
-            {
-                stringBuilder.AppendLine(
-                    $$"""
-                    if ((int)response.StatusCode == {{(int)statusCode}})
-                    {
-                        var responseStream = await response.Content.ReadAsStreamAsync();
+        var ifExpression = GenerateStatusCodeExpression(response.StatusCode);
 
-                        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<{{response.Value.GetTypeName()}}>(responseStream, cancellationToken: token);
-                        return r; 
+        if (response.Value is VoidType)
+        {
+            var isMultiResponse =
+                Responses.Select(r => r.Value.GetTypeName()).Distinct().Count() > 1;
+
+            stringBuilder.AppendLine(
+                isMultiResponse
+                    ? $$"""
+                    if ({{ifExpression}})
+                    {
+                        return null;
                     }
                     """
-                );
-            }
+                    : $$"""
+                    if ({{ifExpression}})
+                    {
+                        return;
+                    }
+                    """
+            );
         }
         else
         {
-            throw new NotImplementedException("Should see to support patterns");
+            stringBuilder.AppendLine(
+                $$"""
+                if ({{ifExpression}})
+                {
+                    var responseStream = await response.Content.ReadAsStreamAsync();
+
+                    var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<{{response.Value.GetTypeName()}}>(responseStream, cancellationToken: token);
+                    return r; 
+                }
+                """
+            );
         }
+    }
+
+    private static string GenerateStatusCodeExpression(string statusCodePattern)
+    {
+        if (Enum.TryParse<HttpStatusCode>(statusCodePattern, out var statusCode))
+        {
+            return $"(int)response.StatusCode == {(int)statusCode}";
+        }
+
+        if (statusCodePattern == "default")
+        {
+            return "true";
+        }
+
+        if (statusCodePattern.ToUpperInvariant().EndsWith("XX"))
+        {
+            var statusCodeRange = int.Parse(
+                statusCodePattern.ToUpperInvariant().Replace("XX", "00")
+            );
+
+            return $"(int)response.StatusCode >= {statusCodeRange} && (int)response.StatusCode <= {statusCodeRange + 99}";
+        }
+
+        throw new NotImplementedException("Pattern not supported");
     }
 }
