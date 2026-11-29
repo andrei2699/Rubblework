@@ -3,10 +3,11 @@ name: Backend CI
 on:
   pull_request:
     paths:
-      - "apps/cli/**"
+      - "src/**"
+      - "test/**"
       - "Directory.Build.props"
       - "Directory.Packages.props"
-      - "MCProbe.slnx"
+      - "Rubblework.slnx"
       - "global.json"
       - "dotnet-tools.json"
       - ".github/workflows/backend.yml"
@@ -14,10 +15,11 @@ on:
     branches:
       - main
     paths:
-      - "apps/cli/**"
+      - "src/**"
+      - "test/**"
       - "Directory.Build.props"
       - "Directory.Packages.props"
-      - "MCProbe.slnx"
+      - "Rubblework.slnx"
       - "global.json"
       - "dotnet-tools.json"
       - ".github/workflows/backend.yml"
