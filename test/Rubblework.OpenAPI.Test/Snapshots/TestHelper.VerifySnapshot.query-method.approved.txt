@@ -19,3 +19,48 @@ namespace Rubblework
         public required string Path { get; set; }
     }
 }
+-----
+Client_spec.g.cs
+   using System;
+   using System.Net;
+   using System.Net.Http;
+   using System.Text.Json;
+   using System.Threading;
+   using System.Threading.Tasks;
+
+   namespace UserSpace;
+
+
+   partial class Client
+   {
+       private readonly HttpClient _client;
+   
+       public Client(HttpClient client) 
+       {
+           _client = client;
+       }
+       
+       public async global::System.Threading.Tasks.Task<ItemSearchResult> queryItems(ItemSearchCriteria __requestBody__, global::System.Threading.CancellationToken token = default)
+{
+   using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Query, "/items/search");
+   requestMessage.Content = new global::System.Net.Http.StringContent(global::System.Text.Json.JsonSerializer.Serialize(__requestBody__));
+
+   var response = await _client.SendAsync(requestMessage, cancellationToken: token);
+      
+   if ((int)response.StatusCode == 200)
+{
+    var responseStream = await response.Content.ReadAsStreamAsync();
+
+    var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<ItemSearchResult>(responseStream, cancellationToken: token);
+    return r; 
+}
+
+throw new global::System.ArgumentException("Unexpected response", "QUERY");
+
+}
+
+   }
+   
+   public sealed record ItemSearchCriteria(string query, double maxPrice, global::System.Collections.Generic.List<string> tags);
+public sealed record ItemSearchResult_results(string id, string name);
+public sealed record ItemSearchResult(int total, global::System.Collections.Generic.List<ItemSearchResult_results> results);

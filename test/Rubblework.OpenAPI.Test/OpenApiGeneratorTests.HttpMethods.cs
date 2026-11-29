@@ -77,7 +77,6 @@ public sealed partial class OpenApiGeneratorTests
     [Fact]
     public void QueryMethod()
     {
-        // TODO: not supported at the moment in MicrosoftOpenApi
         const string path = "TestData/Valid/HttpMethods/query-method.json";
         var source = GetSourceWithPathWithFileScopedNamespace(path);
 
