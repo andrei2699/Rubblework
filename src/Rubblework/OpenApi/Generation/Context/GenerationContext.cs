@@ -81,9 +81,7 @@ internal sealed class GenerationContext
             JsonSchemaType.String => [new Primitive(GetStringType(schema.Format))],
             JsonSchemaType.Object => GetOrGenerateRecordType(generatedTypeName, schema),
             JsonSchemaType.Array => GetOrGenerateArrayType(generatedTypeName, schema),
-            // TODO: handle these cases
-            JsonSchemaType.Null => throw new ArgumentOutOfRangeException(),
-            null => [],
+            null or JsonSchemaType.Null => [new Primitive("object?")],
             _ => throw new ArgumentOutOfRangeException(),
         };
     }

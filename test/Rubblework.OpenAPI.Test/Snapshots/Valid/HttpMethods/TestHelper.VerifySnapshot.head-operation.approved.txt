@@ -47,7 +47,16 @@ Client_spec.g.cs
 
    var response = await _client.SendAsync(requestMessage, cancellationToken: token);
       
-   response.EnsureSuccessStatusCode();
+   if ((int)response.StatusCode == 200)
+{
+    return;
+}
+if ((int)response.StatusCode == 404)
+{
+    return;
+}
+
+throw new global::System.ArgumentException("Unexpected response", "HEAD");
 
 }
 

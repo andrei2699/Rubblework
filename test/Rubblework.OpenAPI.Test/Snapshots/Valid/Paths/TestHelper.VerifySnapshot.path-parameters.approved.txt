@@ -47,7 +47,12 @@ Client_spec.g.cs
 
    var response = await _client.SendAsync(requestMessage, cancellationToken: token);
       
-   response.EnsureSuccessStatusCode();
+   if ((int)response.StatusCode == 200)
+{
+    return;
+}
+
+throw new global::System.ArgumentException("Unexpected response", "GET");
 
 }
 public async global::System.Threading.Tasks.Task addMember(global::System.Threading.CancellationToken token = default)
@@ -57,7 +62,12 @@ public async global::System.Threading.Tasks.Task addMember(global::System.Thread
 
    var response = await _client.SendAsync(requestMessage, cancellationToken: token);
       
-   response.EnsureSuccessStatusCode();
+   if ((int)response.StatusCode == 201)
+{
+    return;
+}
+
+throw new global::System.ArgumentException("Unexpected response", "POST");
 
 }
 

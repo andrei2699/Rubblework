@@ -4,7 +4,10 @@ internal union Primitive(string);
 
 internal union Array(string);
 
-internal union GeneratedType(Primitive, Record, Array)
+internal union VoidType(string);
+
+// TODO: handle enums and special values in the enums
+internal union GeneratedType(Primitive, Record, Array, VoidType)
 {
     public string GetTypeName()
     {
@@ -19,6 +22,7 @@ internal union GeneratedType(Primitive, Record, Array)
             {
                 string s => s,
             },
+            VoidType => "void",
         };
     }
 }

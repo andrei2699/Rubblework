@@ -76,7 +76,7 @@ public async global::System.Threading.Tasks.Task<Product> createProduct(CreatePr
 throw new global::System.ArgumentException("Unexpected response", "POST");
 
 }
-public async global::System.Threading.Tasks.Task<Product> getProductById(global::System.Threading.CancellationToken token = default)
+public async global::System.Threading.Tasks.Task<Product?> getProductById(global::System.Threading.CancellationToken token = default)
 {
    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Get, "/products/{productId}");
    
@@ -89,6 +89,10 @@ public async global::System.Threading.Tasks.Task<Product> getProductById(global:
 
     var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Product>(responseStream, cancellationToken: token);
     return r; 
+}
+if ((int)response.StatusCode == 404)
+{
+    return null;
 }
 
 throw new global::System.ArgumentException("Unexpected response", "GET");
@@ -137,7 +141,12 @@ public async global::System.Threading.Tasks.Task deleteProduct(global::System.Th
 
    var response = await _client.SendAsync(requestMessage, cancellationToken: token);
       
-   response.EnsureSuccessStatusCode();
+   if ((int)response.StatusCode == 204)
+{
+    return;
+}
+
+throw new global::System.ArgumentException("Unexpected response", "DELETE");
 
 }
 

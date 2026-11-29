@@ -43,16 +43,19 @@ internal static class PathsParser
 
             var pathParameters = ParsePathParameters(
                 context,
+                methodName,
                 operation.Parameters,
                 ParameterLocation.Path
             );
             var queryParameters = ParsePathParameters(
                 context,
+                methodName,
                 operation.Parameters,
                 ParameterLocation.Query
             );
             var headers = ParsePathParameters(
                 context,
+                methodName,
                 operation.Parameters,
                 ParameterLocation.Header
             );
@@ -100,6 +103,7 @@ internal static class PathsParser
 
     private static List<Parameter> ParsePathParameters(
         GenerationContext context,
+        string methodName,
         IList<IOpenApiParameter>? parameters,
         ParameterLocation? parameterLocation
     )
@@ -114,15 +118,16 @@ internal static class PathsParser
             .. parameters
                 .Where(p => p.Schema is not null)
                 .Where(p => p.In == parameterLocation)
-                .Select(parameter =>
-                {
-                    // TODO: handle missing name
-                    // TODO: handle nullable
-                    // TODO: handle default values
-                    var name = parameter.Name ?? "TODO";
-                    var type = context.GetOrGenerateType(name, parameter.Schema!);
-                    return new Parameter(name, type, !parameter.Required);
-                }),
+                .Select(
+                    (parameter, index) =>
+                    {
+                        // TODO: handle nullable
+                        // TODO: handle default values
+                        var name = parameter.Name ?? $"{methodName}_{index}";
+                        var type = context.GetOrGenerateType(name, parameter.Schema!);
+                        return new Parameter(name, type, !parameter.Required);
+                    }
+                ),
         ];
     }
 
@@ -162,6 +167,7 @@ internal static class PathsParser
         {
             if (openApiResponse.Value.Content is null)
             {
+                responses.Add(new Response(openApiResponse.Key, new VoidType()));
                 continue;
             }
 

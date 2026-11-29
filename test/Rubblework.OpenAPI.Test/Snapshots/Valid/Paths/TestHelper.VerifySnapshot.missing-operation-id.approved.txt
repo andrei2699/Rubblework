@@ -65,7 +65,12 @@ public async global::System.Threading.Tasks.Task Put_users_userId_settings(strin
 
    var response = await _client.SendAsync(requestMessage, cancellationToken: token);
       
-   response.EnsureSuccessStatusCode();
+   if ((int)response.StatusCode == 200)
+{
+    return;
+}
+
+throw new global::System.ArgumentException("Unexpected response", "PUT");
 
 }
 

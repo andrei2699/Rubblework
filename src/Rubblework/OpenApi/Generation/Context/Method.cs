@@ -93,7 +93,7 @@ internal sealed record Method(
                 $"requestMessage.Content = new global::System.Net.Http.StringContent(global::System.Text.Json.JsonSerializer.Serialize({RequestBodyParameterName}));",
             Primitive =>
                 $"requestMessage.Content = new global::System.Net.Http.StringContent({RequestBodyParameterName});",
-            null => "",
+            VoidType or null => "",
         };
     }
 
@@ -112,13 +112,28 @@ internal sealed record Method(
         return Verb.Method.ToLowerInvariant().CapitalizeFirstLetter();
     }
 
+    private bool IsNullableReturnValue()
+    {
+        var countOfVoidTypes = Responses.Count(r => r.Value is VoidType);
+        return Responses.Count > 1 && countOfVoidTypes == Responses.Count - 1;
+    }
+
     private string GetReturnValue()
     {
-        return Responses.Count == 0
-            ? "global::System.Threading.Tasks.Task"
-            :
-            // TODO: compute the return value union
-            $"global::System.Threading.Tasks.Task<{Responses.First().Value.GetTypeName()}>";
+        var countOfVoidTypes = Responses.Count(r => r.Value is VoidType);
+
+        if (Responses.Count == 0 || countOfVoidTypes == Responses.Count)
+        {
+            return "global::System.Threading.Tasks.Task";
+        }
+
+        var shouldBeNullable = IsNullableReturnValue();
+        var nonVoidType = Responses.First(r => r.Value is not VoidType).Value.GetTypeName();
+
+        nonVoidType = shouldBeNullable ? $"{nonVoidType}?" : nonVoidType;
+
+        // TODO: compute the return value union
+        return $"global::System.Threading.Tasks.Task<{nonVoidType}>";
     }
 
     private string GetResponses()
@@ -134,10 +149,42 @@ internal sealed record Method(
 
         foreach (var response in Responses)
         {
-            if (Enum.TryParse<HttpStatusCode>(response.StatusCode, out var statusCode))
-            {
-                // TODO: deserialize to the correct return value
+            UpdateGeneratedResponseCode(response, stringBuilder);
+        }
 
+        stringBuilder.AppendLine();
+        // TODO: should configure if we throw error or just use response.EnsureSuccessStatusCode(); for the unhandled cases
+        stringBuilder.AppendLine(
+            $"throw new global::System.ArgumentException(\"Unexpected response\", \"{Verb}\");"
+        );
+
+        return stringBuilder.ToString();
+    }
+
+    private void UpdateGeneratedResponseCode(Response response, StringBuilder stringBuilder)
+    {
+        if (Enum.TryParse<HttpStatusCode>(response.StatusCode, out var statusCode))
+        {
+            if (response.Value is VoidType)
+            {
+                stringBuilder.AppendLine(
+                    IsNullableReturnValue()
+                        ? $$"""
+                        if ((int)response.StatusCode == {{(int)statusCode}})
+                        {
+                            return null;
+                        }
+                        """
+                        : $$"""
+                        if ((int)response.StatusCode == {{(int)statusCode}})
+                        {
+                            return;
+                        }
+                        """
+                );
+            }
+            else
+            {
                 stringBuilder.AppendLine(
                     $$"""
                     if ((int)response.StatusCode == {{(int)statusCode}})
@@ -150,17 +197,10 @@ internal sealed record Method(
                     """
                 );
             }
-            else
-            {
-                throw new NotImplementedException("Should see to support patterns");
-            }
         }
-
-        stringBuilder.AppendLine();
-        stringBuilder.AppendLine(
-            $"throw new global::System.ArgumentException(\"Unexpected response\", \"{Verb}\");"
-        );
-
-        return stringBuilder.ToString();
+        else
+        {
+            throw new NotImplementedException("Should see to support patterns");
+        }
     }
 }
