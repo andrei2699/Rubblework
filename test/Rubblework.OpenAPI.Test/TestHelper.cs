@@ -82,16 +82,42 @@ public static class TestHelper
             textResult += Environment.NewLine;
         }
 
+        var subFolder = DetermineSnapshotSubFolder(specPath);
         var discriminator = string.IsNullOrWhiteSpace(specPath)
             ? null
             : Path.GetFileNameWithoutExtension(specPath);
 
         textResult.ShouldMatchSnapshot(builder =>
         {
+            builder.SubFolder(subFolder);
+
             if (!string.IsNullOrEmpty(discriminator))
             {
                 builder.WithDiscriminator(discriminator);
             }
         });
+    }
+
+    private static string DetermineSnapshotSubFolder(string specPath)
+    {
+        const string defaultSubFolder = "Snapshots";
+        if (string.IsNullOrWhiteSpace(specPath))
+        {
+            return defaultSubFolder;
+        }
+
+        var directory = Path.GetDirectoryName(specPath);
+        if (string.IsNullOrEmpty(directory))
+        {
+            return defaultSubFolder;
+        }
+
+        var relativePath = Path.GetRelativePath("TestData", directory);
+        if (relativePath == "." || relativePath.StartsWith(".."))
+        {
+            return Path.Combine(defaultSubFolder, directory);
+        }
+
+        return Path.Combine(defaultSubFolder, relativePath);
     }
 }
