@@ -59,7 +59,7 @@ Client_spec.g.cs
            _client = client;
        }
        
-       public async global::System.Threading.Tasks.Task<getResourceById_200_Response?> getResourceById(string id, global::System.Threading.CancellationToken token = default)
+       public async global::System.Threading.Tasks.Task<Client_getResourceById_200_Response?> getResourceById(string id, global::System.Threading.CancellationToken token = default)
 {
     using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Get, $"/resources/{id}");
     
@@ -70,7 +70,7 @@ Client_spec.g.cs
     {
         var responseStream = await response.Content.ReadAsStreamAsync();
 
-        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<getResourceById_200_Response>(responseStream, cancellationToken: token);
+        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Client_getResourceById_200_Response>(responseStream, cancellationToken: token);
         return r; 
     }
     if ((int)response.StatusCode == 400)
@@ -117,6 +117,6 @@ public async global::System.Threading.Tasks.Task deleteResourceById(string id, g
 
    }
    
-   public sealed record getResourceById_200_Response(string id, string @value);
+   public sealed record Client_getResourceById_200_Response(string id, string @value);
 
    #nullable restore

@@ -62,6 +62,6 @@ Client_spec.g.cs
        
    }
    
-   public sealed record StandardErrorResponse(string errorCode, string message, global::System.Collections.Generic.List<string> details);
+   public sealed record Client_StandardErrorResponse(string errorCode, string message, global::System.Collections.Generic.List<string> details);
 
    #nullable restore

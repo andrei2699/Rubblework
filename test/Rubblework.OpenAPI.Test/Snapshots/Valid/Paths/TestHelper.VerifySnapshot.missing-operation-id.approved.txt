@@ -59,7 +59,7 @@ Client_spec.g.cs
            _client = client;
        }
        
-       public async global::System.Threading.Tasks.Task<Get_users_userId_settings_200_Response> Get_users_userId_settings(string userId, global::System.Threading.CancellationToken token = default)
+       public async global::System.Threading.Tasks.Task<Client_Get_users_userId_settings_200_Response> Get_users_userId_settings(string userId, global::System.Threading.CancellationToken token = default)
 {
     using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Get, $"/users/{userId}/settings");
     
@@ -70,14 +70,14 @@ Client_spec.g.cs
     {
         var responseStream = await response.Content.ReadAsStreamAsync();
 
-        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Get_users_userId_settings_200_Response>(responseStream, cancellationToken: token);
+        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Client_Get_users_userId_settings_200_Response>(responseStream, cancellationToken: token);
         return r; 
     }
 
   throw new global::System.ArgumentException("Unexpected response", "GET");
 
 }
-public async global::System.Threading.Tasks.Task Put_users_userId_settings(string userId, Put_users_userId_settingsRequest __requestBody__, global::System.Threading.CancellationToken token = default)
+public async global::System.Threading.Tasks.Task Put_users_userId_settings(string userId, Client_Put_users_userId_settingsRequest __requestBody__, global::System.Threading.CancellationToken token = default)
 {
     using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Put, $"/users/{userId}/settings");
     requestMessage.Content = new global::System.Net.Http.StringContent(
@@ -99,7 +99,7 @@ public async global::System.Threading.Tasks.Task Put_users_userId_settings(strin
 
    }
    
-   public sealed record Get_users_userId_settings_200_Response(string theme);
-public sealed record Put_users_userId_settingsRequest(string theme);
+   public sealed record Client_Get_users_userId_settings_200_Response(string theme);
+public sealed record Client_Put_users_userId_settingsRequest(string theme);
 
    #nullable restore

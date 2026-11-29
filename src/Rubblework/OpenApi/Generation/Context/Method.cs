@@ -147,15 +147,11 @@ internal sealed record Method(
         var shouldBeNullable = Responses.Count > 1 && countOfVoidTypes >= 1;
 
         var responseUnion = GetResponseUnion();
-        var responseType = responseUnion is null
-            ? Responses.First(r => r.Value is not VoidType).Value.GetTypeName()
-            : responseUnion.Name;
-
-        responseType = shouldBeNullable ? $"{responseType}?" : responseType;
+        var responseType = responseUnion ?? Responses.First(r => r.Value is not VoidType).Value;
 
         return CodeSnippet
             .FromString("global::System.Threading.Tasks.Task<")
-            .WithIdentifier(responseType)
+            .WithIdentifier(responseType, shouldBeNullable)
             .WithString(">");
     }
 
@@ -216,7 +212,7 @@ internal sealed record Method(
                             var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<
                     """
                 )
-                .WithIdentifier(response.Value.GetTypeName())
+                .WithIdentifier(response.Value, false)
                 .WithStringNewLine(
                     """
                     >(responseStream, cancellationToken: token);

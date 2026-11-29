@@ -59,7 +59,7 @@ Client_spec.g.cs
            _client = client;
        }
        
-       public async global::System.Threading.Tasks.Task<executeOperation_Union_Response?> executeOperation(global::System.Threading.CancellationToken token = default)
+       public async global::System.Threading.Tasks.Task<Client_executeOperation_Union_Response?> executeOperation(global::System.Threading.CancellationToken token = default)
 {
     using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Post, "/operations");
     
@@ -70,21 +70,21 @@ Client_spec.g.cs
     {
         var responseStream = await response.Content.ReadAsStreamAsync();
 
-        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<executeOperation_2XX_Response>(responseStream, cancellationToken: token);
+        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Client_executeOperation_2XX_Response>(responseStream, cancellationToken: token);
         return r; 
     }
     if ((int)response.StatusCode >= 400 && (int)response.StatusCode <= 499)
     {
         var responseStream = await response.Content.ReadAsStreamAsync();
 
-        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<executeOperation_4XX_Response>(responseStream, cancellationToken: token);
+        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Client_executeOperation_4XX_Response>(responseStream, cancellationToken: token);
         return r; 
     }
     if ((int)response.StatusCode >= 500 && (int)response.StatusCode <= 599)
     {
         var responseStream = await response.Content.ReadAsStreamAsync();
 
-        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<executeOperation_5XX_Response>(responseStream, cancellationToken: token);
+        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Client_executeOperation_5XX_Response>(responseStream, cancellationToken: token);
         return r; 
     }
 
@@ -96,9 +96,9 @@ Client_spec.g.cs
 
    }
    
-   public sealed record executeOperation_2XX_Response(bool success, string resultId);
-public sealed record executeOperation_4XX_Response(string clientErrorCode, string message);
-public sealed record executeOperation_5XX_Response(string serverFaultId);
-public union executeOperation_Union_Response(executeOperation_2XX_Response, executeOperation_4XX_Response, executeOperation_5XX_Response);
+   public sealed record Client_executeOperation_2XX_Response(bool success, string resultId);
+public sealed record Client_executeOperation_4XX_Response(string clientErrorCode, string message);
+public sealed record Client_executeOperation_5XX_Response(string serverFaultId);
+public union Client_executeOperation_Union_Response(Client_executeOperation_2XX_Response, Client_executeOperation_4XX_Response, Client_executeOperation_5XX_Response);
 
    #nullable restore

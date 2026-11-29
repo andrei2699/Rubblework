@@ -59,7 +59,7 @@ Client_spec.g.cs
            _client = client;
        }
        
-       public async global::System.Threading.Tasks.Task<ItemSearchResult> queryItems(ItemSearchCriteria __requestBody__, global::System.Threading.CancellationToken token = default)
+       public async global::System.Threading.Tasks.Task<Client_ItemSearchResult> queryItems(Client_ItemSearchCriteria __requestBody__, global::System.Threading.CancellationToken token = default)
 {
     using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Query, "/items/search");
     requestMessage.Content = new global::System.Net.Http.StringContent(
@@ -74,7 +74,7 @@ Client_spec.g.cs
     {
         var responseStream = await response.Content.ReadAsStreamAsync();
 
-        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<ItemSearchResult>(responseStream, cancellationToken: token);
+        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Client_ItemSearchResult>(responseStream, cancellationToken: token);
         return r; 
     }
 
@@ -84,8 +84,8 @@ Client_spec.g.cs
 
    }
    
-   public sealed record ItemSearchCriteria(string query, double maxPrice, global::System.Collections.Generic.List<string> tags);
-public sealed record ItemSearchResult_results(string id, string name);
-public sealed record ItemSearchResult(int total, global::System.Collections.Generic.List<ItemSearchResult_results> results);
+   public sealed record Client_ItemSearchCriteria(string query, double maxPrice, global::System.Collections.Generic.List<string> tags);
+public sealed record Client_ItemSearchResult_results(string id, string name);
+public sealed record Client_ItemSearchResult(int total, global::System.Collections.Generic.List<Client_ItemSearchResult_results> results);
 
    #nullable restore

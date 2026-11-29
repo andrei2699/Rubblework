@@ -1,26 +1,25 @@
-using System.Text;
+using Rubblework.OpenApi.Generation.Context;
+using Array = Rubblework.OpenApi.Generation.Context.Array;
 
 namespace Rubblework.OpenApi.Generation.Format;
 
-internal sealed class CodeSnippetWriter(string userGeneratedClassName)
+internal sealed class CodeSnippetWriter(string userGeneratedClassName) : ICodeSnippetRewriter
 {
-    public string Write(CodeSnippet snippet)
+    public string Rewrite(GeneratedType generatedType)
     {
-        var stringBuilder = new StringBuilder();
-
-        foreach (var content in snippet.Contents)
+        return generatedType switch
         {
-            switch (content)
-            {
-                case CodeSnippet.CodeSnippetContent.Identifier identifier:
-                    stringBuilder.Append(identifier.Value);
-                    break;
-                case CodeSnippet.CodeSnippetContent.String s:
-                    stringBuilder.Append(s.Value);
-                    break;
-            }
-        }
-
-        return stringBuilder.ToString();
+            Record or Union => $"{userGeneratedClassName}_{generatedType.GetTypeName()}",
+            VoidType or Primitive => generatedType.GetTypeName(),
+            Array { WrappedType: Primitive } array => array.GetTypeName(),
+            Array array => (
+                array with
+                {
+                    WrappedType = new Primitive(
+                        $"{userGeneratedClassName}_{array.WrappedType.GetTypeName()}"
+                    ),
+                }
+            ).GetTypeName(),
+        };
     }
 }

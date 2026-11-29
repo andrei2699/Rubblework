@@ -59,7 +59,7 @@ Client_spec.g.cs
            _client = client;
        }
        
-       public async global::System.Threading.Tasks.Task<createUser_201_Response> createUser(createUserRequest __requestBody__, global::System.Threading.CancellationToken token = default)
+       public async global::System.Threading.Tasks.Task<Client_createUser_201_Response> createUser(Client_createUserRequest __requestBody__, global::System.Threading.CancellationToken token = default)
 {
     using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Post, "/users");
     requestMessage.Content = new global::System.Net.Http.StringContent(
@@ -74,7 +74,7 @@ Client_spec.g.cs
     {
         var responseStream = await response.Content.ReadAsStreamAsync();
 
-        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<createUser_201_Response>(responseStream, cancellationToken: token);
+        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Client_createUser_201_Response>(responseStream, cancellationToken: token);
         return r; 
     }
 
@@ -99,7 +99,7 @@ public async global::System.Threading.Tasks.Task getUserById(string userId, glob
 
    }
    
-   public sealed record createUserRequest(string name);
-public sealed record createUser_201_Response(string id, string name);
+   public sealed record Client_createUserRequest(string name);
+public sealed record Client_createUser_201_Response(string id, string name);
 
    #nullable restore

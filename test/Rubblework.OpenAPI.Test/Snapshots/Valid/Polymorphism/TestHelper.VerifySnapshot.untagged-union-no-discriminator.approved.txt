@@ -59,7 +59,7 @@ Client_spec.g.cs
            _client = client;
        }
        
-       public async global::System.Threading.Tasks.Task authenticateWithCredentials(authenticateWithCredentialsRequest __requestBody__, global::System.Threading.CancellationToken token = default)
+       public async global::System.Threading.Tasks.Task authenticateWithCredentials(Client_authenticateWithCredentialsRequest __requestBody__, global::System.Threading.CancellationToken token = default)
 {
     using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Post, "/auth/credentials");
     requestMessage.Content = new global::System.Net.Http.StringContent(
@@ -81,9 +81,9 @@ Client_spec.g.cs
 
    }
    
-   public sealed record UsernamePasswordAuth(string username, string password);
-public sealed record ApiKeyAuth(string apiKeyValue, string headerName);
-public sealed record ClientCertificateAuth(string certificateThumbprint);
-public union authenticateWithCredentialsRequest(UsernamePasswordAuth, ApiKeyAuth, ClientCertificateAuth);
+   public sealed record Client_UsernamePasswordAuth(string username, string password);
+public sealed record Client_ApiKeyAuth(string apiKeyValue, string headerName);
+public sealed record Client_ClientCertificateAuth(string certificateThumbprint);
+public union Client_authenticateWithCredentialsRequest(Client_UsernamePasswordAuth, Client_ApiKeyAuth, Client_ClientCertificateAuth);
 
    #nullable restore

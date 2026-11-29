@@ -59,7 +59,7 @@ Client_spec.g.cs
            _client = client;
        }
        
-       public async global::System.Threading.Tasks.Task<SpecialCharacterModel> processSpecialNames(string? filter_by_tag, SpecialCharacterModel __requestBody__, string? X_Client_Api_Version, global::System.Threading.CancellationToken token = default)
+       public async global::System.Threading.Tasks.Task<Client_SpecialCharacterModel> processSpecialNames(string? filter_by_tag, Client_SpecialCharacterModel __requestBody__, string? X_Client_Api_Version, global::System.Threading.CancellationToken token = default)
 {
     using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Post, "/special-names");
     requestMessage.Headers.Add("X-Client-Api-Version", X_Client_Api_Version.ToString());
@@ -76,7 +76,7 @@ Client_spec.g.cs
     {
         var responseStream = await response.Content.ReadAsStreamAsync();
 
-        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<SpecialCharacterModel>(responseStream, cancellationToken: token);
+        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Client_SpecialCharacterModel>(responseStream, cancellationToken: token);
         return r; 
     }
 
@@ -86,6 +86,6 @@ Client_spec.g.cs
 
    }
    
-   public sealed record SpecialCharacterModel(string @type, string @context, global::System.Uri _id, string _schema, string first_name, string last_name, string address_line1, string enumWithSymbols);
+   public sealed record Client_SpecialCharacterModel(string @type, string @context, global::System.Uri _id, string _schema, string first_name, string last_name, string address_line1, string enumWithSymbols);
 
    #nullable restore

@@ -62,6 +62,6 @@ Client_spec.g.cs
        
    }
    
-   public sealed record GeoLocation(double latitude, double longitude);
+   public sealed record Client_GeoLocation(double latitude, double longitude);
 
    #nullable restore

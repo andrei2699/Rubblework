@@ -1,8 +1,11 @@
+using System.Text;
+using Rubblework.OpenApi.Generation.Context;
+
 namespace Rubblework.OpenApi.Generation.Format;
 
 internal class CodeSnippet
 {
-    public List<CodeSnippetContent> Contents { get; } = [];
+    private List<CodeSnippetContent> Contents { get; } = [];
 
     public static CodeSnippet FromString(string content)
     {
@@ -16,10 +19,10 @@ internal class CodeSnippet
         return FromString(content + "\n");
     }
 
-    public static CodeSnippet FromIdentifier(string identifier)
+    public static CodeSnippet FromGeneratedType(GeneratedType generatedType, bool isNullable)
     {
         var codeSnippet = new CodeSnippet();
-        codeSnippet.Contents.Add(new CodeSnippetContent.Identifier(identifier));
+        codeSnippet.Contents.Add(new CodeSnippetContent.Identifier(generatedType, isNullable));
         return codeSnippet;
     }
 
@@ -47,9 +50,9 @@ internal class CodeSnippet
         return snippet;
     }
 
-    public CodeSnippet WithIdentifier(string identifier)
+    public CodeSnippet WithIdentifier(GeneratedType generatedType, bool isNullable)
     {
-        Contents.Add(new CodeSnippetContent.Identifier(identifier));
+        Contents.Add(new CodeSnippetContent.Identifier(generatedType, isNullable));
         return this;
     }
 
@@ -75,10 +78,34 @@ internal class CodeSnippet
         return this;
     }
 
+    public string Compile(ICodeSnippetRewriter rewriter)
+    {
+        var stringBuilder = new StringBuilder();
+
+        foreach (var content in Contents)
+        {
+            switch (content)
+            {
+                case CodeSnippetContent.Identifier identifier:
+                    {
+                        var type = rewriter.Rewrite(identifier.Value);
+
+                        stringBuilder.Append(identifier.IsNullable ? $"{type}?" : $"{type}");
+                    }
+                    break;
+                case CodeSnippetContent.String s:
+                    stringBuilder.Append(s.Value);
+                    break;
+            }
+        }
+
+        return stringBuilder.ToString();
+    }
+
     internal closed record CodeSnippetContent
     {
         internal record String(string Value) : CodeSnippetContent;
 
-        internal record Identifier(string Value) : CodeSnippetContent;
+        internal record Identifier(GeneratedType Value, bool IsNullable) : CodeSnippetContent;
     }
 }

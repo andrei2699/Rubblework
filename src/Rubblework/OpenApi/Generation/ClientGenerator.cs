@@ -36,10 +36,10 @@ internal static class ClientGenerator
                        _client = client;
                    }
                    
-                   {{codeSnippetWriter.Write(context.FormatMethods())}}
+                   {{context.FormatMethods().Compile(codeSnippetWriter)}}
                }
                
-               {{codeSnippetWriter.Write(context.FormatRecords())}}
+               {{context.FormatRecords().Compile(codeSnippetWriter)}}
                #nullable restore
             """;
     }

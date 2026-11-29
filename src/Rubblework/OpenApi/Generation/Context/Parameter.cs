@@ -6,12 +6,9 @@ internal sealed record Parameter(string Name, GeneratedType Type, bool IsNullabl
 {
     public CodeSnippet Format()
     {
-        return CodeSnippet.FromIdentifier(GetTypeName()).WithString($" {GetNormalizedName()}");
-    }
-
-    private string GetTypeName()
-    {
-        return IsNullable ? $"{Type.GetTypeName()}?" : Type.GetTypeName();
+        return CodeSnippet
+            .FromGeneratedType(Type, IsNullable)
+            .WithString($" {GetNormalizedName()}");
     }
 
     public string GetNormalizedName()

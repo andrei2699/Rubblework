@@ -59,7 +59,7 @@ Client_spec.g.cs
            _client = client;
        }
        
-       public async global::System.Threading.Tasks.Task<ItemResponse> createItem(CreateItemRequest __requestBody__, global::System.Threading.CancellationToken token = default)
+       public async global::System.Threading.Tasks.Task<Client_ItemResponse> createItem(Client_CreateItemRequest __requestBody__, global::System.Threading.CancellationToken token = default)
 {
     using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Post, "/items");
     requestMessage.Content = new global::System.Net.Http.StringContent(
@@ -74,7 +74,7 @@ Client_spec.g.cs
     {
         var responseStream = await response.Content.ReadAsStreamAsync();
 
-        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<ItemResponse>(responseStream, cancellationToken: token);
+        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Client_ItemResponse>(responseStream, cancellationToken: token);
         return r; 
     }
 
@@ -84,7 +84,7 @@ Client_spec.g.cs
 
    }
    
-   public sealed record CreateItemRequest(string name, double price);
-public sealed record ItemResponse(global::System.Guid id, string name, double price);
+   public sealed record Client_CreateItemRequest(string name, double price);
+public sealed record Client_ItemResponse(global::System.Guid id, string name, double price);
 
    #nullable restore

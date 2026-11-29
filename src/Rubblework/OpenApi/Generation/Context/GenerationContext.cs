@@ -111,16 +111,14 @@ internal sealed class GenerationContext
     {
         if (schema.Items is null)
         {
-            return [new Array("global::System.Collections.Generic.List<object>")];
+            return [new Array(new Primitive("object"), true)];
         }
 
         var generatedItemTypes = GetOrGenerateTypes(generatedTypeName, schema.Items);
 
         var itemType = generatedItemTypes.Last();
 
-        generatedItemTypes.Add(
-            new Array($"global::System.Collections.Generic.List<{itemType.GetTypeName()}>")
-        );
+        generatedItemTypes.Add(new Array(itemType, false));
 
         return generatedItemTypes;
     }

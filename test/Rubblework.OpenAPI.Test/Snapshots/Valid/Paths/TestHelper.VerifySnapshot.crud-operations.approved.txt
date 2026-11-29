@@ -59,7 +59,7 @@ Client_spec.g.cs
            _client = client;
        }
        
-       public async global::System.Threading.Tasks.Task<global::System.Collections.Generic.List<Product>> listProducts(string? category, global::System.Threading.CancellationToken token = default)
+       public async global::System.Threading.Tasks.Task<global::System.Collections.Generic.List<Client_Product>> listProducts(string? category, global::System.Threading.CancellationToken token = default)
 {
     using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Get, "/products");
     
@@ -70,14 +70,14 @@ Client_spec.g.cs
     {
         var responseStream = await response.Content.ReadAsStreamAsync();
 
-        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<global::System.Collections.Generic.List<Product>>(responseStream, cancellationToken: token);
+        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<global::System.Collections.Generic.List<Client_Product>>(responseStream, cancellationToken: token);
         return r; 
     }
 
   throw new global::System.ArgumentException("Unexpected response", "GET");
 
 }
-public async global::System.Threading.Tasks.Task<Product> createProduct(CreateProductRequest __requestBody__, global::System.Threading.CancellationToken token = default)
+public async global::System.Threading.Tasks.Task<Client_Product> createProduct(Client_CreateProductRequest __requestBody__, global::System.Threading.CancellationToken token = default)
 {
     using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Post, "/products");
     requestMessage.Content = new global::System.Net.Http.StringContent(
@@ -92,14 +92,14 @@ public async global::System.Threading.Tasks.Task<Product> createProduct(CreatePr
     {
         var responseStream = await response.Content.ReadAsStreamAsync();
 
-        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Product>(responseStream, cancellationToken: token);
+        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Client_Product>(responseStream, cancellationToken: token);
         return r; 
     }
 
   throw new global::System.ArgumentException("Unexpected response", "POST");
 
 }
-public async global::System.Threading.Tasks.Task<Product?> getProductById(global::System.Threading.CancellationToken token = default)
+public async global::System.Threading.Tasks.Task<Client_Product?> getProductById(global::System.Threading.CancellationToken token = default)
 {
     using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Get, "/products/{productId}");
     
@@ -110,7 +110,7 @@ public async global::System.Threading.Tasks.Task<Product?> getProductById(global
     {
         var responseStream = await response.Content.ReadAsStreamAsync();
 
-        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Product>(responseStream, cancellationToken: token);
+        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Client_Product>(responseStream, cancellationToken: token);
         return r; 
     }
     if ((int)response.StatusCode == 404)
@@ -121,7 +121,7 @@ public async global::System.Threading.Tasks.Task<Product?> getProductById(global
   throw new global::System.ArgumentException("Unexpected response", "GET");
 
 }
-public async global::System.Threading.Tasks.Task<Product> replaceProduct(CreateProductRequest __requestBody__, global::System.Threading.CancellationToken token = default)
+public async global::System.Threading.Tasks.Task<Client_Product> replaceProduct(Client_CreateProductRequest __requestBody__, global::System.Threading.CancellationToken token = default)
 {
     using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Put, "/products/{productId}");
     requestMessage.Content = new global::System.Net.Http.StringContent(
@@ -136,14 +136,14 @@ public async global::System.Threading.Tasks.Task<Product> replaceProduct(CreateP
     {
         var responseStream = await response.Content.ReadAsStreamAsync();
 
-        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Product>(responseStream, cancellationToken: token);
+        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Client_Product>(responseStream, cancellationToken: token);
         return r; 
     }
 
   throw new global::System.ArgumentException("Unexpected response", "PUT");
 
 }
-public async global::System.Threading.Tasks.Task<Product> updateProductPartial(UpdateProductRequest __requestBody__, global::System.Threading.CancellationToken token = default)
+public async global::System.Threading.Tasks.Task<Client_Product> updateProductPartial(Client_UpdateProductRequest __requestBody__, global::System.Threading.CancellationToken token = default)
 {
     using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Patch, "/products/{productId}");
     requestMessage.Content = new global::System.Net.Http.StringContent(
@@ -158,7 +158,7 @@ public async global::System.Threading.Tasks.Task<Product> updateProductPartial(U
     {
         var responseStream = await response.Content.ReadAsStreamAsync();
 
-        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Product>(responseStream, cancellationToken: token);
+        var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Client_Product>(responseStream, cancellationToken: token);
         return r; 
     }
 
@@ -183,8 +183,8 @@ public async global::System.Threading.Tasks.Task deleteProduct(global::System.Th
 
    }
    
-   public sealed record Product(global::System.Guid id, string name, double price);
-public sealed record CreateProductRequest(string name, double price);
-public sealed record UpdateProductRequest(string name, double price);
+   public sealed record Client_Product(global::System.Guid id, string name, double price);
+public sealed record Client_CreateProductRequest(string name, double price);
+public sealed record Client_UpdateProductRequest(string name, double price);
 
    #nullable restore
