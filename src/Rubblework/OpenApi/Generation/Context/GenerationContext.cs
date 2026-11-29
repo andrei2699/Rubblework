@@ -14,9 +14,14 @@ internal sealed class GenerationContext
 
         foreach (var generatedType in _generatedTypes.Values)
         {
-            if (generatedType is Record record)
+            switch (generatedType)
             {
-                stringBuilder.AppendLine(record.Format());
+                case Record record:
+                    stringBuilder.AppendLine(record.Format());
+                    break;
+                case Union union:
+                    stringBuilder.AppendLine(union.Format());
+                    break;
             }
         }
 
@@ -39,25 +44,18 @@ internal sealed class GenerationContext
     {
         _methods.Add(method);
 
-        foreach (var generatedType in method.GetAllGeneratedTypes())
-        {
-            if (generatedType is Record or Array)
-            {
-                _generatedTypes[generatedType.GetTypeName()] = generatedType;
-            }
-        }
+        BackfillTypes(
+            method.GetAllGeneratedTypes().Where(generatedType => generatedType is not Primitive)
+        );
     }
 
     public void AddComponent(string componentName, IOpenApiSchema schema)
     {
         var generatedTypes = GetOrGenerateTypes(componentName, schema);
 
-        foreach (var type in generatedTypes)
+        foreach (var type in generatedTypes.Where(type => type is not Primitive))
         {
-            if (type is Record or Array)
-            {
-                _generatedTypes[type.GetTypeName()] = type;
-            }
+            _generatedTypes[type.GetTypeName()] = type;
         }
     }
 
@@ -71,6 +69,11 @@ internal sealed class GenerationContext
         if (TryGetExistingGeneratedType(schema, out var existingType))
         {
             return [existingType];
+        }
+
+        if (schema.OneOf is not null)
+        {
+            return GenerateUnions(generatedTypeName, schema.OneOf);
         }
 
         return schema.Type switch
@@ -131,6 +134,26 @@ internal sealed class GenerationContext
         return generatedItemTypes;
     }
 
+    private List<GeneratedType> GenerateUnions(
+        string generatedTypeName,
+        IList<IOpenApiSchema> oneOfVariants
+    )
+    {
+        // TODO: handle nullable combinations
+        var generatedTypes = new List<GeneratedType>();
+
+        for (var index = 0; index < oneOfVariants.Count; index++)
+        {
+            var oneOf = oneOfVariants[index];
+            var types = GetOrGenerateTypes($"{generatedTypeName}_Union_{index}", oneOf);
+
+            generatedTypes.AddRange(types);
+        }
+
+        // TODO: handle nullable types
+        return [.. generatedTypes, new Union(generatedTypeName, generatedTypes)];
+    }
+
     private bool TryGetExistingGeneratedType(IOpenApiSchema schema, out GeneratedType generatedType)
     {
         if (
@@ -145,6 +168,40 @@ internal sealed class GenerationContext
         generatedType = default;
 
         return false;
+    }
+
+    private void BackfillTypes(IEnumerable<GeneratedType> generatedTypes)
+    {
+        foreach (var generatedType in generatedTypes)
+        {
+            _generatedTypes[generatedType.GetTypeName()] = generatedType;
+
+            switch (generatedType)
+            {
+                case Record record:
+                    BackfillRecordParameterTypes(record);
+                    break;
+                case Union union:
+                    BackfillUnionTypes(union);
+                    break;
+            }
+        }
+    }
+
+    private void BackfillUnionTypes(Union union)
+    {
+        foreach (var unionType in union.Types)
+        {
+            _generatedTypes[unionType.GetTypeName()] = unionType;
+        }
+    }
+
+    private void BackfillRecordParameterTypes(Record record)
+    {
+        foreach (var recordParameter in record.Parameters)
+        {
+            _generatedTypes[recordParameter.Type.GetTypeName()] = recordParameter.Type;
+        }
     }
 
     private static string GetIntegerType(string? format)

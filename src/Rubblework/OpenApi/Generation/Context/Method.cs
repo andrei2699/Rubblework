@@ -89,7 +89,7 @@ internal sealed record Method(
 
         return RequestBody switch
         {
-            Record or Array =>
+            Record or Array or Union =>
                 $"requestMessage.Content = new global::System.Net.Http.StringContent(global::System.Text.Json.JsonSerializer.Serialize({RequestBodyParameterName}));",
             Primitive =>
                 $"requestMessage.Content = new global::System.Net.Http.StringContent({RequestBodyParameterName});",

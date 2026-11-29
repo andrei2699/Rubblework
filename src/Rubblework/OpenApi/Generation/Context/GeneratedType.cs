@@ -7,13 +7,14 @@ internal union Array(string);
 internal union VoidType(string);
 
 // TODO: handle enums and special values in the enums
-internal union GeneratedType(Primitive, Record, Array, VoidType)
+internal union GeneratedType(Primitive, Record, Array, VoidType, Union)
 {
     public string GetTypeName()
     {
         return this switch
         {
-            Record(var name, _) => name,
+            Record record => record.Name,
+            Union union => union.Name,
             Primitive primitive => primitive switch
             {
                 string s => s,
