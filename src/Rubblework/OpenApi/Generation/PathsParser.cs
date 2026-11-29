@@ -90,7 +90,8 @@ internal static class PathsParser
             name = name.Substring(1);
         }
 
-        name = name.Replace('/', '_');
+        name = name.Replace('/', '_').Replace("{", "").Replace("}", "");
+
         var method = httpMethod.Method.ToLowerInvariant().CapitalizeFirstLetter();
         name = $"{method}_{name}";
 
@@ -117,6 +118,7 @@ internal static class PathsParser
                 {
                     // TODO: handle missing name
                     // TODO: handle nullable
+                    // TODO: handle default values
                     var name = parameter.Name ?? "TODO";
                     var type = context.GetOrGenerateType(name, parameter.Schema!);
                     return new Parameter(name, type, !parameter.Required);
