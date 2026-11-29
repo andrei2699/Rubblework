@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using Rubblework.Utils;
 
 namespace Rubblework.OpenApi.Generation.Context;
 
@@ -72,7 +73,7 @@ internal sealed record Method(
         foreach (var header in Headers)
         {
             stringBuilder.AppendLine(
-                $"requestMessage.Headers.Add(\"{header.Name}\", {header.Name});"
+                $"requestMessage.Headers.Add(\"{header.Name}\", {header.GetNormalizedName()}.ToString());"
             );
         }
 
@@ -108,8 +109,7 @@ internal sealed record Method(
 
     private string GetHttpMethod()
     {
-        var verbMethod = Verb.Method;
-        return char.ToUpperInvariant(verbMethod[0]) + verbMethod.Substring(1).ToLowerInvariant();
+        return Verb.Method.ToLowerInvariant().CapitalizeFirstLetter();
     }
 
     private string GetReturnValue()

@@ -1,5 +1,6 @@
 using Microsoft.OpenApi;
 using Rubblework.OpenApi.Generation.Context;
+using Rubblework.Utils;
 
 namespace Rubblework.OpenApi.Generation;
 
@@ -32,9 +33,8 @@ internal static class PathsParser
                 continue;
             }
 
-            // TODO: handle the case for missing operationId
-            // TODO: handle the case for duplicate operationId
-            var methodName = operation.OperationId ?? "TODO";
+            var httpMethod = openApiOperation.Key;
+            var methodName = GetMethodName(url, httpMethod, operation);
 
             var requestBody = ParseMethodRequestBody(context, methodName, operation.RequestBody);
 
@@ -60,7 +60,7 @@ internal static class PathsParser
             context.AddMethod(
                 new Method(
                     Name: methodName,
-                    Verb: openApiOperation.Key,
+                    Verb: httpMethod,
                     Url: url,
                     RequestBody: requestBody,
                     PathParameters: pathParameters,
@@ -70,6 +70,31 @@ internal static class PathsParser
                 )
             );
         }
+    }
+
+    private static string GetMethodName(
+        string url,
+        HttpMethod httpMethod,
+        OpenApiOperation operation
+    )
+    {
+        if (!string.IsNullOrWhiteSpace(operation.OperationId))
+        {
+            return operation.OperationId!;
+        }
+
+        var name = url;
+
+        if (name.StartsWith("/"))
+        {
+            name = name.Substring(1);
+        }
+
+        name = name.Replace('/', '_');
+        var method = httpMethod.Method.ToLowerInvariant().CapitalizeFirstLetter();
+        name = $"{method}_{name}";
+
+        return name;
     }
 
     private static List<Parameter> ParsePathParameters(

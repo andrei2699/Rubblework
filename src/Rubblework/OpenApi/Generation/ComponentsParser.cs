@@ -7,32 +7,46 @@ internal static class ComponentsParser
 {
     internal static void Parse(GenerationContext context, OpenApiComponents components)
     {
-        if (components.Schemas is not null)
+        ParseSchemas(context, components);
+
+        ParseResponses(context, components);
+    }
+
+    private static void ParseSchemas(GenerationContext context, OpenApiComponents components)
+    {
+        if (components.Schemas is null)
         {
-            foreach (var keyValuePair in components.Schemas)
-            {
-                context.AddComponent(keyValuePair.Key, keyValuePair.Value);
-            }
+            return;
         }
 
-        if (components.Responses is not null)
+        foreach (var keyValuePair in components.Schemas)
         {
-            foreach (var keyValuePair in components.Responses)
-            {
-                var responseName = keyValuePair.Key;
-                var content = keyValuePair.Value.Content;
-                if (content is null)
-                {
-                    continue;
-                }
+            context.AddComponent(keyValuePair.Key, keyValuePair.Value);
+        }
+    }
 
-                foreach (var contentPair in content)
+    private static void ParseResponses(GenerationContext context, OpenApiComponents components)
+    {
+        if (components.Responses is null)
+        {
+            return;
+        }
+
+        foreach (var keyValuePair in components.Responses)
+        {
+            var responseName = keyValuePair.Key;
+            var content = keyValuePair.Value.Content;
+            if (content is null)
+            {
+                continue;
+            }
+
+            foreach (var contentPair in content)
+            {
+                // TODO: handle other types of content types
+                if (contentPair.Value.Schema is not null)
                 {
-                    // TODO: handle other types of content types
-                    if (contentPair.Value.Schema is not null)
-                    {
-                        context.AddComponent(responseName, contentPair.Value.Schema);
-                    }
+                    context.AddComponent(responseName, contentPair.Value.Schema);
                 }
             }
         }
