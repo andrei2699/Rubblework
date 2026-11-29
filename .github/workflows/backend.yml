@@ -1,0 +1,50 @@
+name: Backend CI
+
+on:
+  pull_request:
+    paths:
+      - "apps/cli/**"
+      - "Directory.Build.props"
+      - "Directory.Packages.props"
+      - "MCProbe.slnx"
+      - "global.json"
+      - "dotnet-tools.json"
+      - ".github/workflows/backend.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "apps/cli/**"
+      - "Directory.Build.props"
+      - "Directory.Packages.props"
+      - "MCProbe.slnx"
+      - "global.json"
+      - "dotnet-tools.json"
+      - ".github/workflows/backend.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Restore .NET tools
+        run: dotnet tool restore
+
+      - name: Check C# formatting
+        run: dotnet csharpier check .
+
+      - name: Build backend
+        run: dotnet build MCProbe.slnx --configuration Release
+
+      - name: Test backend
+        run: dotnet test --solution MCProbe.slnx --configuration Release --no-build
