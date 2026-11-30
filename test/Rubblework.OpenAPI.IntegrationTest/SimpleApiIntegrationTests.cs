@@ -1,4 +1,5 @@
 using System.Net;
+using System.Web;
 using Shouldly;
 using WireMock.RequestBuilders;
 using WireMock.ResponseBuilders;
@@ -39,7 +40,7 @@ public sealed class SimpleApiIntegrationTests : IClassFixture<WireMockFixture>
             );
 
         var response = await _client.listPets(null, TestContext.Current.CancellationToken);
-        var pets = (List<Pet>)response.Value!;
+        var pets = (List<SimpleApiClient_Pet>)response.Value!;
 
         pets.ShouldNotBeNull();
         pets.Count.ShouldBe(2);
@@ -49,6 +50,64 @@ public sealed class SimpleApiIntegrationTests : IClassFixture<WireMockFixture>
         pets[1].id.ShouldBe(2);
         pets[1].name.ShouldBe("Cat");
         pets[1].tag.ShouldBe("feline");
+    }
+
+    [Fact]
+    public async Task ListPets_WhenEmptyArrayReturned_ShouldReturnEmptyList()
+    {
+        _fixture
+            .Server.Given(Request.Create().WithPath("/pets").UsingGet())
+            .RespondWith(
+                Response
+                    .Create()
+                    .WithStatusCode(HttpStatusCode.OK)
+                    .WithHeader("Content-Type", "application/json")
+                    .WithBody("[]")
+            );
+
+        var response = await _client.listPets(null, TestContext.Current.CancellationToken);
+        var pets = (List<SimpleApiClient_Pet>)response.Value!;
+
+        pets.ShouldNotBeNull();
+        pets.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task ListPets_WithLimitBoundaryMax100_ShouldPassQueryParameter()
+    {
+        _fixture
+            .Server.Given(Request.Create().WithPath("/pets").UsingGet().WithParam("limit", "100"))
+            .RespondWith(
+                Response
+                    .Create()
+                    .WithStatusCode(HttpStatusCode.OK)
+                    .WithHeader("Content-Type", "application/json")
+                    .WithBody("[]")
+            );
+
+        var response = await _client.listPets(100, TestContext.Current.CancellationToken);
+        var pets = (List<SimpleApiClient_Pet>)response.Value!;
+
+        pets.ShouldNotBeNull();
+    }
+
+    [Fact]
+    public async Task ListPets_WhenLimitOmitted_ShouldNotSendQueryParameter()
+    {
+        _fixture
+            .Server.Given(Request.Create().WithPath("/pets").UsingGet().WithParam("limit", false))
+            .RespondWith(
+                Response
+                    .Create()
+                    .WithStatusCode(HttpStatusCode.OK)
+                    .WithHeader("Content-Type", "application/json")
+                    .WithBody("[]")
+            );
+
+        var response = await _client.listPets(null, TestContext.Current.CancellationToken);
+        var pets = (List<SimpleApiClient_Pet>)response.Value!;
+
+        pets.ShouldNotBeNull();
     }
 
     [Fact]
@@ -72,7 +131,7 @@ public sealed class SimpleApiIntegrationTests : IClassFixture<WireMockFixture>
             );
 
         var response = await _client.listPets(null, TestContext.Current.CancellationToken);
-        var error = (Error)response.Value!;
+        var error = (SimpleApiClient_Error)response.Value!;
 
         error.code.ShouldBe(500);
         error.message.ShouldBe("Internal Server Error");
@@ -99,8 +158,38 @@ public sealed class SimpleApiIntegrationTests : IClassFixture<WireMockFixture>
             )
             .RespondWith(Response.Create().WithStatusCode(HttpStatusCode.Created));
 
-        var newPet = new Pet(3, "Parrot", "bird");
+        var newPet = new SimpleApiClient_Pet(3, "Parrot", "bird");
         var response = await _client.createPets(newPet, TestContext.Current.CancellationToken);
+
+        response.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task CreatePets_WhenOptionalTagIsNull_ShouldSendPetWithNullTag()
+    {
+        _fixture
+            .Server.Given(
+                Request
+                    .Create()
+                    .WithPath("/pets")
+                    .UsingPost()
+                    .WithBodyAsJson(
+                        """
+                        {
+                          "id": 4,
+                          "name": "Hamster",
+                          "tag": null
+                        }
+                        """
+                    )
+            )
+            .RespondWith(Response.Create().WithStatusCode(HttpStatusCode.Created));
+
+        var petWithoutTag = new SimpleApiClient_Pet(4, "Hamster", null!);
+        var response = await _client.createPets(
+            petWithoutTag,
+            TestContext.Current.CancellationToken
+        );
 
         response.ShouldBeNull();
     }
@@ -125,7 +214,7 @@ public sealed class SimpleApiIntegrationTests : IClassFixture<WireMockFixture>
                     )
             );
 
-        var invalidPet = new Pet(1, "name", "tag");
+        var invalidPet = new SimpleApiClient_Pet(1, "name", "tag");
 
         var response = await _client.createPets(invalidPet, TestContext.Current.CancellationToken);
 
@@ -156,7 +245,7 @@ public sealed class SimpleApiIntegrationTests : IClassFixture<WireMockFixture>
             );
 
         var response = await _client.showPetById("42", TestContext.Current.CancellationToken);
-        var pet = (Pet)response.Value!;
+        var pet = (SimpleApiClient_Pet)response.Value!;
 
         pet.ShouldNotBeNull();
         pet.id.ShouldBe(42);
@@ -185,9 +274,41 @@ public sealed class SimpleApiIntegrationTests : IClassFixture<WireMockFixture>
             );
 
         var response = await _client.showPetById("999", TestContext.Current.CancellationToken);
-        var error = (Error)response.Value!;
+        var error = (SimpleApiClient_Error)response.Value!;
 
         error.code.ShouldBe(404);
         error.message.ShouldBe("Pet not found");
+    }
+
+    [Fact]
+    public async Task ShowPetById_WithPathSpecialCharacters_ShouldSendExactEncodedPathSegment()
+    {
+        const string specialPetId = "special-pet_123.test";
+        _fixture
+            .Server.Given(Request.Create().WithPath($"/pets/{specialPetId}").UsingGet())
+            .RespondWith(
+                Response
+                    .Create()
+                    .WithStatusCode(HttpStatusCode.OK)
+                    .WithHeader("Content-Type", "application/json")
+                    .WithBody(
+                        $$"""
+                        {
+                          "id": 123,
+                          "name": "{{specialPetId}}",
+                          "tag": "special"
+                        }
+                        """
+                    )
+            );
+
+        var response = await _client.showPetById(
+            specialPetId,
+            TestContext.Current.CancellationToken
+        );
+        var pet = (SimpleApiClient_Pet)response.Value!;
+
+        pet.ShouldNotBeNull();
+        pet.name.ShouldBe(specialPetId);
     }
 }

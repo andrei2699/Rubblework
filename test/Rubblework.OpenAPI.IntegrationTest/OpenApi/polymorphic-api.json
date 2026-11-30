@@ -1,0 +1,420 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "version": "1.0.0",
+    "title": "Polymorphic & Union Integration Test API"
+  },
+  "paths": {
+    "/transactions": {
+      "get": {
+        "operationId": "getTransactionsBatch",
+        "responses": {
+          "200": {
+            "description": "Array of polymorphic transactions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TransactionResult"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "General error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/transactions/{transactionId}": {
+      "get": {
+        "operationId": "getTransaction",
+        "parameters": [
+          {
+            "name": "transactionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Polymorphic transaction result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "General error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "operationId": "authenticate",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthCredentials"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authentication successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthSuccess"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Authentication failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/orders/{orderId}/checkout": {
+      "post": {
+        "operationId": "checkoutOrder",
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Order receipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderReceipt"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Order already processed with no content"
+          },
+          "400": {
+            "description": "Order validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "ValidationError": {
+        "type": "object",
+        "required": [
+          "field",
+          "issue"
+        ],
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "issue": {
+            "type": "string"
+          }
+        }
+      },
+      "AuthSuccess": {
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "properties": {
+          "token": {
+            "type": "string"
+          }
+        }
+      },
+      "UsernamePasswordAuth": {
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        }
+      },
+      "ApiKeyAuth": {
+        "type": "object",
+        "required": [
+          "apiKey",
+          "headerName"
+        ],
+        "properties": {
+          "apiKey": {
+            "type": "string"
+          },
+          "headerName": {
+            "type": "string"
+          }
+        }
+      },
+      "AuthCredentials": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/UsernamePasswordAuth"
+          },
+          {
+            "$ref": "#/components/schemas/ApiKeyAuth"
+          }
+        ]
+      },
+      "PaymentMethod": {
+        "type": "object",
+        "required": [
+          "paymentType"
+        ],
+        "properties": {
+          "paymentType": {
+            "type": "string"
+          }
+        },
+        "discriminator": {
+          "propertyName": "paymentType",
+          "mapping": {
+            "card": "#/components/schemas/CreditCardPayment",
+            "bank": "#/components/schemas/BankTransferPayment"
+          }
+        }
+      },
+      "CreditCardPayment": {
+        "type": "object",
+        "required": [
+          "paymentType",
+          "lastFourDigits"
+        ],
+        "properties": {
+          "paymentType": {
+            "type": "string"
+          },
+          "lastFourDigits": {
+            "type": "string"
+          }
+        }
+      },
+      "BankTransferPayment": {
+        "type": "object",
+        "required": [
+          "paymentType",
+          "iban"
+        ],
+        "properties": {
+          "paymentType": {
+            "type": "string"
+          },
+          "iban": {
+            "type": "string"
+          }
+        }
+      },
+      "TransactionResult": {
+        "type": "object",
+        "required": [
+          "transactionKind",
+          "id",
+          "amount"
+        ],
+        "properties": {
+          "transactionKind": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "discriminator": {
+          "propertyName": "transactionKind",
+          "mapping": {
+            "sale": "#/components/schemas/SaleTransaction",
+            "refund": "#/components/schemas/RefundTransaction",
+            "auth": "#/components/schemas/AuthorizationTransaction"
+          }
+        }
+      },
+      "SaleTransaction": {
+        "type": "object",
+        "required": [
+          "transactionKind",
+          "id",
+          "amount",
+          "invoiceNumber"
+        ],
+        "properties": {
+          "transactionKind": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "invoiceNumber": {
+            "type": "string"
+          },
+          "payment": {
+            "$ref": "#/components/schemas/PaymentMethod"
+          }
+        }
+      },
+      "RefundTransaction": {
+        "type": "object",
+        "required": [
+          "transactionKind",
+          "id",
+          "amount",
+          "originalSaleId",
+          "reason"
+        ],
+        "properties": {
+          "transactionKind": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "originalSaleId": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "AuthorizationTransaction": {
+        "type": "object",
+        "required": [
+          "transactionKind",
+          "id",
+          "amount",
+          "expiresAt"
+        ],
+        "properties": {
+          "transactionKind": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "expiresAt": {
+            "type": "string"
+          }
+        }
+      },
+      "OrderReceipt": {
+        "type": "object",
+        "required": [
+          "orderId",
+          "total"
+        ],
+        "properties": {
+          "orderId": {
+            "type": "string"
+          },
+          "total": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      }
+    }
+  }
+}

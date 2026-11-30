@@ -13,5 +13,8 @@
 
   <ItemGroup>
     <AdditionalFiles Include="OpenApi/simple-api.json" />
+    <AdditionalFiles Include="OpenApi/polymorphic-api.json" />
+    <AdditionalFiles Include="OpenApi/advanced-api.json" />
+    <AdditionalFiles Include="OpenApi/complex-features-api.json" />
   </ItemGroup>
 </Project>

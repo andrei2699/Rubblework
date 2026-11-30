@@ -57,8 +57,6 @@ internal sealed record Method(
                 ])
         );
 
-        var url = PathParameters.Count == 0 ? $"\"{Url}\"" : $"$\"{Url}\"";
-
         var requestMessageCustomizations = $"""
                {AddHeaders()}
                {AddRequestBody()}
@@ -72,7 +70,8 @@ internal sealed record Method(
             .WithStringNewLine(
                 $$"""
                 {
-                    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.{{GetHttpMethod()}}, {{url}});
+                    {{AddUrlWithQueryParameters()}}
+                    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.{{GetHttpMethod()}}, url);
                     {{requestMessageCustomizations}}
 
                     var response = await _client.SendAsync(requestMessage, cancellationToken: token);
@@ -90,11 +89,38 @@ internal sealed record Method(
         foreach (var header in Headers)
         {
             stringBuilder.AppendLine(
-                $"requestMessage.Headers.Add(\"{header.Name}\", {header.GetNormalizedName()}.ToString());"
+                $"requestMessage.Headers.Add(\"{header.Name}\", {header.GetNormalizedName()}?.ToString());"
             );
         }
 
         return stringBuilder.ToString();
+    }
+
+    private string AddUrlWithQueryParameters()
+    {
+        var url = PathParameters.Count == 0 ? $"\"{Url}\"" : $"$\"{Url}\"";
+
+        var queryParameters = new StringBuilder();
+        foreach (var queryParameter in QueryParameters)
+        {
+            queryParameters.AppendLine(
+                $"   query[\"{queryParameter.Name}\"] = {queryParameter.Name}?.ToString();"
+            );
+        }
+
+        return $$"""
+                    var query = global::System.Web.HttpUtility.ParseQueryString(string.Empty);
+                    {{queryParameters}}
+
+                    var queryString = query.ToString();
+                    if (queryString.Length > 0)
+                    {
+                        queryString = $"?{queryString}";
+                    }
+
+                    var url = {{url}} + queryString;
+
+            """;
     }
 
     private string AddRequestBody()
@@ -207,7 +233,7 @@ internal sealed record Method(
                     $$"""
                         if ({{ifExpression}})
                         {
-                            var responseStream = await response.Content.ReadAsStreamAsync();
+                            var responseStream = await response.Content.ReadAsStreamAsync(token);
 
                             var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<
                     """
