@@ -39,14 +39,8 @@ jobs:
         with:
           dotnet-version: 11.0.x
 
-      - name: Restore 
-        run: dotnet restore -p:Configuration=Release --verbosity detailed
-
-      - name: Check C# formatting
-        run: dotnet csharpier check .
-
-      - name: Build backend
-        run: dotnet build Rubblework.slnx --configuration Release
-
-      - name: Test backend
-        run: dotnet test --solution Rubblework.slnx --configuration Release --no-build
+      - run: dotnet tool restore
+      - run: dotnet csharpier check .
+      - run: dotnet restore Rubblework.slnx
+      - run: dotnet build Rubblework.slnx --configuration Release --no-restore
+      - run: dotnet test --solution Rubblework.slnx --configuration Release --no-build
