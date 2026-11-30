@@ -88,8 +88,14 @@ internal sealed record Method(
 
         foreach (var header in Headers)
         {
+            var normalizedName = header.GetNormalizedName();
             stringBuilder.AppendLine(
-                $"requestMessage.Headers.Add(\"{header.Name}\", {header.GetNormalizedName()}?.ToString());"
+                $$"""
+                if ({{normalizedName}} is not null)
+                {
+                    requestMessage.Headers.Add("{{header.Name}}", {{normalizedName}}.ToString());
+                }
+                """
             );
         }
 
@@ -103,24 +109,34 @@ internal sealed record Method(
         var queryParameters = new StringBuilder();
         foreach (var queryParameter in QueryParameters)
         {
+            var normalizedName = queryParameter.GetNormalizedName();
+
             queryParameters.AppendLine(
-                $"   query[\"{queryParameter.Name}\"] = {queryParameter.Name}?.ToString();"
+                $$"""
+                   if ({{normalizedName}} is not null)
+                   {
+                       query["{{queryParameter.Name}}"] = {{normalizedName}}.ToString();
+                   }
+                """
             );
         }
 
-        return $$"""
-                    var query = global::System.Web.HttpUtility.ParseQueryString(string.Empty);
-                    {{queryParameters}}
+        return QueryParameters.Count > 0
+            ? $$"""
+                   var query = global::System.Web.HttpUtility.ParseQueryString(string.Empty);
+                   {{queryParameters}}
+                   
+                   var queryString = query.ToString();
+                   if (queryString.Length > 0)
+                   {
+                       queryString = $"?{queryString}";
+                   }
+                   var url = {{url}} + queryString;
+                """
+            : $"""
+                    var url = {url};
 
-                    var queryString = query.ToString();
-                    if (queryString.Length > 0)
-                    {
-                        queryString = $"?{queryString}";
-                    }
-
-                    var url = {{url}} + queryString;
-
-            """;
+                """;
     }
 
     private string AddRequestBody()

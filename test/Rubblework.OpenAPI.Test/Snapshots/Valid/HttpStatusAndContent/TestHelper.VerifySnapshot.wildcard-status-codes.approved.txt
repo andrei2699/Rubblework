@@ -61,28 +61,30 @@ Client_spec.g.cs
        
        public async global::System.Threading.Tasks.Task<Client_executeOperation_Union_Response?> executeOperation(global::System.Threading.CancellationToken token = default)
 {
-    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Post, "/operations");
+        var url = "/operations";
+
+    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Post, url);
     
 
     var response = await _client.SendAsync(requestMessage, cancellationToken: token);
 
     if ((int)response.StatusCode >= 200 && (int)response.StatusCode <= 299)
     {
-        var responseStream = await response.Content.ReadAsStreamAsync();
+        var responseStream = await response.Content.ReadAsStreamAsync(token);
 
         var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Client_executeOperation_2XX_Response>(responseStream, cancellationToken: token);
         return r; 
     }
     if ((int)response.StatusCode >= 400 && (int)response.StatusCode <= 499)
     {
-        var responseStream = await response.Content.ReadAsStreamAsync();
+        var responseStream = await response.Content.ReadAsStreamAsync(token);
 
         var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Client_executeOperation_4XX_Response>(responseStream, cancellationToken: token);
         return r; 
     }
     if ((int)response.StatusCode >= 500 && (int)response.StatusCode <= 599)
     {
-        var responseStream = await response.Content.ReadAsStreamAsync();
+        var responseStream = await response.Content.ReadAsStreamAsync(token);
 
         var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Client_executeOperation_5XX_Response>(responseStream, cancellationToken: token);
         return r; 

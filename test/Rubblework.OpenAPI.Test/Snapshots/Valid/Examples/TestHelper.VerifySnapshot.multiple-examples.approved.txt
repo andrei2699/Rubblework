@@ -61,7 +61,20 @@ Client_spec.g.cs
        
        public async global::System.Threading.Tasks.Task<Client_createUserWithExamples_201_Response> createUserWithExamples(string? source, Client_createUserWithExamplesRequest __requestBody__, global::System.Threading.CancellationToken token = default)
 {
-    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Post, "/users");
+       var query = global::System.Web.HttpUtility.ParseQueryString(string.Empty);
+      if (source is not null)
+   {
+       query["source"] = source.ToString();
+   }
+
+   
+   var queryString = query.ToString();
+   if (queryString.Length > 0)
+   {
+       queryString = $"?{queryString}";
+   }
+   var url = "/users" + queryString;
+    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Post, url);
     requestMessage.Content = new global::System.Net.Http.StringContent(
        global::System.Text.Json.JsonSerializer.Serialize(__requestBody__),
        global::System.Text.Encoding.UTF8,
@@ -72,7 +85,7 @@ Client_spec.g.cs
 
     if ((int)response.StatusCode == 201)
     {
-        var responseStream = await response.Content.ReadAsStreamAsync();
+        var responseStream = await response.Content.ReadAsStreamAsync(token);
 
         var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Client_createUserWithExamples_201_Response>(responseStream, cancellationToken: token);
         return r; 

@@ -61,7 +61,20 @@ Client_spec.g.cs
        
        public async global::System.Threading.Tasks.Task listMembers(string? role, global::System.Threading.CancellationToken token = default)
 {
-    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Get, "/organizations/{orgId}/members");
+       var query = global::System.Web.HttpUtility.ParseQueryString(string.Empty);
+      if (role is not null)
+   {
+       query["role"] = role.ToString();
+   }
+
+   
+   var queryString = query.ToString();
+   if (queryString.Length > 0)
+   {
+       queryString = $"?{queryString}";
+   }
+   var url = "/organizations/{orgId}/members" + queryString;
+    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Get, url);
     
 
     var response = await _client.SendAsync(requestMessage, cancellationToken: token);
@@ -76,7 +89,9 @@ Client_spec.g.cs
 }
 public async global::System.Threading.Tasks.Task addMember(global::System.Threading.CancellationToken token = default)
 {
-    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Post, "/organizations/{orgId}/members");
+        var url = "/organizations/{orgId}/members";
+
+    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Post, url);
     
 
     var response = await _client.SendAsync(requestMessage, cancellationToken: token);

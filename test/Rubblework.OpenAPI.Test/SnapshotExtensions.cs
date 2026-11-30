@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+using DiffEngine;
 using Shouldly;
 using Shouldly.Configuration;
 
@@ -5,6 +7,12 @@ namespace Rubblework.OpenAPI.Test;
 
 public static class SnapshotExtensions
 {
+    [ModuleInitializer]
+    public static void Initialize()
+    {
+        DiffRunner.MaxInstancesToLaunch(30);
+    }
+
     public static void ShouldMatchSnapshot(
         this string actual,
         Action<ShouldMatchConfigurationBuilder>? configureOptions = null,

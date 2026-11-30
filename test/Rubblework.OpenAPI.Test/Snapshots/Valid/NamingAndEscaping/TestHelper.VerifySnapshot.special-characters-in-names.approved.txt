@@ -61,8 +61,24 @@ Client_spec.g.cs
        
        public async global::System.Threading.Tasks.Task<Client_SpecialCharacterModel> processSpecialNames(string? filter_by_tag, Client_SpecialCharacterModel __requestBody__, string? X_Client_Api_Version, global::System.Threading.CancellationToken token = default)
 {
-    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Post, "/special-names");
+       var query = global::System.Web.HttpUtility.ParseQueryString(string.Empty);
+      if (filter_by_tag is not null)
+   {
+       query["filter-by-tag"] = filter_by_tag.ToString();
+   }
+
+   
+   var queryString = query.ToString();
+   if (queryString.Length > 0)
+   {
+       queryString = $"?{queryString}";
+   }
+   var url = "/special-names" + queryString;
+    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Post, url);
+    if (X_Client_Api_Version is not null)
+{
     requestMessage.Headers.Add("X-Client-Api-Version", X_Client_Api_Version.ToString());
+}
 
    requestMessage.Content = new global::System.Net.Http.StringContent(
        global::System.Text.Json.JsonSerializer.Serialize(__requestBody__),
@@ -74,7 +90,7 @@ Client_spec.g.cs
 
     if ((int)response.StatusCode == 200)
     {
-        var responseStream = await response.Content.ReadAsStreamAsync();
+        var responseStream = await response.Content.ReadAsStreamAsync(token);
 
         var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Client_SpecialCharacterModel>(responseStream, cancellationToken: token);
         return r; 

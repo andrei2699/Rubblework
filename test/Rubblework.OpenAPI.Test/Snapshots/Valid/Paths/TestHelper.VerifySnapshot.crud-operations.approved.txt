@@ -61,14 +61,27 @@ Client_spec.g.cs
        
        public async global::System.Threading.Tasks.Task<global::System.Collections.Generic.List<Client_Product>> listProducts(string? category, global::System.Threading.CancellationToken token = default)
 {
-    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Get, "/products");
+       var query = global::System.Web.HttpUtility.ParseQueryString(string.Empty);
+      if (category is not null)
+   {
+       query["category"] = category.ToString();
+   }
+
+   
+   var queryString = query.ToString();
+   if (queryString.Length > 0)
+   {
+       queryString = $"?{queryString}";
+   }
+   var url = "/products" + queryString;
+    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Get, url);
     
 
     var response = await _client.SendAsync(requestMessage, cancellationToken: token);
 
     if ((int)response.StatusCode == 200)
     {
-        var responseStream = await response.Content.ReadAsStreamAsync();
+        var responseStream = await response.Content.ReadAsStreamAsync(token);
 
         var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<global::System.Collections.Generic.List<Client_Product>>(responseStream, cancellationToken: token);
         return r; 
@@ -79,7 +92,9 @@ Client_spec.g.cs
 }
 public async global::System.Threading.Tasks.Task<Client_Product> createProduct(Client_CreateProductRequest __requestBody__, global::System.Threading.CancellationToken token = default)
 {
-    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Post, "/products");
+        var url = "/products";
+
+    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Post, url);
     requestMessage.Content = new global::System.Net.Http.StringContent(
        global::System.Text.Json.JsonSerializer.Serialize(__requestBody__),
        global::System.Text.Encoding.UTF8,
@@ -90,7 +105,7 @@ public async global::System.Threading.Tasks.Task<Client_Product> createProduct(C
 
     if ((int)response.StatusCode == 201)
     {
-        var responseStream = await response.Content.ReadAsStreamAsync();
+        var responseStream = await response.Content.ReadAsStreamAsync(token);
 
         var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Client_Product>(responseStream, cancellationToken: token);
         return r; 
@@ -101,14 +116,16 @@ public async global::System.Threading.Tasks.Task<Client_Product> createProduct(C
 }
 public async global::System.Threading.Tasks.Task<Client_Product?> getProductById(global::System.Threading.CancellationToken token = default)
 {
-    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Get, "/products/{productId}");
+        var url = "/products/{productId}";
+
+    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Get, url);
     
 
     var response = await _client.SendAsync(requestMessage, cancellationToken: token);
 
     if ((int)response.StatusCode == 200)
     {
-        var responseStream = await response.Content.ReadAsStreamAsync();
+        var responseStream = await response.Content.ReadAsStreamAsync(token);
 
         var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Client_Product>(responseStream, cancellationToken: token);
         return r; 
@@ -123,7 +140,9 @@ public async global::System.Threading.Tasks.Task<Client_Product?> getProductById
 }
 public async global::System.Threading.Tasks.Task<Client_Product> replaceProduct(Client_CreateProductRequest __requestBody__, global::System.Threading.CancellationToken token = default)
 {
-    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Put, "/products/{productId}");
+        var url = "/products/{productId}";
+
+    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Put, url);
     requestMessage.Content = new global::System.Net.Http.StringContent(
        global::System.Text.Json.JsonSerializer.Serialize(__requestBody__),
        global::System.Text.Encoding.UTF8,
@@ -134,7 +153,7 @@ public async global::System.Threading.Tasks.Task<Client_Product> replaceProduct(
 
     if ((int)response.StatusCode == 200)
     {
-        var responseStream = await response.Content.ReadAsStreamAsync();
+        var responseStream = await response.Content.ReadAsStreamAsync(token);
 
         var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Client_Product>(responseStream, cancellationToken: token);
         return r; 
@@ -145,7 +164,9 @@ public async global::System.Threading.Tasks.Task<Client_Product> replaceProduct(
 }
 public async global::System.Threading.Tasks.Task<Client_Product> updateProductPartial(Client_UpdateProductRequest __requestBody__, global::System.Threading.CancellationToken token = default)
 {
-    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Patch, "/products/{productId}");
+        var url = "/products/{productId}";
+
+    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Patch, url);
     requestMessage.Content = new global::System.Net.Http.StringContent(
        global::System.Text.Json.JsonSerializer.Serialize(__requestBody__),
        global::System.Text.Encoding.UTF8,
@@ -156,7 +177,7 @@ public async global::System.Threading.Tasks.Task<Client_Product> updateProductPa
 
     if ((int)response.StatusCode == 200)
     {
-        var responseStream = await response.Content.ReadAsStreamAsync();
+        var responseStream = await response.Content.ReadAsStreamAsync(token);
 
         var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Client_Product>(responseStream, cancellationToken: token);
         return r; 
@@ -167,7 +188,9 @@ public async global::System.Threading.Tasks.Task<Client_Product> updateProductPa
 }
 public async global::System.Threading.Tasks.Task deleteProduct(global::System.Threading.CancellationToken token = default)
 {
-    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Delete, "/products/{productId}");
+        var url = "/products/{productId}";
+
+    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Delete, url);
     
 
     var response = await _client.SendAsync(requestMessage, cancellationToken: token);

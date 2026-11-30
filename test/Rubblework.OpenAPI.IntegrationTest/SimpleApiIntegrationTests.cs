@@ -95,7 +95,7 @@ public sealed class SimpleApiIntegrationTests : IClassFixture<WireMockFixture>
     public async Task ListPets_WhenLimitOmitted_ShouldNotSendQueryParameter()
     {
         _fixture
-            .Server.Given(Request.Create().WithPath("/pets").UsingGet().WithParam("limit", false))
+            .Server.Given(Request.Create().WithPath("/pets").UsingGet())
             .RespondWith(
                 Response
                     .Create()

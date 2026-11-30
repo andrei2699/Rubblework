@@ -61,7 +61,9 @@ Client_spec.g.cs
        
        public async global::System.Threading.Tasks.Task<Client_NumericPrefixEntity> handleNumericIdentifiers(Client_NumericPrefixEntity __requestBody__, global::System.Threading.CancellationToken token = default)
 {
-    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Post, "/numeric-identifiers");
+        var url = "/numeric-identifiers";
+
+    using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Post, url);
     requestMessage.Content = new global::System.Net.Http.StringContent(
        global::System.Text.Json.JsonSerializer.Serialize(__requestBody__),
        global::System.Text.Encoding.UTF8,
@@ -72,7 +74,7 @@ Client_spec.g.cs
 
     if ((int)response.StatusCode == 200)
     {
-        var responseStream = await response.Content.ReadAsStreamAsync();
+        var responseStream = await response.Content.ReadAsStreamAsync(token);
 
         var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<Client_NumericPrefixEntity>(responseStream, cancellationToken: token);
         return r; 
