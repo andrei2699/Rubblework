@@ -1,0 +1,3 @@
+* text=auto eol=lf
+*.approved.txt text eol=lf
+*.received.txt text eol=lf

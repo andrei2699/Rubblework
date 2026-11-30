@@ -34,13 +34,22 @@ public static class TestHelper
             driver = driver.AddAdditionalTexts([additionalText]);
         }
 
-        driver = driver.RunGenerators(compilation);
-
         driver = driver.RunGeneratorsAndUpdateCompilation(
             compilation,
             out var updatedCompilation,
             out var generatorDiagnostics
         );
+
+        var exceptions = driver
+            .GetRunResult()
+            .Results.Select(r => r.Exception)
+            .Where(e => e is not null)
+            .ToList();
+
+        if (exceptions.Count > 0)
+        {
+            throw new AggregateException("Generator threw exception(s)", exceptions!);
+        }
 
         var genErrors = generatorDiagnostics
             .Where(d => d.Severity == DiagnosticSeverity.Error)
