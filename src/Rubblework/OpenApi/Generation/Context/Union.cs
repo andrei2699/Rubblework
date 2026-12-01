@@ -2,22 +2,19 @@ using Rubblework.OpenApi.Generation.Format;
 
 namespace Rubblework.OpenApi.Generation.Context;
 
-internal sealed record Union(string Name, List<GeneratedType> Types)
-    : IGeneratedType,
+internal sealed record Union(string Name, bool IsNullable, List<GeneratedType> Types)
+    : GeneratedType(IsNullable),
         ICodeFormatter
 {
-    public string GetTypeName() => Name;
+    public override string GetTypeName() => Name;
 
     public CodeSnippet Format()
     {
-        var typesString = CodeSnippet.Join(
-            ", ",
-            Types.Select(p => CodeSnippet.FromGeneratedType(p, false))
-        );
+        var typesString = CodeSnippet.Join(", ", Types.Select(CodeSnippet.FromIdentifier));
 
         return CodeSnippet
             .FromString("public union ")
-            .WithIdentifier(this, false)
+            .WithTypeName(this)
             .WithString("(")
             .WithSnippet(typesString)
             .WithString(");");

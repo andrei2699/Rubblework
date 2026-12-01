@@ -24,7 +24,7 @@ internal sealed record Method(
 
         if (RequestBody is not null)
         {
-            types.Add(RequestBody.Value);
+            types.Add(RequestBody);
         }
 
         types.AddRange(PathParameters.Select(p => p.Type));
@@ -151,11 +151,7 @@ internal sealed record Method(
 
         return RequestBody switch
         {
-            Record
-            or Array
-            or Union
-            or Primitive { Value: "object" }
-            or Primitive { Value: "object?" } => $"""
+            Record or Array or Dictionary or Union or Primitive { Name: "object" } => $"""
                 requestMessage.Content = new global::System.Net.Http.StringContent(
                        global::System.Text.Json.JsonSerializer.Serialize({RequestBodyParameterName}),
                        global::System.Text.Encoding.UTF8,
@@ -175,7 +171,7 @@ internal sealed record Method(
             return [];
         }
 
-        return [new Parameter(RequestBodyParameterName, RequestBody.Value, false, null)];
+        return [new Parameter(RequestBodyParameterName, RequestBody, null)];
     }
 
     private string GetHttpMethod()
@@ -197,9 +193,14 @@ internal sealed record Method(
         var responseUnion = GetResponseUnion();
         var responseType = responseUnion ?? Responses.First(r => r.Value is not VoidType).Value;
 
+        responseType = responseType with
+        {
+            IsNullable = responseType.IsNullable || shouldBeNullable,
+        };
+
         return CodeSnippet
             .FromString("global::System.Threading.Tasks.Task<")
-            .WithIdentifier(responseType, shouldBeNullable)
+            .WithIdentifier(responseType)
             .WithString(">");
     }
 
@@ -207,7 +208,9 @@ internal sealed record Method(
     {
         var responseTypes = Responses.Select(r => r.Value).Where(r => r is not VoidType).ToList();
 
-        return responseTypes.Count <= 1 ? null : new Union($"{Name}_Union_Response", responseTypes);
+        return responseTypes.Count <= 1
+            ? null
+            : new Union($"{Name}_Union_Response", false, responseTypes);
     }
 
     private CodeSnippet GetResponses()
@@ -260,7 +263,7 @@ internal sealed record Method(
                             var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<
                     """
                 )
-                .WithIdentifier(response.Value, false)
+                .WithIdentifier(response.Value)
                 .WithStringNewLine(
                     """
                     >(responseStream, cancellationToken: token);

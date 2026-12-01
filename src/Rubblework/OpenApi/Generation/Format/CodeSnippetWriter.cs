@@ -17,7 +17,19 @@ internal sealed class CodeSnippetWriter(string userGeneratedClassName) : ICodeSn
                 array with
                 {
                     WrappedType = new Primitive(
-                        $"{userGeneratedClassName}_{array.WrappedType.GetTypeName()}"
+                        $"{userGeneratedClassName}_{array.WrappedType.GetTypeName()}",
+                        array.WrappedType.IsNullable
+                    ),
+                }
+            ).GetTypeName(),
+            Dictionary { WrappedType: Primitive } dictionary => dictionary.GetTypeName(),
+            Dictionary { WrappedType: Array } dictionary => dictionary.GetTypeName(),
+            Dictionary dictionary => (
+                dictionary with
+                {
+                    WrappedType = new Primitive(
+                        $"{userGeneratedClassName}_{dictionary.WrappedType.GetTypeName()}",
+                        dictionary.WrappedType.IsNullable
                     ),
                 }
             ).GetTypeName(),

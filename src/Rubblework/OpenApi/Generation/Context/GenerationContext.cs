@@ -64,12 +64,12 @@ internal sealed class GenerationContext
 
         if (schema.OneOf is not null)
         {
-            return GenerateUnions(generatedTypeName, schema.OneOf);
+            return GenerateUnions(generatedTypeName, schema.OneOf, false);
         }
 
         if (schema.AnyOf is not null)
         {
-            return GenerateUnions(generatedTypeName, schema.AnyOf);
+            return GenerateUnions(generatedTypeName, schema.AnyOf, false);
         }
 
         if (schema.AllOf is not null)
@@ -77,68 +77,111 @@ internal sealed class GenerationContext
             return GenerateAllOf(generatedTypeName, schema.AllOf);
         }
 
-        return schema.Type switch
+        var isNullable =
+            schema.Type is not null && (schema.Type & JsonSchemaType.Null) == JsonSchemaType.Null;
+
+        var schemaType = schema.Type;
+        if (isNullable)
         {
-            JsonSchemaType.Boolean => [new Primitive("bool")],
-            JsonSchemaType.Integer => [new Primitive(GetIntegerType(schema.Format))],
-            JsonSchemaType.Number => [new Primitive(GetNumberType(schema.Format))],
-            JsonSchemaType.String => [new Primitive(GetStringType(schema.Format))],
-            JsonSchemaType.Object => GetOrGenerateRecordType(generatedTypeName, schema),
-            JsonSchemaType.Array => GetOrGenerateArrayType(generatedTypeName, schema),
-            null or JsonSchemaType.Null => [new Primitive("object?")],
+            schemaType &= ~JsonSchemaType.Null;
+        }
+
+        return schemaType switch
+        {
+            JsonSchemaType.Boolean => [new Primitive("bool", isNullable)],
+            JsonSchemaType.Integer => [new Primitive(GetIntegerType(schema.Format), isNullable)],
+            JsonSchemaType.Number => [new Primitive(GetNumberType(schema.Format), isNullable)],
+            JsonSchemaType.String => [new Primitive(GetStringType(schema.Format), isNullable)],
+            JsonSchemaType.Object => GetOrGenerateRecordType(generatedTypeName, schema, isNullable),
+            JsonSchemaType.Array => GetOrGenerateArrayType(generatedTypeName, schema, isNullable),
+            null when schema.Properties is not null => GetOrGenerateRecordType(
+                generatedTypeName,
+                schema,
+                isNullable
+            ),
+            null or JsonSchemaType.Null => [new Primitive("object", true)],
             _ => throw new ArgumentOutOfRangeException(),
         };
     }
 
     private List<GeneratedType> GetOrGenerateRecordType(
         string generatedTypeName,
-        IOpenApiSchema schema
+        IOpenApiSchema schema,
+        bool isNullable
     )
     {
         var generatedTypes = new List<GeneratedType>();
+
+        if (
+            schema.AdditionalProperties is not null
+            || schema.PatternProperties is not null
+            || schema.Properties is null
+        )
+        {
+            // TODO: can we do better to infer the types?
+            generatedTypes.Add(new Dictionary(new Primitive("object", true), isNullable));
+
+            return generatedTypes;
+        }
+
         var parameters = new List<Parameter>();
+        var constants = new List<Constant>();
         var properties = schema.Properties ?? new Dictionary<string, IOpenApiSchema>();
 
         foreach (var property in properties)
         {
+            // TODO: handle deprecated
             var parameterName = property.Key;
             var parameterSchema = property.Value;
-            var types = GetOrGenerateTypes($"{generatedTypeName}_{parameterName}", parameterSchema);
 
-            generatedTypes.AddRange(types);
+            if (parameterSchema.Const is not null)
+            {
+                constants.Add(new Constant(parameterName, parameterSchema.Const));
+            }
+            else
+            {
+                var types = GetOrGenerateTypes(
+                    $"{generatedTypeName}_{parameterName}",
+                    parameterSchema
+                );
 
-            // TODO: handle nullable types
-            parameters.Add(
-                new Parameter(parameterName, types.Last(), false, parameterSchema.Default)
-            );
+                generatedTypes.AddRange(types);
+
+                parameters.Add(new Parameter(parameterName, types.Last(), parameterSchema.Default));
+            }
         }
 
-        generatedTypes.Add(new Record(generatedTypeName, parameters));
+        generatedTypes.Add(new Record(generatedTypeName, isNullable, parameters, constants));
         return generatedTypes;
     }
 
     private List<GeneratedType> GetOrGenerateArrayType(
         string generatedTypeName,
-        IOpenApiSchema schema
+        IOpenApiSchema schema,
+        bool isNullable
     )
     {
         if (schema.Items is null)
         {
-            return [new Array(new Primitive("object"), true, schema.UniqueItems ?? false)];
+            return
+            [
+                new Array(new Primitive("object", true), isNullable, schema.UniqueItems ?? false),
+            ];
         }
 
         var generatedItemTypes = GetOrGenerateTypes(generatedTypeName, schema.Items);
 
         var itemType = generatedItemTypes.Last();
 
-        generatedItemTypes.Add(new Array(itemType, false, schema.UniqueItems ?? false));
+        generatedItemTypes.Add(new Array(itemType, isNullable, schema.UniqueItems ?? false));
 
         return generatedItemTypes;
     }
 
     private List<GeneratedType> GenerateUnions(
         string generatedTypeName,
-        IList<IOpenApiSchema> oneOfVariants
+        IList<IOpenApiSchema> oneOfVariants,
+        bool isNullable
     )
     {
         // TODO: handle nullable combinations
@@ -160,8 +203,7 @@ internal sealed class GenerationContext
             .Select(g => g.First())
             .ToList();
 
-        // TODO: handle nullable types
-        return [.. generatedTypes, new Union(generatedTypeName, uniqueTypesForUnion)];
+        return [.. generatedTypes, new Union(generatedTypeName, isNullable, uniqueTypesForUnion)];
     }
 
     private List<GeneratedType> GenerateAllOf(
@@ -197,8 +239,14 @@ internal sealed class GenerationContext
             .GroupBy(p => p.Name)
             .Select(g => g.First())
             .ToList();
+        var constants = topLevelRecordsToMerge
+            .SelectMany(record => record.Constants)
+            .GroupBy(c => c.Name)
+            .Select(g => g.First())
+            .ToList();
 
-        generatedTypes.Add(new Record(generatedTypeName, parameters));
+        // TODO: handle null value
+        generatedTypes.Add(new Record(generatedTypeName, false, parameters, constants));
 
         return generatedTypes;
     }
@@ -214,7 +262,7 @@ internal sealed class GenerationContext
             return true;
         }
 
-        generatedType = default;
+        generatedType = null!;
 
         return false;
     }

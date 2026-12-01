@@ -2,11 +2,14 @@ using Rubblework.OpenApi.Generation.Format;
 
 namespace Rubblework.OpenApi.Generation.Context;
 
-internal sealed record Record(string Name, List<Parameter> Parameters)
-    : IGeneratedType,
-        ICodeFormatter
+internal sealed record Record(
+    string Name,
+    bool IsNullable,
+    List<Parameter> Parameters,
+    List<Constant> Constants
+) : GeneratedType(IsNullable), ICodeFormatter
 {
-    public string GetTypeName() => Name;
+    public override string GetTypeName() => Name;
 
     public CodeSnippet Format()
     {
@@ -17,11 +20,25 @@ internal sealed record Record(string Name, List<Parameter> Parameters)
             nullableParametersAtTheEnd.Select(p => p.Format())
         );
 
-        return CodeSnippet
+        var recordDefinitionSnippet = CodeSnippet
             .FromString("public sealed record ")
-            .WithIdentifier(this, false)
+            .WithTypeName(this)
             .WithString("(")
             .WithSnippet(parametersString)
-            .WithString(");");
+            .WithString(")");
+
+        if (Constants.Count <= 0)
+        {
+            return recordDefinitionSnippet.WithString(";");
+        }
+
+        var constantsString = CodeSnippet.Join("\n", Constants.Select(c => c.Format()));
+
+        return recordDefinitionSnippet
+            .WithNewLine()
+            .WithStringNewLine("{")
+            .WithSnippet(constantsString)
+            .WithNewLine()
+            .WithStringNewLine("}");
     }
 }

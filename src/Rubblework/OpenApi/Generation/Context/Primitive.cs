@@ -2,14 +2,13 @@ using Rubblework.OpenApi.Generation.Format;
 
 namespace Rubblework.OpenApi.Generation.Context;
 
-internal union Primitive(string) : IGeneratedType, ICodeFormatter
+internal sealed record Primitive(string Name, bool IsNullable)
+    : GeneratedType(IsNullable),
+        ICodeFormatter
 {
-    public string GetTypeName()
+    public override string GetTypeName()
     {
-        return this switch
-        {
-            string s => s,
-        };
+        return IsNullable ? $"{Name}?" : Name;
     }
 
     public CodeSnippet Format()

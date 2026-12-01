@@ -2,23 +2,21 @@ using Rubblework.OpenApi.Generation.Format;
 
 namespace Rubblework.OpenApi.Generation.Context;
 
-internal sealed record Array(GeneratedType WrappedType, bool IsWrappedNullable, bool UniqueElements)
-    : IGeneratedType,
+internal sealed record Array(GeneratedType WrappedType, bool IsNullable, bool UniqueElements)
+    : GeneratedType(IsNullable),
         ICodeFormatter
 {
     public CodeSnippet Format()
     {
         return CodeSnippet
             .FromString($"{GetCollectionType()}<")
-            .WithIdentifier(WrappedType, IsWrappedNullable)
+            .WithIdentifier(WrappedType)
             .WithString(">");
     }
 
-    public string GetTypeName()
+    public override string GetTypeName()
     {
-        return IsWrappedNullable
-            ? $"{GetCollectionType()}<{WrappedType.GetTypeName()}?>"
-            : $"{GetCollectionType()}<{WrappedType.GetTypeName()}>";
+        return $"{GetCollectionType()}<{WrappedType.GetTypeName()}>";
     }
 
     private string GetCollectionType()
