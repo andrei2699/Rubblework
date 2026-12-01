@@ -92,12 +92,15 @@ internal sealed class GenerationContext
         foreach (var property in properties)
         {
             var parameterName = property.Key;
-            var types = GetOrGenerateTypes($"{generatedTypeName}_{parameterName}", property.Value);
+            var parameterSchema = property.Value;
+            var types = GetOrGenerateTypes($"{generatedTypeName}_{parameterName}", parameterSchema);
 
             generatedTypes.AddRange(types);
 
             // TODO: handle nullable types
-            parameters.Add(new Parameter(parameterName, types.Last(), false));
+            parameters.Add(
+                new Parameter(parameterName, types.Last(), false, parameterSchema.Default)
+            );
         }
 
         generatedTypes.Add(new Record(generatedTypeName, parameters));
@@ -111,14 +114,14 @@ internal sealed class GenerationContext
     {
         if (schema.Items is null)
         {
-            return [new Array(new Primitive("object"), true)];
+            return [new Array(new Primitive("object"), true, schema.UniqueItems ?? false)];
         }
 
         var generatedItemTypes = GetOrGenerateTypes(generatedTypeName, schema.Items);
 
         var itemType = generatedItemTypes.Last();
 
-        generatedItemTypes.Add(new Array(itemType, false));
+        generatedItemTypes.Add(new Array(itemType, false, schema.UniqueItems ?? false));
 
         return generatedItemTypes;
     }

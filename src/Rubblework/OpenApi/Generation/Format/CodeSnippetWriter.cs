@@ -12,6 +12,7 @@ internal sealed class CodeSnippetWriter(string userGeneratedClassName) : ICodeSn
             Record or Union => $"{userGeneratedClassName}_{generatedType.GetTypeName()}",
             VoidType or Primitive => generatedType.GetTypeName(),
             Array { WrappedType: Primitive } array => array.GetTypeName(),
+            Array { WrappedType: Array } array => array.GetTypeName(),
             Array array => (
                 array with
                 {
