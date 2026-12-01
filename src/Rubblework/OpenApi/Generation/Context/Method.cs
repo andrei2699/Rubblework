@@ -151,7 +151,11 @@ internal sealed record Method(
 
         return RequestBody switch
         {
-            Record or Array or Union => $"""
+            Record
+            or Array
+            or Union
+            or Primitive { Value: "object" }
+            or Primitive { Value: "object?" } => $"""
                 requestMessage.Content = new global::System.Net.Http.StringContent(
                        global::System.Text.Json.JsonSerializer.Serialize({RequestBodyParameterName}),
                        global::System.Text.Encoding.UTF8,

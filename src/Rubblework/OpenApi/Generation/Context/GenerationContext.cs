@@ -67,6 +67,16 @@ internal sealed class GenerationContext
             return GenerateUnions(generatedTypeName, schema.OneOf);
         }
 
+        if (schema.AnyOf is not null)
+        {
+            return GenerateUnions(generatedTypeName, schema.AnyOf);
+        }
+
+        if (schema.AllOf is not null)
+        {
+            return GenerateAllOf(generatedTypeName, schema.AllOf);
+        }
+
         return schema.Type switch
         {
             JsonSchemaType.Boolean => [new Primitive("bool")],
@@ -133,17 +143,64 @@ internal sealed class GenerationContext
     {
         // TODO: handle nullable combinations
         var generatedTypes = new List<GeneratedType>();
+        var firstLevelTypes = new List<GeneratedType>();
 
         for (var index = 0; index < oneOfVariants.Count; index++)
         {
             var oneOf = oneOfVariants[index];
             var types = GetOrGenerateTypes($"{generatedTypeName}_Union_{index}", oneOf);
 
+            firstLevelTypes.Add(types.Last());
+
             generatedTypes.AddRange(types);
         }
 
+        var uniqueTypesForUnion = firstLevelTypes
+            .GroupBy(r => r.GetTypeName())
+            .Select(g => g.First())
+            .ToList();
+
         // TODO: handle nullable types
-        return [.. generatedTypes, new Union(generatedTypeName, generatedTypes)];
+        return [.. generatedTypes, new Union(generatedTypeName, uniqueTypesForUnion)];
+    }
+
+    private List<GeneratedType> GenerateAllOf(
+        string generatedTypeName,
+        IList<IOpenApiSchema> allOfVariants
+    )
+    {
+        var generatedTypes = new List<GeneratedType>();
+        var topLevelRecordsToMerge = new List<Record>();
+
+        for (var index = 0; index < allOfVariants.Count; index++)
+        {
+            var allOf = allOfVariants[index];
+            var types = GetOrGenerateTypes($"{generatedTypeName}_AllOf_{index}", allOf);
+
+            var topLevelType = types.Last();
+            if (topLevelType is Record record)
+            {
+                topLevelRecordsToMerge.Add(record);
+            }
+            else
+            {
+                throw new InvalidOperationException(
+                    $"AllOf variant {index} did not generate a record type."
+                );
+            }
+
+            generatedTypes.AddRange(types);
+        }
+
+        var parameters = topLevelRecordsToMerge
+            .SelectMany(record => record.Parameters)
+            .GroupBy(p => p.Name)
+            .Select(g => g.First())
+            .ToList();
+
+        generatedTypes.Add(new Record(generatedTypeName, parameters));
+
+        return generatedTypes;
     }
 
     private bool TryGetExistingGeneratedType(IOpenApiSchema schema, out GeneratedType generatedType)
