@@ -59,7 +59,7 @@ Client_spec.g.cs
            _client = client;
        }
        
-       public async global::System.Threading.Tasks.Task<global::System.Collections.Generic.List<string>> listItems(int? limit, global::System.Threading.CancellationToken token = default)
+       public async global::System.Threading.Tasks.Task<global::System.Collections.Generic.List<string>> listItems(int? limit = 20, global::System.Threading.CancellationToken token = default)
 {
        var query = global::System.Web.HttpUtility.ParseQueryString(string.Empty);
       if (limit is not null)

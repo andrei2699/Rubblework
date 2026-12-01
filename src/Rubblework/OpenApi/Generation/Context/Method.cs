@@ -43,13 +43,16 @@ internal sealed record Method(
 
     public CodeSnippet Format()
     {
+        var methodParameters = PathParameters
+            .Concat(QueryParameters)
+            .Concat(GetRequestBodyAsParameterList())
+            .Concat(Headers)
+            .OrderBy(p => p.DefaultValue is not null);
+
         var parametersString = CodeSnippet.Join(
             ", ",
-            PathParameters
+            methodParameters
                 .Select(p => p.Format())
-                .Concat(QueryParameters.Select(p => p.Format()))
-                .Concat(GetRequestBodyAsParameterList())
-                .Concat(Headers.Select(p => p.Format()))
                 .Concat([
                     CodeSnippet.FromString(
                         "global::System.Threading.CancellationToken token = default"
@@ -161,15 +164,14 @@ internal sealed record Method(
         };
     }
 
-    private List<CodeSnippet> GetRequestBodyAsParameterList()
+    private List<Parameter> GetRequestBodyAsParameterList()
     {
         if (RequestBody is null)
         {
             return [];
         }
 
-        var parameter = new Parameter(RequestBodyParameterName, RequestBody.Value, false);
-        return [parameter.Format()];
+        return [new Parameter(RequestBodyParameterName, RequestBody.Value, false, null)];
     }
 
     private string GetHttpMethod()

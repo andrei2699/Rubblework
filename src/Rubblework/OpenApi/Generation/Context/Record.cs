@@ -10,7 +10,12 @@ internal sealed record Record(string Name, List<Parameter> Parameters)
 
     public CodeSnippet Format()
     {
-        var parametersString = CodeSnippet.Join(", ", Parameters.Select(p => p.Format()));
+        var nullableParametersAtTheEnd = Parameters.OrderBy(p => p.DefaultValue is not null);
+
+        var parametersString = CodeSnippet.Join(
+            ", ",
+            nullableParametersAtTheEnd.Select(p => p.Format())
+        );
 
         return CodeSnippet
             .FromString("public sealed record ")

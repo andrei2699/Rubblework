@@ -2,14 +2,14 @@ using Rubblework.OpenApi.Generation.Format;
 
 namespace Rubblework.OpenApi.Generation.Context;
 
-internal sealed record Array(GeneratedType WrappedType, bool IsWrappedNullable)
+internal sealed record Array(GeneratedType WrappedType, bool IsWrappedNullable, bool UniqueElements)
     : IGeneratedType,
         ICodeFormatter
 {
     public CodeSnippet Format()
     {
         return CodeSnippet
-            .FromString("global::System.Collections.Generic.List")
+            .FromString($"{GetCollectionType()}<")
             .WithIdentifier(WrappedType, IsWrappedNullable)
             .WithString(">");
     }
@@ -17,7 +17,14 @@ internal sealed record Array(GeneratedType WrappedType, bool IsWrappedNullable)
     public string GetTypeName()
     {
         return IsWrappedNullable
-            ? $"global::System.Collections.Generic.List<{WrappedType.GetTypeName()}?>"
-            : $"global::System.Collections.Generic.List<{WrappedType.GetTypeName()}>";
+            ? $"{GetCollectionType()}<{WrappedType.GetTypeName()}?>"
+            : $"{GetCollectionType()}<{WrappedType.GetTypeName()}>";
+    }
+
+    private string GetCollectionType()
+    {
+        return UniqueElements
+            ? "global::System.Collections.Generic.HashSet"
+            : "global::System.Collections.Generic.List";
     }
 }

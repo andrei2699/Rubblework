@@ -2,13 +2,20 @@ using Rubblework.OpenApi.Generation.Format;
 
 namespace Rubblework.OpenApi.Generation.Context;
 
-internal sealed record Parameter(string Name, GeneratedType Type, bool IsNullable) : ICodeFormatter
+internal sealed record Parameter(
+    string Name,
+    GeneratedType Type,
+    bool IsNullable,
+    object? DefaultValue
+) : ICodeFormatter
 {
     public CodeSnippet Format()
     {
+        var defaultValueString = DefaultValue is null ? "" : $" = {DefaultValue}";
+
         return CodeSnippet
             .FromGeneratedType(Type, IsNullable)
-            .WithString($" {GetNormalizedName()}");
+            .WithString($" {GetNormalizedName()}{defaultValueString}");
     }
 
     public string GetNormalizedName()
