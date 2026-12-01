@@ -124,12 +124,9 @@ internal static class PathsParser
                         // TODO: handle nullable
                         var name = parameter.Name ?? $"{methodName}_{index}";
                         var type = context.GetOrGenerateType(name, parameter.Schema!);
-                        return new Parameter(
-                            name,
-                            type,
-                            !parameter.Required,
-                            parameter.Schema!.Default
-                        );
+                        type = type with { IsNullable = type.IsNullable | !parameter.Required };
+
+                        return new Parameter(name, type, parameter.Schema!.Default);
                     }
                 ),
         ];

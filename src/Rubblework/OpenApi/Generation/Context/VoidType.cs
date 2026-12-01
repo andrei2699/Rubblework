@@ -2,9 +2,9 @@ using Rubblework.OpenApi.Generation.Format;
 
 namespace Rubblework.OpenApi.Generation.Context;
 
-internal union VoidType(string) : IGeneratedType, ICodeFormatter
+internal sealed record VoidType() : GeneratedType(false), ICodeFormatter
 {
-    public string GetTypeName() => "void";
+    public override string GetTypeName() => "void";
 
     public CodeSnippet Format()
     {

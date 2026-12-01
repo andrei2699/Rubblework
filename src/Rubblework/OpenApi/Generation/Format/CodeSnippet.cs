@@ -19,10 +19,10 @@ internal class CodeSnippet
         return FromString(content + "\n");
     }
 
-    public static CodeSnippet FromGeneratedType(GeneratedType generatedType, bool isNullable)
+    public static CodeSnippet FromIdentifier(GeneratedType generatedType)
     {
         var codeSnippet = new CodeSnippet();
-        codeSnippet.Contents.Add(new CodeSnippetContent.Identifier(generatedType, isNullable));
+        codeSnippet.Contents.Add(new CodeSnippetContent.Identifier(generatedType));
         return codeSnippet;
     }
 
@@ -50,9 +50,15 @@ internal class CodeSnippet
         return snippet;
     }
 
-    public CodeSnippet WithIdentifier(GeneratedType generatedType, bool isNullable)
+    public CodeSnippet WithTypeName(GeneratedType generatedType)
     {
-        Contents.Add(new CodeSnippetContent.Identifier(generatedType, isNullable));
+        Contents.Add(new CodeSnippetContent.TypeName(generatedType));
+        return this;
+    }
+
+    public CodeSnippet WithIdentifier(GeneratedType generatedType)
+    {
+        Contents.Add(new CodeSnippetContent.Identifier(generatedType));
         return this;
     }
 
@@ -90,7 +96,17 @@ internal class CodeSnippet
                     {
                         var type = rewriter.Rewrite(identifier.Value);
 
-                        stringBuilder.Append(identifier.IsNullable ? $"{type}?" : $"{type}");
+                        var shouldAppendNullable =
+                            identifier.Value.IsNullable && !type.EndsWith("?");
+
+                        stringBuilder.Append(shouldAppendNullable ? $"{type}?" : $"{type}");
+                    }
+                    break;
+                case CodeSnippetContent.TypeName typeName:
+                    {
+                        var type = rewriter.Rewrite(typeName.Value);
+
+                        stringBuilder.Append(type);
                     }
                     break;
                 case CodeSnippetContent.String s:
@@ -106,6 +122,8 @@ internal class CodeSnippet
     {
         internal record String(string Value) : CodeSnippetContent;
 
-        internal record Identifier(GeneratedType Value, bool IsNullable) : CodeSnippetContent;
+        internal record TypeName(GeneratedType Value) : CodeSnippetContent;
+
+        internal record Identifier(GeneratedType Value) : CodeSnippetContent;
     }
 }
