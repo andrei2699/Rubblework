@@ -35,7 +35,7 @@ internal static class PathsParser
 
             var httpMethod = openApiOperation.Key;
             var methodName = GetMethodName(url, httpMethod, operation);
-
+            var deprecatedMessage = operation.Deprecated ? operation.Description ?? "" : null;
             var requestBody = ParseMethodRequestBody(context, methodName, operation.RequestBody);
 
             // TODO: generate "raw" response as well to allow extracting of headers, should be parameterized
@@ -69,7 +69,8 @@ internal static class PathsParser
                     PathParameters: pathParameters,
                     QueryParameters: queryParameters,
                     Headers: headers,
-                    Responses: responses
+                    Responses: responses,
+                    DeprecatedMessage: deprecatedMessage
                 )
             );
         }
@@ -121,12 +122,12 @@ internal static class PathsParser
                 .Select(
                     (parameter, index) =>
                     {
-                        // TODO: handle nullable
                         var name = parameter.Name ?? $"{methodName}_{index}";
                         var type = context.GetOrGenerateType(name, parameter.Schema!);
                         type = type with { IsNullable = type.IsNullable | !parameter.Required };
 
-                        return new Parameter(name, type, parameter.Schema!.Default);
+                        // TODO: handle deprecated parameters and create new methods and mark the old ones as obsolete
+                        return new Parameter(name, type, parameter.Schema!.Default, null);
                     }
                 ),
         ];

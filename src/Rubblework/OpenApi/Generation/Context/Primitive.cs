@@ -11,7 +11,7 @@ internal sealed record Primitive(string Name, bool IsNullable)
         return IsNullable ? $"{Name}?" : Name;
     }
 
-    public CodeSnippet Format()
+    public CodeSnippet Format(GeneratedType? ownerType)
     {
         return CodeSnippet.FromString(GetTypeName());
     }

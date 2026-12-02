@@ -2,9 +2,9 @@ using Rubblework.OpenApi.Generation.Format;
 
 namespace Rubblework.OpenApi.Generation.Context;
 
-internal closed record RecordField(string Name) : ICodeFormatter
+internal closed record RecordField(string Name, string? DeprecatedMessage) : ICodeFormatter
 {
-    public abstract CodeSnippet Format();
+    public abstract CodeSnippet Format(GeneratedType? ownerType);
 
     public string GetNormalizedName()
     {
@@ -44,6 +44,17 @@ internal closed record RecordField(string Name) : ICodeFormatter
             .Replace('\\', '_');
 
         return name;
+    }
+
+    protected CodeSnippet GetDeprecatedAttributeSnippetIfNeeded(GeneratedType? ownerType)
+    {
+        var applyOn = ownerType is Record ? "property" : null;
+
+        var obsoleteAttribute = GenerationUtils.GetObsoleteAttribute(DeprecatedMessage, applyOn);
+
+        return obsoleteAttribute is not null
+            ? CodeSnippet.FromString(obsoleteAttribute)
+            : CodeSnippet.FromString("");
     }
 
     private bool IsReservedKeywordName()

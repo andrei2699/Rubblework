@@ -13,7 +13,8 @@ internal sealed record Method(
     List<Parameter> PathParameters,
     List<Parameter> QueryParameters,
     List<Parameter> Headers,
-    List<Response> Responses
+    List<Response> Responses,
+    string? DeprecatedMessage
 ) : ICodeFormatter
 {
     private const string RequestBodyParameterName = "__requestBody__";
@@ -41,7 +42,7 @@ internal sealed record Method(
         return types;
     }
 
-    public CodeSnippet Format()
+    public CodeSnippet Format(GeneratedType? ownerType)
     {
         var methodParameters = PathParameters
             .Concat(QueryParameters)
@@ -52,7 +53,7 @@ internal sealed record Method(
         var parametersString = CodeSnippet.Join(
             ", ",
             methodParameters
-                .Select(p => p.Format())
+                .Select(p => p.Format(null))
                 .Concat([
                     CodeSnippet.FromString(
                         "global::System.Threading.CancellationToken token = default"
@@ -64,8 +65,14 @@ internal sealed record Method(
                {AddHeaders()}
                {AddRequestBody()}
             """.Trim();
-        return CodeSnippet
-            .FromString("public async ")
+
+        var obsoleteAttribute = GenerationUtils.GetObsoleteAttribute(DeprecatedMessage, null);
+        var deprecatedMessage = obsoleteAttribute is not null
+            ? CodeSnippet.FromStringNewLine(obsoleteAttribute)
+            : CodeSnippet.FromString("");
+
+        return deprecatedMessage
+            .WithString("public async ")
             .WithSnippet(GetReturnValue())
             .WithString($" {Name}(")
             .WithSnippet(parametersString)
@@ -171,7 +178,7 @@ internal sealed record Method(
             return [];
         }
 
-        return [new Parameter(RequestBodyParameterName, RequestBody, null)];
+        return [new Parameter(RequestBodyParameterName, RequestBody, null, null)];
     }
 
     private string GetHttpMethod()

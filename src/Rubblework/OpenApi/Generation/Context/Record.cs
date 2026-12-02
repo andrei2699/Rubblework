@@ -11,13 +11,13 @@ internal sealed record Record(
 {
     public override string GetTypeName() => Name;
 
-    public CodeSnippet Format()
+    public CodeSnippet Format(GeneratedType? ownerType)
     {
         var nullableParametersAtTheEnd = Parameters.OrderBy(p => p.DefaultValue is not null);
 
         var parametersString = CodeSnippet.Join(
             ", ",
-            nullableParametersAtTheEnd.Select(p => p.Format())
+            nullableParametersAtTheEnd.Select(p => p.Format(this))
         );
 
         var recordDefinitionSnippet = CodeSnippet
@@ -32,7 +32,7 @@ internal sealed record Record(
             return recordDefinitionSnippet.WithString(";");
         }
 
-        var constantsString = CodeSnippet.Join("\n", Constants.Select(c => c.Format()));
+        var constantsString = CodeSnippet.Join("\n", Constants.Select(c => c.Format(this)));
 
         return recordDefinitionSnippet
             .WithNewLine()

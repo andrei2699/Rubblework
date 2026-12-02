@@ -2,10 +2,12 @@ using Rubblework.OpenApi.Generation.Format;
 
 namespace Rubblework.OpenApi.Generation.Context;
 
-internal sealed record Constant(string Name, string Value) : RecordField(Name)
+internal sealed record Constant(string Name, string Value, string? DeprecatedMessage)
+    : RecordField(Name, DeprecatedMessage)
 {
-    public override CodeSnippet Format()
+    public override CodeSnippet Format(GeneratedType? ownerType)
     {
-        return CodeSnippet.FromString($"public const string {GetNormalizedName()} = \"{Value}\";");
+        return GetDeprecatedAttributeSnippetIfNeeded(ownerType)
+            .WithString($"public const string {GetNormalizedName()} = \"{Value}\";");
     }
 }

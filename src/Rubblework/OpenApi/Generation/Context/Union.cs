@@ -8,7 +8,7 @@ internal sealed record Union(string Name, bool IsNullable, List<GeneratedType> T
 {
     public override string GetTypeName() => Name;
 
-    public CodeSnippet Format()
+    public CodeSnippet Format(GeneratedType? ownerType)
     {
         var typesString = CodeSnippet.Join(", ", Types.Select(CodeSnippet.FromIdentifier));
 

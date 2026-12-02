@@ -6,7 +6,7 @@ internal sealed record Array(GeneratedType WrappedType, bool IsNullable, bool Un
     : GeneratedType(IsNullable),
         ICodeFormatter
 {
-    public CodeSnippet Format()
+    public CodeSnippet Format(GeneratedType? ownerType)
     {
         return CodeSnippet
             .FromString($"{GetCollectionType()}<")

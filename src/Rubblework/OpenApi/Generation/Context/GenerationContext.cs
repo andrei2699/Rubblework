@@ -15,8 +15,8 @@ internal sealed class GenerationContext
         return _generatedTypes.Values.Aggregate(codeSnippet, (current, generatedType) =>
             generatedType switch
             {
-                Record record => current.WithSnippet(record.Format()).WithNewLine(),
-                Union union => current.WithSnippet(union.Format()).WithNewLine(),
+                Record record => current.WithSnippet(record.Format(null)).WithNewLine(),
+                Union union => current.WithSnippet(union.Format(null)).WithNewLine(),
                 _ => current,
             }
         );
@@ -27,7 +27,7 @@ internal sealed class GenerationContext
         var codeSnippet = CodeSnippet.FromString("");
 
         return _methods.Aggregate(codeSnippet, (current, method) =>
-            current.WithSnippet(method.Format()).WithNewLine()
+            current.WithSnippet(method.Format(null)).WithNewLine()
         );
     }
 
@@ -130,13 +130,17 @@ internal sealed class GenerationContext
 
         foreach (var property in properties)
         {
-            // TODO: handle deprecated
             var parameterName = property.Key;
             var parameterSchema = property.Value;
+            var deprecatedMessage = parameterSchema.Deprecated
+                ? parameterSchema.Description ?? ""
+                : null;
 
             if (parameterSchema.Const is not null)
             {
-                constants.Add(new Constant(parameterName, parameterSchema.Const));
+                constants.Add(
+                    new Constant(parameterName, parameterSchema.Const, deprecatedMessage)
+                );
             }
             else
             {
@@ -147,7 +151,14 @@ internal sealed class GenerationContext
 
                 generatedTypes.AddRange(types);
 
-                parameters.Add(new Parameter(parameterName, types.Last(), parameterSchema.Default));
+                parameters.Add(
+                    new Parameter(
+                        parameterName,
+                        types.Last(),
+                        parameterSchema.Default,
+                        deprecatedMessage
+                    )
+                );
             }
         }
 

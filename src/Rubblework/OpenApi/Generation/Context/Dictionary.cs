@@ -11,7 +11,7 @@ internal sealed record Dictionary(GeneratedType WrappedType, bool IsNullable)
         return $"{GetCollectionType()}<{GetKeyType().GetTypeName()}, {WrappedType.GetTypeName()}>";
     }
 
-    public CodeSnippet Format()
+    public CodeSnippet Format(GeneratedType? ownerType)
     {
         return CodeSnippet
             .FromString($"{GetCollectionType()}<")

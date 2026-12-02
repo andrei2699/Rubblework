@@ -3,13 +3,17 @@ using Rubblework.OpenApi.Generation.Format;
 
 namespace Rubblework.OpenApi.Generation.Context;
 
-internal sealed record Parameter(string Name, GeneratedType Type, JsonNode? DefaultValue)
-    : RecordField(Name)
+internal sealed record Parameter(
+    string Name,
+    GeneratedType Type,
+    JsonNode? DefaultValue,
+    string? DeprecatedMessage
+) : RecordField(Name, DeprecatedMessage)
 {
-    public override CodeSnippet Format()
+    public override CodeSnippet Format(GeneratedType? ownerType)
     {
-        return CodeSnippet
-            .FromIdentifier(Type)
+        return GetDeprecatedAttributeSnippetIfNeeded(ownerType)
+            .WithIdentifier(Type)
             .WithString($" {GetNormalizedName()}{GetFormattedDefaultValue()}");
     }
 
