@@ -1,12 +1,12 @@
 namespace Rubblework.OpenAPI.Test;
 
-public sealed partial class OpenApiGeneratorTests
+public sealed class ExamplesOpenApiGeneratorTests
 {
     [Fact]
     public void MultipleExamples()
     {
         const string path = "TestData/Valid/Examples/multiple-examples.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }

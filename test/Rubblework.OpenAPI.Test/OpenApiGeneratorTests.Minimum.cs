@@ -1,6 +1,6 @@
 namespace Rubblework.OpenAPI.Test;
 
-public sealed partial class OpenApiGeneratorTests
+public sealed class MinimumOpenApiGeneratorTests
 {
     [Fact]
     public void GeneratedClientAttribute()
@@ -26,7 +26,7 @@ public sealed partial class OpenApiGeneratorTests
     public void EmptyClientWithFileScopedNamespace()
     {
         const string path = "TestData/Valid/Minimum/minimum-with-paths.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
@@ -45,16 +45,5 @@ public sealed partial class OpenApiGeneratorTests
             """;
 
         TestHelper.VerifySnapshot(path, source);
-    }
-
-    private static string GetSourceWithPathWithFileScopedNamespace(string path)
-    {
-        return $"""
-            using Rubblework;
-            namespace UserSpace;
-
-            [GeneratedClient(Path = "{path}")]
-            public partial class Client;
-            """;
     }
 }

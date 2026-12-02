@@ -1,6 +1,6 @@
 namespace Rubblework.OpenAPI.Test;
 
-public sealed partial class OpenApiGeneratorTests
+public sealed class PathsOpenApiGeneratorTests
 {
     // TODO: handle custom http methods
     // [Fact]
@@ -16,7 +16,7 @@ public sealed partial class OpenApiGeneratorTests
     public void CrudOperations()
     {
         const string path = "TestData/Valid/Paths/crud-operations.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
@@ -25,7 +25,7 @@ public sealed partial class OpenApiGeneratorTests
     public void MissingOperationId()
     {
         const string path = "TestData/Valid/Paths/missing-operation-id.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
@@ -34,7 +34,7 @@ public sealed partial class OpenApiGeneratorTests
     public void PathParameters()
     {
         const string path = "TestData/Valid/Paths/path-parameters.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }

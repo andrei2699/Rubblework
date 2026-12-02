@@ -129,4 +129,15 @@ public static class TestHelper
 
         return Path.Combine(defaultSubFolder, relativePath);
     }
+
+    public static string GetSourceWithPathWithFileScopedNamespace(string path)
+    {
+        return $"""
+            using Rubblework;
+            namespace UserSpace;
+
+            [GeneratedClient(Path = "{path}")]
+            public partial class Client;
+            """;
+    }
 }
