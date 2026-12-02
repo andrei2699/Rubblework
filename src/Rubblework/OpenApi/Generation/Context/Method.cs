@@ -9,7 +9,7 @@ internal sealed record Method(
     string Name,
     HttpMethod Verb,
     string Url,
-    GeneratedType? RequestBody,
+    GeneratedTypeReference? RequestBody,
     List<Parameter> PathParameters,
     List<Parameter> QueryParameters,
     List<Parameter> Headers,
@@ -19,30 +19,30 @@ internal sealed record Method(
 {
     private const string RequestBodyParameterName = "__requestBody__";
 
-    public List<GeneratedType> GetAllGeneratedTypes()
+    public List<GeneratedTypeReference> GetAllGeneratedTypes()
     {
-        var types = new List<GeneratedType>();
+        var types = new List<GeneratedTypeReference>();
 
         if (RequestBody is not null)
         {
             types.Add(RequestBody);
         }
 
-        types.AddRange(PathParameters.Select(p => p.Type));
-        types.AddRange(QueryParameters.Select(p => p.Type));
-        types.AddRange(Headers.Select(p => p.Type));
-        types.AddRange(Responses.Select(r => r.Value));
+        types.AddRange(PathParameters.Select(p => p.TypeReference));
+        types.AddRange(QueryParameters.Select(p => p.TypeReference));
+        types.AddRange(Headers.Select(p => p.TypeReference));
+        types.AddRange(Responses.Select(r => r.Reference));
 
         var unionResponse = GetResponseUnion();
         if (unionResponse is not null)
         {
-            types.Add(unionResponse);
+            types.Add(GeneratedTypeReference.FromResolved(unionResponse));
         }
 
         return types;
     }
 
-    public CodeSnippet Format(GeneratedType? ownerType)
+    public CodeSnippet Format(Dictionary<string, GeneratedType> context, GeneratedType? ownerType)
     {
         var methodParameters = PathParameters
             .Concat(QueryParameters)
@@ -53,7 +53,7 @@ internal sealed record Method(
         var parametersString = CodeSnippet.Join(
             ", ",
             methodParameters
-                .Select(p => p.Format(null))
+                .Select(p => p.Format(context, null))
                 .Concat([
                     CodeSnippet.FromString(
                         "global::System.Threading.CancellationToken token = default"
@@ -63,7 +63,7 @@ internal sealed record Method(
 
         var requestMessageCustomizations = $"""
                {AddHeaders()}
-               {AddRequestBody()}
+               {AddRequestBody(context)}
             """.Trim();
 
         var obsoleteAttribute = GenerationUtils.GetObsoleteAttribute(DeprecatedMessage, null);
@@ -73,7 +73,7 @@ internal sealed record Method(
 
         return deprecatedMessage
             .WithString("public async ")
-            .WithSnippet(GetReturnValue())
+            .WithSnippet(GetReturnValue(context))
             .WithString($" {Name}(")
             .WithSnippet(parametersString)
             .WithStringNewLine(")")
@@ -88,7 +88,7 @@ internal sealed record Method(
 
                 """
             )
-            .WithSnippet(GetResponses())
+            .WithSnippet(GetResponses(context))
             .WithString("}");
     }
 
@@ -149,14 +149,16 @@ internal sealed record Method(
                 """;
     }
 
-    private string AddRequestBody()
+    private string AddRequestBody(Dictionary<string, GeneratedType> context)
     {
         if (RequestBody is null)
         {
             return "";
         }
 
-        return RequestBody switch
+        var type = context[RequestBody.Name];
+
+        return type switch
         {
             Record or Array or Dictionary or Union or Primitive { Name: "object" } => $"""
                 requestMessage.Content = new global::System.Net.Http.StringContent(
@@ -178,7 +180,7 @@ internal sealed record Method(
             return [];
         }
 
-        return [new Parameter(RequestBodyParameterName, RequestBody, null, null)];
+        return [new Parameter(RequestBodyParameterName, RequestBody, false, null, null)];
     }
 
     private string GetHttpMethod()
@@ -186,9 +188,11 @@ internal sealed record Method(
         return Verb.Method.ToLowerInvariant().CapitalizeFirstLetter();
     }
 
-    private CodeSnippet GetReturnValue()
+    private CodeSnippet GetReturnValue(Dictionary<string, GeneratedType> context)
     {
-        var countOfVoidTypes = Responses.Count(r => r.Value is VoidType);
+        var resolvedResponses = Responses.Select(r => context[r.Reference.Name]).ToList();
+
+        var countOfVoidTypes = resolvedResponses.Count(r => r is VoidType);
 
         if (Responses.Count == 0 || countOfVoidTypes == Responses.Count)
         {
@@ -198,7 +202,7 @@ internal sealed record Method(
         var shouldBeNullable = Responses.Count > 1 && countOfVoidTypes >= 1;
 
         var responseUnion = GetResponseUnion();
-        var responseType = responseUnion ?? Responses.First(r => r.Value is not VoidType).Value;
+        var responseType = responseUnion ?? resolvedResponses.First(r => r is not VoidType);
 
         responseType = responseType with
         {
@@ -213,14 +217,17 @@ internal sealed record Method(
 
     private Union? GetResponseUnion()
     {
-        var responseTypes = Responses.Select(r => r.Value).Where(r => r is not VoidType).ToList();
+        var responseTypes = Responses
+            .Select(r => r.Reference)
+            .Where(r => r is GeneratedTypeReference.ResolvedType { Type: not VoidType })
+            .ToList();
 
         return responseTypes.Count <= 1
             ? null
             : new Union($"{Name}_Union_Response", false, responseTypes);
     }
 
-    private CodeSnippet GetResponses()
+    private CodeSnippet GetResponses(Dictionary<string, GeneratedType> context)
     {
         if (Responses.Count == 0)
         {
@@ -231,7 +238,7 @@ internal sealed record Method(
 
         foreach (var response in Responses.Where(r => r.StatusCode != "default"))
         {
-            codeSnippet = UpdateGeneratedResponseCode(response, codeSnippet);
+            codeSnippet = UpdateGeneratedResponseCode(context, response, codeSnippet);
         }
 
         codeSnippet = codeSnippet.WithNewLine();
@@ -239,7 +246,7 @@ internal sealed record Method(
         var defaultResponse = Responses.FirstOrDefault(r => r.StatusCode == "default");
         if (defaultResponse is not null)
         {
-            codeSnippet = UpdateGeneratedResponseCode(defaultResponse, codeSnippet);
+            codeSnippet = UpdateGeneratedResponseCode(context, defaultResponse, codeSnippet);
         }
         else
         {
@@ -254,11 +261,17 @@ internal sealed record Method(
         return codeSnippet;
     }
 
-    private CodeSnippet UpdateGeneratedResponseCode(Response response, CodeSnippet codeSnippet)
+    private CodeSnippet UpdateGeneratedResponseCode(
+        Dictionary<string, GeneratedType> context,
+        Response response,
+        CodeSnippet codeSnippet
+    )
     {
         var ifExpression = GenerateStatusCodeExpression(response.StatusCode);
 
-        if (response.Value is not VoidType)
+        var resolvedType = context[response.Reference.Name];
+
+        if (resolvedType is not VoidType)
         {
             return codeSnippet
                 .WithString(
@@ -270,7 +283,7 @@ internal sealed record Method(
                             var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<
                     """
                 )
-                .WithIdentifier(response.Value)
+                .WithIdentifier(resolvedType)
                 .WithStringNewLine(
                     """
                     >(responseStream, cancellationToken: token);
@@ -280,7 +293,7 @@ internal sealed record Method(
                 );
         }
 
-        var isMultiResponse = Responses.Select(r => r.Value.GetTypeName()).Distinct().Count() > 1;
+        var isMultiResponse = Responses.Select(r => r.Reference.Name).Distinct().Count() > 1;
 
         return codeSnippet.WithStringNewLine(
             isMultiResponse

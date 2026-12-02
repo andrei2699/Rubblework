@@ -6,22 +6,25 @@ internal sealed record Record(
     string Name,
     bool IsNullable,
     List<Parameter> Parameters,
-    List<Constant> Constants
+    List<Constant> Constants,
+    PolymorphicInfo? PolymorphicInfo,
+    Record? ParentRecord
 ) : GeneratedType(IsNullable), ICodeFormatter
 {
     public override string GetTypeName() => Name;
 
-    public CodeSnippet Format(GeneratedType? ownerType)
+    public CodeSnippet Format(Dictionary<string, GeneratedType> context, GeneratedType? ownerType)
     {
         var nullableParametersAtTheEnd = Parameters.OrderBy(p => p.DefaultValue is not null);
 
         var parametersString = CodeSnippet.Join(
             ", ",
-            nullableParametersAtTheEnd.Select(p => p.Format(this))
+            nullableParametersAtTheEnd.Select(p => p.Format(context, this))
         );
 
         var recordDefinitionSnippet = CodeSnippet
-            .FromString("public sealed record ")
+            .FromString(GetPolymorphicAnnotations())
+            .WithString($"{GetModifiers()} record ")
             .WithTypeName(this)
             .WithString("(")
             .WithSnippet(parametersString)
@@ -32,7 +35,10 @@ internal sealed record Record(
             return recordDefinitionSnippet.WithString(";");
         }
 
-        var constantsString = CodeSnippet.Join("\n", Constants.Select(c => c.Format(this)));
+        var constantsString = CodeSnippet.Join(
+            "\n",
+            Constants.Select(c => c.Format(context, this))
+        );
 
         return recordDefinitionSnippet
             .WithNewLine()
@@ -40,5 +46,15 @@ internal sealed record Record(
             .WithSnippet(constantsString)
             .WithNewLine()
             .WithStringNewLine("}");
+    }
+
+    private string GetModifiers()
+    {
+        return PolymorphicInfo?.Subtypes.Count > 0 ? "public closed" : "public sealed";
+    }
+
+    private string GetPolymorphicAnnotations()
+    {
+        return "";
     }
 }

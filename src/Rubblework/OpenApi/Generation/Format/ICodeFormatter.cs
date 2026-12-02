@@ -4,5 +4,5 @@ namespace Rubblework.OpenApi.Generation.Format;
 
 internal interface ICodeFormatter
 {
-    CodeSnippet Format(GeneratedType? ownerType);
+    CodeSnippet Format(Dictionary<string, GeneratedType> context, GeneratedType? ownerType);
 }

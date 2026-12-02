@@ -4,5 +4,5 @@ namespace Rubblework.OpenApi.Generation.Format;
 
 internal interface ICodeSnippetRewriter
 {
-    string Rewrite(GeneratedType generatedType);
+    string Rewrite(FormattingContext context, GeneratedType generatedType);
 }

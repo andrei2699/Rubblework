@@ -84,7 +84,7 @@ internal class CodeSnippet
         return this;
     }
 
-    public string Compile(ICodeSnippetRewriter rewriter)
+    public string Compile(FormattingContext context, ICodeSnippetRewriter rewriter)
     {
         var stringBuilder = new StringBuilder();
 
@@ -94,7 +94,7 @@ internal class CodeSnippet
             {
                 case CodeSnippetContent.Identifier identifier:
                     {
-                        var type = rewriter.Rewrite(identifier.Value);
+                        var type = rewriter.Rewrite(context, identifier.Value);
 
                         var shouldAppendNullable =
                             identifier.Value.IsNullable && !type.EndsWith("?");
@@ -104,7 +104,7 @@ internal class CodeSnippet
                     break;
                 case CodeSnippetContent.TypeName typeName:
                     {
-                        var type = rewriter.Rewrite(typeName.Value);
+                        var type = rewriter.Rewrite(context, typeName.Value);
 
                         stringBuilder.Append(type);
                     }

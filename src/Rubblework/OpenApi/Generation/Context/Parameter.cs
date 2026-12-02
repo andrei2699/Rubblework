@@ -5,15 +5,23 @@ namespace Rubblework.OpenApi.Generation.Context;
 
 internal sealed record Parameter(
     string Name,
-    GeneratedType Type,
+    GeneratedTypeReference TypeReference,
+    bool IsNullable,
     JsonNode? DefaultValue,
     string? DeprecatedMessage
 ) : RecordField(Name, DeprecatedMessage)
 {
-    public override CodeSnippet Format(GeneratedType? ownerType)
+    public override CodeSnippet Format(
+        Dictionary<string, GeneratedType> context,
+        GeneratedType? ownerType
+    )
     {
+        var type = context[TypeReference.Name];
+
+        type = type with { IsNullable = type.IsNullable | IsNullable };
+
         return GetDeprecatedAttributeSnippetIfNeeded(ownerType)
-            .WithIdentifier(Type)
+            .WithIdentifier(type)
             .WithString($" {GetNormalizedName()}{GetFormattedDefaultValue()}");
     }
 

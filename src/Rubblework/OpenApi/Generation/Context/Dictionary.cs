@@ -2,22 +2,24 @@ using Rubblework.OpenApi.Generation.Format;
 
 namespace Rubblework.OpenApi.Generation.Context;
 
-internal sealed record Dictionary(GeneratedType WrappedType, bool IsNullable)
+internal sealed record Dictionary(GeneratedTypeReference WrappedTypeReference, bool IsNullable)
     : GeneratedType(IsNullable),
         ICodeFormatter
 {
     public override string GetTypeName()
     {
-        return $"{GetCollectionType()}<{GetKeyType().GetTypeName()}, {WrappedType.GetTypeName()}>";
+        return $"{GetCollectionType()}<{GetKeyType().GetTypeName()}, {WrappedTypeReference.Name}>";
     }
 
-    public CodeSnippet Format(GeneratedType? ownerType)
+    public CodeSnippet Format(Dictionary<string, GeneratedType> context, GeneratedType? ownerType)
     {
+        var wrappedType = context[WrappedTypeReference.Name];
+
         return CodeSnippet
             .FromString($"{GetCollectionType()}<")
             .WithIdentifier(GetKeyType())
             .WithString(", ")
-            .WithIdentifier(WrappedType)
+            .WithIdentifier(wrappedType)
             .WithString(">");
     }
 

@@ -2,15 +2,18 @@ using Rubblework.OpenApi.Generation.Format;
 
 namespace Rubblework.OpenApi.Generation.Context;
 
-internal sealed record Union(string Name, bool IsNullable, List<GeneratedType> Types)
-    : GeneratedType(IsNullable),
-        ICodeFormatter
+internal sealed record Union(
+    string Name,
+    bool IsNullable,
+    List<GeneratedTypeReference> TypeReferences
+) : GeneratedType(IsNullable), ICodeFormatter
 {
     public override string GetTypeName() => Name;
 
-    public CodeSnippet Format(GeneratedType? ownerType)
+    public CodeSnippet Format(Dictionary<string, GeneratedType> context, GeneratedType? ownerType)
     {
-        var typesString = CodeSnippet.Join(", ", Types.Select(CodeSnippet.FromIdentifier));
+        var types = GetTypes(context);
+        var typesString = CodeSnippet.Join(", ", types.Select(CodeSnippet.FromIdentifier));
 
         return CodeSnippet
             .FromString("public union ")
@@ -18,5 +21,10 @@ internal sealed record Union(string Name, bool IsNullable, List<GeneratedType> T
             .WithString("(")
             .WithSnippet(typesString)
             .WithString(");");
+    }
+
+    private List<GeneratedType> GetTypes(Dictionary<string, GeneratedType> context)
+    {
+        return [.. TypeReferences.Select(r => context[r.Name])];
     }
 }
