@@ -39,6 +39,15 @@ public sealed class ClientGenerationOpenApiGeneratorTests
         TestHelper.VerifySnapshot(path, source);
     }
 
+    [Fact]
+    public void IntegerEnumParameter()
+    {
+        const string path = "TestData/Valid/Parameters/integer-enum-parameter.json";
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
+
+        TestHelper.VerifySnapshot(path, source);
+    }
+
     // TODO: implement when we support multiple content types
     // [Fact]
     // public void MultiSchemaContentNegotiation()

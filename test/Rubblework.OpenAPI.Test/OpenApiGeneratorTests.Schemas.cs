@@ -96,10 +96,18 @@ public sealed class SchemasOpenApiGeneratorTests
     }
 
     [Fact]
-    // TODO(#5): generate enums
     public void Enums()
     {
         const string path = "TestData/Valid/Schemas/enums.json";
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
+
+        TestHelper.VerifySnapshot(path, source);
+    }
+
+    [Fact]
+    public void NullableEnum()
+    {
+        const string path = "TestData/Valid/Nullability/nullable-enum.json";
         var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);

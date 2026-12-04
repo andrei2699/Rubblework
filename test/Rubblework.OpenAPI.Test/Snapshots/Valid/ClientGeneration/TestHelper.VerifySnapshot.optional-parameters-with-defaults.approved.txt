@@ -62,7 +62,7 @@ partial class Client
         _client = client;
     }
 
-    public async global::System.Threading.Tasks.Task<global::System.Collections.Generic.List<string>> getLogs(int? limit = 50, int? offset = 0, string? direction = "desc", bool? verbose = false, global::System.Threading.CancellationToken token = default)
+    public async global::System.Threading.Tasks.Task<global::System.Collections.Generic.List<string>> getLogs(int? limit = 50, int? offset = 0, Client_direction? direction = Client_direction.desc, bool? verbose = false, global::System.Threading.CancellationToken token = default)
     {
         var query = global::System.Web.HttpUtility.ParseQueryString(string.Empty);
         if (limit is not null)
@@ -77,7 +77,7 @@ partial class Client
 
         if (direction is not null)
         {
-            query["direction"] = direction.ToString();
+            query["direction"] = global::System.Text.Json.JsonSerializer.Deserialize<string>(global::System.Text.Json.JsonSerializer.Serialize(direction))!;
         }
 
         if (verbose is not null)
@@ -102,6 +102,46 @@ partial class Client
         }
 
         throw new global::System.ArgumentException("Unexpected response", "GET");
+    }
+}
+
+[global::System.Text.Json.Serialization.JsonConverter(typeof(Client_direction_JsonConverter))]
+public enum Client_direction
+{
+    asc,
+    desc,
+}
+
+internal sealed class Client_direction_JsonConverter : global::System.Text.Json.Serialization.JsonConverter<Client_direction>
+{
+    public Client_direction_JsonConverter()
+    {
+    }
+
+    public override Client_direction Read(ref global::System.Text.Json.Utf8JsonReader reader, global::System.Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
+    {
+        if (reader.TokenType != global::System.Text.Json.JsonTokenType.String)
+        {
+            throw new global::System.Text.Json.JsonException();
+        }
+
+        return reader.GetString() switch
+        {
+            "asc" => Client_direction.asc,
+            "desc" => Client_direction.desc,
+            _ => throw new global::System.Text.Json.JsonException(),
+        };
+    }
+
+    public override void Write(global::System.Text.Json.Utf8JsonWriter writer, Client_direction value, global::System.Text.Json.JsonSerializerOptions options)
+    {
+        var wireValue = value switch
+        {
+            Client_direction.asc => "asc",
+            Client_direction.desc => "desc",
+            _ => throw new global::System.Text.Json.JsonException(),
+        };
+        writer.WriteStringValue(wireValue);
     }
 }
 #nullable restore

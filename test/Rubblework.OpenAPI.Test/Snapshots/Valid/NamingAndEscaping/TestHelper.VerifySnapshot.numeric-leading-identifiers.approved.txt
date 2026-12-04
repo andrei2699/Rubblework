@@ -79,6 +79,49 @@ partial class Client
     }
 }
 
-public sealed record Client_NumericPrefixEntity(string _1stAddress, string _2ndContact, bool _2faEnabled, string _3dSecureStatus);
+[global::System.Text.Json.Serialization.JsonConverter(typeof(Client_NumericPrefixEntity_3dSecureStatus_JsonConverter))]
+public enum Client_NumericPrefixEntity_3dSecureStatus
+{
+    _3DS_SUCCESS,
+    _3DS_FAILED,
+    _2FACTOR_REQUIRED,
+}
+
+internal sealed class Client_NumericPrefixEntity_3dSecureStatus_JsonConverter : global::System.Text.Json.Serialization.JsonConverter<Client_NumericPrefixEntity_3dSecureStatus>
+{
+    public Client_NumericPrefixEntity_3dSecureStatus_JsonConverter()
+    {
+    }
+
+    public override Client_NumericPrefixEntity_3dSecureStatus Read(ref global::System.Text.Json.Utf8JsonReader reader, global::System.Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
+    {
+        if (reader.TokenType != global::System.Text.Json.JsonTokenType.String)
+        {
+            throw new global::System.Text.Json.JsonException();
+        }
+
+        return reader.GetString() switch
+        {
+            "3DS_SUCCESS" => Client_NumericPrefixEntity_3dSecureStatus._3DS_SUCCESS,
+            "3DS_FAILED" => Client_NumericPrefixEntity_3dSecureStatus._3DS_FAILED,
+            "2FACTOR_REQUIRED" => Client_NumericPrefixEntity_3dSecureStatus._2FACTOR_REQUIRED,
+            _ => throw new global::System.Text.Json.JsonException(),
+        };
+    }
+
+    public override void Write(global::System.Text.Json.Utf8JsonWriter writer, Client_NumericPrefixEntity_3dSecureStatus value, global::System.Text.Json.JsonSerializerOptions options)
+    {
+        var wireValue = value switch
+        {
+            Client_NumericPrefixEntity_3dSecureStatus._3DS_SUCCESS => "3DS_SUCCESS",
+            Client_NumericPrefixEntity_3dSecureStatus._3DS_FAILED => "3DS_FAILED",
+            Client_NumericPrefixEntity_3dSecureStatus._2FACTOR_REQUIRED => "2FACTOR_REQUIRED",
+            _ => throw new global::System.Text.Json.JsonException(),
+        };
+        writer.WriteStringValue(wireValue);
+    }
+}
+
+public sealed record Client_NumericPrefixEntity(string _1stAddress, string _2ndContact, bool _2faEnabled, Client_NumericPrefixEntity_3dSecureStatus _3dSecureStatus);
 #nullable restore
 

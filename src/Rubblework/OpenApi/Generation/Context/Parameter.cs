@@ -20,21 +20,37 @@ internal sealed record Parameter(
 
         type = type with { IsNullable = type.IsNullable | IsNullable };
 
+        var formattedDefaultValue = GetFormattedDefaultValue(type);
+
         return GetDeprecatedAttributeSnippetIfNeeded(obsoleteAttributeTarget)
             .WithTypeReference(type)
             .WithString(" ")
             .WithIdentifier(GetNormalizedName())
-            .WithString(GetFormattedDefaultValue());
+            .WithSnippet(formattedDefaultValue);
     }
 
-    private string GetFormattedDefaultValue()
+    private CodeSnippet GetFormattedDefaultValue(GeneratedType type)
     {
-        return DefaultValue switch
+        if (DefaultValue is null)
         {
-            null => "",
-            JsonValue value when value.TryGetValue(out string? str) => $" = \"{str}\"",
-            JsonArray => " = default!",
-            _ => $" = {DefaultValue}",
-        };
+            return CodeSnippet.FromString("");
+        }
+
+        if (type is EnumType enumType)
+        {
+            return CodeSnippet
+                .FromString(" = ")
+                .WithDeclarationName(enumType)
+                .WithString($".{enumType.GetMemberIdentifier(DefaultValue)}");
+        }
+
+        return CodeSnippet.FromString(
+            DefaultValue switch
+            {
+                JsonValue value when value.TryGetValue(out string? str) => $" = \"{str}\"",
+                JsonArray => " = default!",
+                _ => $" = {DefaultValue}",
+            }
+        );
     }
 }

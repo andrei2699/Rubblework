@@ -78,8 +78,51 @@ partial class Client
     }
 }
 
+[global::System.Text.Json.Serialization.JsonConverter(typeof(Client_Device_deviceType_JsonConverter))]
+public enum Client_Device_deviceType
+{
+    Mobile,
+    Desktop,
+    Tablet,
+}
+
+internal sealed class Client_Device_deviceType_JsonConverter : global::System.Text.Json.Serialization.JsonConverter<Client_Device_deviceType>
+{
+    public Client_Device_deviceType_JsonConverter()
+    {
+    }
+
+    public override Client_Device_deviceType Read(ref global::System.Text.Json.Utf8JsonReader reader, global::System.Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
+    {
+        if (reader.TokenType != global::System.Text.Json.JsonTokenType.String)
+        {
+            throw new global::System.Text.Json.JsonException();
+        }
+
+        return reader.GetString() switch
+        {
+            "Mobile" => Client_Device_deviceType.Mobile,
+            "Desktop" => Client_Device_deviceType.Desktop,
+            "Tablet" => Client_Device_deviceType.Tablet,
+            _ => throw new global::System.Text.Json.JsonException(),
+        };
+    }
+
+    public override void Write(global::System.Text.Json.Utf8JsonWriter writer, Client_Device_deviceType value, global::System.Text.Json.JsonSerializerOptions options)
+    {
+        var wireValue = value switch
+        {
+            Client_Device_deviceType.Mobile => "Mobile",
+            Client_Device_deviceType.Desktop => "Desktop",
+            Client_Device_deviceType.Tablet => "Tablet",
+            _ => throw new global::System.Text.Json.JsonException(),
+        };
+        writer.WriteStringValue(wireValue);
+    }
+}
+
 public sealed record Client_MobileDevice(string serialNumber, string imei, bool has5G) : Client_Device(serialNumber);
-public sealed record Client_DesktopDevice(string serialNumber, string formFactor) : Client_Device(serialNumber);
+public sealed record Client_DesktopDevice(string serialNumber, Client_DesktopDevice_AllOf_1_formFactor formFactor) : Client_Device(serialNumber);
 public sealed record Client_TabletDevice(string serialNumber, double screenDiagonalInches) : Client_Device(serialNumber);
 [global::System.Text.Json.Serialization.JsonPolymorphicAttribute(TypeDiscriminatorPropertyName = "deviceType")]
 [global::System.Text.Json.Serialization.JsonDerivedTypeAttribute(typeof(Client_MobileDevice), typeDiscriminator: "Mobile")]
@@ -87,7 +130,50 @@ public sealed record Client_TabletDevice(string serialNumber, double screenDiago
 [global::System.Text.Json.Serialization.JsonDerivedTypeAttribute(typeof(Client_TabletDevice), typeDiscriminator: "Tablet")]
 public closed record Client_Device(string serialNumber);
 public sealed record Client_MobileDevice_AllOf_1(string imei, bool has5G);
-public sealed record Client_DesktopDevice_AllOf_1(string formFactor);
+[global::System.Text.Json.Serialization.JsonConverter(typeof(Client_DesktopDevice_AllOf_1_formFactor_JsonConverter))]
+public enum Client_DesktopDevice_AllOf_1_formFactor
+{
+    Tower,
+    Mini,
+    AllInOne,
+}
+
+internal sealed class Client_DesktopDevice_AllOf_1_formFactor_JsonConverter : global::System.Text.Json.Serialization.JsonConverter<Client_DesktopDevice_AllOf_1_formFactor>
+{
+    public Client_DesktopDevice_AllOf_1_formFactor_JsonConverter()
+    {
+    }
+
+    public override Client_DesktopDevice_AllOf_1_formFactor Read(ref global::System.Text.Json.Utf8JsonReader reader, global::System.Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
+    {
+        if (reader.TokenType != global::System.Text.Json.JsonTokenType.String)
+        {
+            throw new global::System.Text.Json.JsonException();
+        }
+
+        return reader.GetString() switch
+        {
+            "Tower" => Client_DesktopDevice_AllOf_1_formFactor.Tower,
+            "Mini" => Client_DesktopDevice_AllOf_1_formFactor.Mini,
+            "AllInOne" => Client_DesktopDevice_AllOf_1_formFactor.AllInOne,
+            _ => throw new global::System.Text.Json.JsonException(),
+        };
+    }
+
+    public override void Write(global::System.Text.Json.Utf8JsonWriter writer, Client_DesktopDevice_AllOf_1_formFactor value, global::System.Text.Json.JsonSerializerOptions options)
+    {
+        var wireValue = value switch
+        {
+            Client_DesktopDevice_AllOf_1_formFactor.Tower => "Tower",
+            Client_DesktopDevice_AllOf_1_formFactor.Mini => "Mini",
+            Client_DesktopDevice_AllOf_1_formFactor.AllInOne => "AllInOne",
+            _ => throw new global::System.Text.Json.JsonException(),
+        };
+        writer.WriteStringValue(wireValue);
+    }
+}
+
+public sealed record Client_DesktopDevice_AllOf_1(Client_DesktopDevice_AllOf_1_formFactor formFactor);
 public sealed record Client_TabletDevice_AllOf_1(double screenDiagonalInches);
 #nullable restore
 

@@ -80,15 +80,101 @@ partial class Client
 }
 
 public sealed record Client_LiteralExpression(double @value) : Client_Expression();
-public sealed record Client_BinaryExpression(string @operator, Client_Expression left, Client_Expression right) : Client_Expression();
-public sealed record Client_UnaryExpression(string @operator, Client_Expression operand) : Client_Expression();
+public sealed record Client_BinaryExpression(Client_BinaryExpression_AllOf_1_operator @operator, Client_Expression left, Client_Expression right) : Client_Expression();
+public sealed record Client_UnaryExpression(Client_UnaryExpression_AllOf_1_operator @operator, Client_Expression operand) : Client_Expression();
 [global::System.Text.Json.Serialization.JsonPolymorphicAttribute(TypeDiscriminatorPropertyName = "nodeType")]
 [global::System.Text.Json.Serialization.JsonDerivedTypeAttribute(typeof(Client_LiteralExpression), typeDiscriminator: "literal")]
 [global::System.Text.Json.Serialization.JsonDerivedTypeAttribute(typeof(Client_BinaryExpression), typeDiscriminator: "binary")]
 [global::System.Text.Json.Serialization.JsonDerivedTypeAttribute(typeof(Client_UnaryExpression), typeDiscriminator: "unary")]
 public closed record Client_Expression();
 public sealed record Client_LiteralExpression_AllOf_1(double @value);
-public sealed record Client_BinaryExpression_AllOf_1(string @operator, Client_Expression left, Client_Expression right);
-public sealed record Client_UnaryExpression_AllOf_1(string @operator, Client_Expression operand);
+[global::System.Text.Json.Serialization.JsonConverter(typeof(Client_BinaryExpression_AllOf_1_operator_JsonConverter))]
+public enum Client_BinaryExpression_AllOf_1_operator
+{
+    _,
+    __2,
+    __3,
+    __4,
+}
+
+internal sealed class Client_BinaryExpression_AllOf_1_operator_JsonConverter : global::System.Text.Json.Serialization.JsonConverter<Client_BinaryExpression_AllOf_1_operator>
+{
+    public Client_BinaryExpression_AllOf_1_operator_JsonConverter()
+    {
+    }
+
+    public override Client_BinaryExpression_AllOf_1_operator Read(ref global::System.Text.Json.Utf8JsonReader reader, global::System.Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
+    {
+        if (reader.TokenType != global::System.Text.Json.JsonTokenType.String)
+        {
+            throw new global::System.Text.Json.JsonException();
+        }
+
+        return reader.GetString() switch
+        {
+            "+" => Client_BinaryExpression_AllOf_1_operator._,
+            "-" => Client_BinaryExpression_AllOf_1_operator.__2,
+            "*" => Client_BinaryExpression_AllOf_1_operator.__3,
+            "/" => Client_BinaryExpression_AllOf_1_operator.__4,
+            _ => throw new global::System.Text.Json.JsonException(),
+        };
+    }
+
+    public override void Write(global::System.Text.Json.Utf8JsonWriter writer, Client_BinaryExpression_AllOf_1_operator value, global::System.Text.Json.JsonSerializerOptions options)
+    {
+        var wireValue = value switch
+        {
+            Client_BinaryExpression_AllOf_1_operator._ => "+",
+            Client_BinaryExpression_AllOf_1_operator.__2 => "-",
+            Client_BinaryExpression_AllOf_1_operator.__3 => "*",
+            Client_BinaryExpression_AllOf_1_operator.__4 => "/",
+            _ => throw new global::System.Text.Json.JsonException(),
+        };
+        writer.WriteStringValue(wireValue);
+    }
+}
+
+public sealed record Client_BinaryExpression_AllOf_1(Client_BinaryExpression_AllOf_1_operator @operator, Client_Expression left, Client_Expression right);
+[global::System.Text.Json.Serialization.JsonConverter(typeof(Client_UnaryExpression_AllOf_1_operator_JsonConverter))]
+public enum Client_UnaryExpression_AllOf_1_operator
+{
+    _,
+    __2,
+}
+
+internal sealed class Client_UnaryExpression_AllOf_1_operator_JsonConverter : global::System.Text.Json.Serialization.JsonConverter<Client_UnaryExpression_AllOf_1_operator>
+{
+    public Client_UnaryExpression_AllOf_1_operator_JsonConverter()
+    {
+    }
+
+    public override Client_UnaryExpression_AllOf_1_operator Read(ref global::System.Text.Json.Utf8JsonReader reader, global::System.Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
+    {
+        if (reader.TokenType != global::System.Text.Json.JsonTokenType.String)
+        {
+            throw new global::System.Text.Json.JsonException();
+        }
+
+        return reader.GetString() switch
+        {
+            "-" => Client_UnaryExpression_AllOf_1_operator._,
+            "!" => Client_UnaryExpression_AllOf_1_operator.__2,
+            _ => throw new global::System.Text.Json.JsonException(),
+        };
+    }
+
+    public override void Write(global::System.Text.Json.Utf8JsonWriter writer, Client_UnaryExpression_AllOf_1_operator value, global::System.Text.Json.JsonSerializerOptions options)
+    {
+        var wireValue = value switch
+        {
+            Client_UnaryExpression_AllOf_1_operator._ => "-",
+            Client_UnaryExpression_AllOf_1_operator.__2 => "!",
+            _ => throw new global::System.Text.Json.JsonException(),
+        };
+        writer.WriteStringValue(wireValue);
+    }
+}
+
+public sealed record Client_UnaryExpression_AllOf_1(Client_UnaryExpression_AllOf_1_operator @operator, Client_Expression operand);
 #nullable restore
 

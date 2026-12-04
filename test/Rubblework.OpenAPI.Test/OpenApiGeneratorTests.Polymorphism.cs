@@ -29,7 +29,6 @@ public sealed class PolymorphismOpenApiGeneratorTests
         TestHelper.VerifySnapshot(path, source);
     }
 
-    // TODO: handle enums
     [Fact]
     public void DiscriminatorWithEnums()
     {

@@ -62,7 +62,7 @@ internal sealed record Method(
         );
 
         var requestMessageCustomizations = $"""
-               {AddHeaders()}
+               {AddHeaders(context)}
                {AddRequestBody(context)}
             """.Trim();
 
@@ -82,7 +82,7 @@ internal sealed record Method(
             .WithStringNewLine(
                 $$"""
                 {
-                    {{AddUrlWithQueryParameters()}}
+                    {{AddUrlWithQueryParameters(context)}}
                     using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.{{GetHttpMethod()}}, url);
                     {{requestMessageCustomizations}}
 
@@ -94,18 +94,19 @@ internal sealed record Method(
             .WithString("}");
     }
 
-    private string AddHeaders()
+    private string AddHeaders(IGeneratedTypeLookup context)
     {
         var stringBuilder = new StringBuilder();
 
         foreach (var header in Headers)
         {
             var normalizedName = header.GetNormalizedName();
+            var valueExpression = GetParameterStringValue(context, header);
             stringBuilder.AppendLine(
                 $$"""
                 if ({{normalizedName}} is not null)
                 {
-                    requestMessage.Headers.Add("{{header.Name}}", {{normalizedName}}.ToString());
+                    requestMessage.Headers.Add("{{header.Name}}", {{valueExpression}});
                 }
                 """
             );
@@ -114,20 +115,30 @@ internal sealed record Method(
         return stringBuilder.ToString();
     }
 
-    private string AddUrlWithQueryParameters()
+    private string AddUrlWithQueryParameters(IGeneratedTypeLookup context)
     {
-        var url = PathParameters.Count == 0 ? $"\"{Url}\"" : $"$\"{Url}\"";
+        var formattedUrl = PathParameters
+            .Where(pathParameter => context[pathParameter.TypeReference.Name] is EnumType)
+            .Aggregate(Url, (current, pathParameter) =>
+                current.Replace(
+                    $"{{{pathParameter.Name}}}",
+                    $"{{({GetPathParameterStringValue(context, pathParameter)})}}"
+                )
+            );
+
+        var url = PathParameters.Count == 0 ? $"\"{formattedUrl}\"" : $"$\"{formattedUrl}\"";
 
         var queryParameters = new StringBuilder();
         foreach (var queryParameter in QueryParameters)
         {
             var normalizedName = queryParameter.GetNormalizedName();
+            var valueExpression = GetParameterStringValue(context, queryParameter);
 
             queryParameters.AppendLine(
                 $$"""
                    if ({{normalizedName}} is not null)
                    {
-                       query["{{queryParameter.Name}}"] = {{normalizedName}}.ToString();
+                       query["{{queryParameter.Name}}"] = {{valueExpression}};
                    }
                 """
             );
@@ -151,6 +162,29 @@ internal sealed record Method(
                 """;
     }
 
+    private static string GetParameterStringValue(IGeneratedTypeLookup context, Parameter parameter)
+    {
+        var parameterName = parameter.GetNormalizedName();
+        return context[parameter.TypeReference.Name] switch
+        {
+            EnumType { Kind: EnumKind.String } =>
+                $"global::System.Text.Json.JsonSerializer.Deserialize<string>(global::System.Text.Json.JsonSerializer.Serialize({parameterName}))!",
+            EnumType => $"global::System.Text.Json.JsonSerializer.Serialize({parameterName})",
+            _ => $"{parameterName}.ToString()",
+        };
+    }
+
+    private static string GetPathParameterStringValue(
+        IGeneratedTypeLookup context,
+        Parameter parameter
+    )
+    {
+        var valueExpression = GetParameterStringValue(context, parameter);
+        return context[parameter.TypeReference.Name] is EnumType { Kind: EnumKind.String }
+            ? $"global::System.Uri.EscapeDataString({valueExpression})"
+            : valueExpression;
+    }
+
     private string AddRequestBody(IGeneratedTypeLookup context)
     {
         if (RequestBody is null)
@@ -162,13 +196,14 @@ internal sealed record Method(
 
         return type switch
         {
-            Record or Array or Dictionary or Union or Primitive { Name: "object" } => $"""
-                requestMessage.Content = new global::System.Net.Http.StringContent(
-                       global::System.Text.Json.JsonSerializer.Serialize({RequestBodyParameterName}),
-                       global::System.Text.Encoding.UTF8,
-                       "application/json"
-                       );
-                """,
+            Record or Array or Dictionary or Union or EnumType or Primitive { Name: "object" } =>
+                $"""
+                    requestMessage.Content = new global::System.Net.Http.StringContent(
+                           global::System.Text.Json.JsonSerializer.Serialize({RequestBodyParameterName}),
+                           global::System.Text.Encoding.UTF8,
+                           "application/json"
+                           );
+                    """,
             Primitive =>
                 $"requestMessage.Content = new global::System.Net.Http.StringContent({RequestBodyParameterName});",
             VoidType or null => "",

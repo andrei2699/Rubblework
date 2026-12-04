@@ -78,6 +78,64 @@ partial class Client
     }
 }
 
-public sealed record Client_getStatusEnums_200_Response(string orderStatus = "Pending", int priorityLevel = 3);
+[global::System.Text.Json.Serialization.JsonConverter(typeof(Client_getStatusEnums_200_Response_orderStatus_JsonConverter))]
+public enum Client_getStatusEnums_200_Response_orderStatus
+{
+    Pending,
+    Processing,
+    Shipped,
+    Delivered,
+    Cancelled,
+}
+
+internal sealed class Client_getStatusEnums_200_Response_orderStatus_JsonConverter : global::System.Text.Json.Serialization.JsonConverter<Client_getStatusEnums_200_Response_orderStatus>
+{
+    public Client_getStatusEnums_200_Response_orderStatus_JsonConverter()
+    {
+    }
+
+    public override Client_getStatusEnums_200_Response_orderStatus Read(ref global::System.Text.Json.Utf8JsonReader reader, global::System.Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
+    {
+        if (reader.TokenType != global::System.Text.Json.JsonTokenType.String)
+        {
+            throw new global::System.Text.Json.JsonException();
+        }
+
+        return reader.GetString() switch
+        {
+            "Pending" => Client_getStatusEnums_200_Response_orderStatus.Pending,
+            "Processing" => Client_getStatusEnums_200_Response_orderStatus.Processing,
+            "Shipped" => Client_getStatusEnums_200_Response_orderStatus.Shipped,
+            "Delivered" => Client_getStatusEnums_200_Response_orderStatus.Delivered,
+            "Cancelled" => Client_getStatusEnums_200_Response_orderStatus.Cancelled,
+            _ => throw new global::System.Text.Json.JsonException(),
+        };
+    }
+
+    public override void Write(global::System.Text.Json.Utf8JsonWriter writer, Client_getStatusEnums_200_Response_orderStatus value, global::System.Text.Json.JsonSerializerOptions options)
+    {
+        var wireValue = value switch
+        {
+            Client_getStatusEnums_200_Response_orderStatus.Pending => "Pending",
+            Client_getStatusEnums_200_Response_orderStatus.Processing => "Processing",
+            Client_getStatusEnums_200_Response_orderStatus.Shipped => "Shipped",
+            Client_getStatusEnums_200_Response_orderStatus.Delivered => "Delivered",
+            Client_getStatusEnums_200_Response_orderStatus.Cancelled => "Cancelled",
+            _ => throw new global::System.Text.Json.JsonException(),
+        };
+        writer.WriteStringValue(wireValue);
+    }
+}
+
+public enum Client_getStatusEnums_200_Response_priorityLevel : long
+{
+    _1 = 1,
+    _2 = 2,
+    _3 = 3,
+    _4 = 4,
+    _5 = 5,
+}
+
+public sealed record Client_getStatusEnums_200_Response(Client_getStatusEnums_200_Response_orderStatus orderStatus = Client_getStatusEnums_200_Response_orderStatus.Pending, Client_getStatusEnums_200_Response_priorityLevel priorityLevel = Client_getStatusEnums_200_Response_priorityLevel._3);
 #nullable restore
 
