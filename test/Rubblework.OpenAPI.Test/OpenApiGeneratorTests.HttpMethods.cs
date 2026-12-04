@@ -1,12 +1,12 @@
 namespace Rubblework.OpenAPI.Test;
 
-public sealed partial class OpenApiGeneratorTests
+public sealed class HttpMethodsOpenApiGeneratorTests
 {
     [Fact]
     public void DeleteMethod()
     {
         const string path = "TestData/Valid/HttpMethods/delete-method.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
@@ -15,7 +15,7 @@ public sealed partial class OpenApiGeneratorTests
     public void GetMethod()
     {
         const string path = "TestData/Valid/HttpMethods/get-method.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
@@ -24,7 +24,7 @@ public sealed partial class OpenApiGeneratorTests
     public void HeadOperation()
     {
         const string path = "TestData/Valid/HttpMethods/head-operation.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
@@ -33,7 +33,7 @@ public sealed partial class OpenApiGeneratorTests
     public void NoBodyAction()
     {
         const string path = "TestData/Valid/HttpMethods/no-body-action.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
@@ -42,7 +42,7 @@ public sealed partial class OpenApiGeneratorTests
     public void OptionsOperation()
     {
         const string path = "TestData/Valid/HttpMethods/options-operation.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
@@ -51,7 +51,7 @@ public sealed partial class OpenApiGeneratorTests
     public void PatchMethod()
     {
         const string path = "TestData/Valid/HttpMethods/patch-method.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
@@ -60,7 +60,7 @@ public sealed partial class OpenApiGeneratorTests
     public void PostMethod()
     {
         const string path = "TestData/Valid/HttpMethods/post-method.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
@@ -69,7 +69,7 @@ public sealed partial class OpenApiGeneratorTests
     public void PutMethod()
     {
         const string path = "TestData/Valid/HttpMethods/put-method.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
@@ -78,7 +78,7 @@ public sealed partial class OpenApiGeneratorTests
     public void QueryMethod()
     {
         const string path = "TestData/Valid/HttpMethods/query-method.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
@@ -87,7 +87,7 @@ public sealed partial class OpenApiGeneratorTests
     public void TraceOperation()
     {
         const string path = "TestData/Valid/HttpMethods/trace-operation.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }

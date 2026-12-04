@@ -35,7 +35,7 @@ internal static class PathsParser
 
             var httpMethod = openApiOperation.Key;
             var methodName = GetMethodName(url, httpMethod, operation);
-
+            var deprecatedMessage = operation.Deprecated ? operation.Description ?? "" : null;
             var requestBody = ParseMethodRequestBody(context, methodName, operation.RequestBody);
 
             // TODO: generate "raw" response as well to allow extracting of headers, should be parameterized
@@ -69,7 +69,8 @@ internal static class PathsParser
                     PathParameters: pathParameters,
                     QueryParameters: queryParameters,
                     Headers: headers,
-                    Responses: responses
+                    Responses: responses,
+                    DeprecatedMessage: deprecatedMessage
                 )
             );
         }
@@ -121,18 +122,26 @@ internal static class PathsParser
                 .Select(
                     (parameter, index) =>
                     {
-                        // TODO: handle nullable
                         var name = parameter.Name ?? $"{methodName}_{index}";
-                        var type = context.GetOrGenerateType(name, parameter.Schema!);
-                        type = type with { IsNullable = type.IsNullable | !parameter.Required };
+                        var typeReference = context.GetOrGenerateTypeReference(
+                            name,
+                            parameter.Schema!
+                        );
 
-                        return new Parameter(name, type, parameter.Schema!.Default);
+                        // TODO: handle deprecated parameters and create new methods and mark the old ones as obsolete
+                        return new Parameter(
+                            name,
+                            typeReference,
+                            !parameter.Required,
+                            parameter.Schema!.Default,
+                            null
+                        );
                     }
                 ),
         ];
     }
 
-    private static GeneratedType? ParseMethodRequestBody(
+    private static GeneratedTypeReference? ParseMethodRequestBody(
         GenerationContext context,
         string methodName,
         IOpenApiRequestBody? requestBody
@@ -151,7 +160,10 @@ internal static class PathsParser
             }
 
             // TODO: handle different types of content types
-            return context.GetOrGenerateType($"{methodName}Request", openApiMediaType.Value.Schema);
+            return context.GetOrGenerateTypeReference(
+                $"{methodName}Request",
+                openApiMediaType.Value.Schema
+            );
         }
 
         return null;
@@ -168,7 +180,12 @@ internal static class PathsParser
         {
             if (openApiResponse.Value.Content is null)
             {
-                responses.Add(new Response(openApiResponse.Key, new VoidType()));
+                responses.Add(
+                    new Response(
+                        openApiResponse.Key,
+                        GeneratedTypeReference.FromResolved(new VoidType())
+                    )
+                );
                 continue;
             }
 
@@ -180,7 +197,7 @@ internal static class PathsParser
                 }
 
                 // TODO: handle different types of content types
-                var responseValue = context.GetOrGenerateType(
+                var responseValue = context.GetOrGenerateTypeReference(
                     $"{methodName}_{openApiResponse.Key}_Response",
                     openApiMediaType.Value.Schema
                 );

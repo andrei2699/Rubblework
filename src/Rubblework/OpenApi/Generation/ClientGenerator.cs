@@ -12,7 +12,11 @@ internal static class ClientGenerator
             ? string.Empty
             : $"namespace {model.Namespace};\n";
 
-        var context = GenerateContext(openApiDocument);
+        var generationContext = GenerateContext(openApiDocument);
+        var formattingContext = new FormattingContext(
+            generationContext.GetResolvedTypes(),
+            generationContext.GetMethods()
+        );
         var codeSnippetWriter = new CodeSnippetWriter(model.ClassName);
 
         return $$"""
@@ -36,10 +40,13 @@ internal static class ClientGenerator
                        _client = client;
                    }
                    
-                   {{context.FormatMethods().Compile(codeSnippetWriter)}}
+                   {{formattingContext.FormatMethods().Compile(
+                formattingContext,
+                codeSnippetWriter
+            )}}
                }
                
-               {{context.FormatRecords().Compile(codeSnippetWriter)}}
+               {{formattingContext.FormatRecords().Compile(formattingContext, codeSnippetWriter)}}
                #nullable restore
             """;
     }
@@ -54,6 +61,8 @@ internal static class ClientGenerator
         }
 
         PathsParser.Parse(context, openApiDocument.Paths);
+
+        context.ResolveReferences();
 
         return context;
     }

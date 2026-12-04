@@ -1,6 +1,6 @@
 namespace Rubblework.OpenAPI.Test;
 
-public sealed partial class OpenApiGeneratorTests
+public sealed class ComponentsOpenApiGeneratorTests
 {
     // TODO: add for components-parameters.json
 
@@ -8,7 +8,7 @@ public sealed partial class OpenApiGeneratorTests
     public void ComponentsResponses()
     {
         const string path = "TestData/Valid/Components/components-responses.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
@@ -17,7 +17,7 @@ public sealed partial class OpenApiGeneratorTests
     public void ComponentsSchemas()
     {
         const string path = "TestData/Valid/Components/components-schemas.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }

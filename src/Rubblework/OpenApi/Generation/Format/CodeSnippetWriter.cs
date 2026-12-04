@@ -5,31 +5,53 @@ namespace Rubblework.OpenApi.Generation.Format;
 
 internal sealed class CodeSnippetWriter(string userGeneratedClassName) : ICodeSnippetRewriter
 {
-    public string Rewrite(GeneratedType generatedType)
+    public string Rewrite(FormattingContext context, GeneratedType generatedType)
     {
         return generatedType switch
         {
             Record or Union => $"{userGeneratedClassName}_{generatedType.GetTypeName()}",
             VoidType or Primitive => generatedType.GetTypeName(),
-            Array { WrappedType: Primitive } array => array.GetTypeName(),
-            Array { WrappedType: Array } array => array.GetTypeName(),
-            Array array => (
+            Array array => Rewrite(context, array),
+            Dictionary dictionary => Rewrite(context, dictionary),
+        };
+    }
+
+    private string Rewrite(FormattingContext context, Array array)
+    {
+        var wrappedType = context.Context[array.WrappedTypeReference.Name];
+
+        return wrappedType switch
+        {
+            Primitive or Array => array.GetTypeName(),
+            _ => (
                 array with
                 {
-                    WrappedType = new Primitive(
-                        $"{userGeneratedClassName}_{array.WrappedType.GetTypeName()}",
-                        array.WrappedType.IsNullable
+                    WrappedTypeReference = GeneratedTypeReference.FromResolved(
+                        new Primitive(
+                            $"{userGeneratedClassName}_{wrappedType.GetTypeName()}",
+                            wrappedType.IsNullable
+                        )
                     ),
                 }
             ).GetTypeName(),
-            Dictionary { WrappedType: Primitive } dictionary => dictionary.GetTypeName(),
-            Dictionary { WrappedType: Array } dictionary => dictionary.GetTypeName(),
-            Dictionary dictionary => (
+        };
+    }
+
+    private string Rewrite(FormattingContext context, Dictionary dictionary)
+    {
+        var wrappedType = context.Context[dictionary.WrappedTypeReference.Name];
+
+        return wrappedType switch
+        {
+            Primitive or Array => dictionary.GetTypeName(),
+            _ => (
                 dictionary with
                 {
-                    WrappedType = new Primitive(
-                        $"{userGeneratedClassName}_{dictionary.WrappedType.GetTypeName()}",
-                        dictionary.WrappedType.IsNullable
+                    WrappedTypeReference = GeneratedTypeReference.FromResolved(
+                        new Primitive(
+                            $"{userGeneratedClassName}_{wrappedType.GetTypeName()}",
+                            wrappedType.IsNullable
+                        )
                     ),
                 }
             ).GetTypeName(),

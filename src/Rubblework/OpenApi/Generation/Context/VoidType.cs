@@ -6,7 +6,7 @@ internal sealed record VoidType() : GeneratedType(false), ICodeFormatter
 {
     public override string GetTypeName() => "void";
 
-    public CodeSnippet Format()
+    public CodeSnippet Format(Dictionary<string, GeneratedType> context, GeneratedType? ownerType)
     {
         return CodeSnippet.FromString(GetTypeName());
     }

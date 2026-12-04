@@ -1,12 +1,12 @@
 namespace Rubblework.OpenAPI.Test;
 
-public sealed partial class OpenApiGeneratorTests
+public sealed class SchemasOpenApiGeneratorTests
 {
     [Fact]
     public void ArraysUniqueItemsSet()
     {
         const string path = "TestData/Valid/Schemas/array-unique-items-set.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
@@ -15,7 +15,7 @@ public sealed partial class OpenApiGeneratorTests
     public void Arrays()
     {
         const string path = "TestData/Valid/Schemas/arrays.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
@@ -24,7 +24,7 @@ public sealed partial class OpenApiGeneratorTests
     public void BooleanType()
     {
         const string path = "TestData/Valid/Schemas/boolean-type.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
@@ -33,7 +33,7 @@ public sealed partial class OpenApiGeneratorTests
     public void CompositionAllOf()
     {
         const string path = "TestData/Valid/Schemas/composition-all-of.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
@@ -42,7 +42,7 @@ public sealed partial class OpenApiGeneratorTests
     public void CompositionAnyOf()
     {
         const string path = "TestData/Valid/Schemas/composition-any-of.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
@@ -51,7 +51,7 @@ public sealed partial class OpenApiGeneratorTests
     public void CompositionOneOf()
     {
         const string path = "TestData/Valid/Schemas/composition-one-of.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
@@ -71,7 +71,7 @@ public sealed partial class OpenApiGeneratorTests
     public void ContentEncodingMediaType()
     {
         const string path = "TestData/Valid/Schemas/content-encoding-media-type.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
@@ -80,7 +80,7 @@ public sealed partial class OpenApiGeneratorTests
     public void ContentMediaTypeJwt()
     {
         const string path = "TestData/Valid/Schemas/content-media-type-jwt.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
@@ -90,7 +90,7 @@ public sealed partial class OpenApiGeneratorTests
     public void DependentSchemas()
     {
         const string path = "TestData/Valid/Schemas/dependent-schemas.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
@@ -100,7 +100,7 @@ public sealed partial class OpenApiGeneratorTests
     public void Enums()
     {
         const string path = "TestData/Valid/Schemas/enums.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
@@ -109,7 +109,7 @@ public sealed partial class OpenApiGeneratorTests
     public void ExtendedStringFormats()
     {
         const string path = "TestData/Valid/Schemas/extended-string-formats.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
@@ -118,7 +118,7 @@ public sealed partial class OpenApiGeneratorTests
     public void NullableTypes()
     {
         const string path = "TestData/Valid/Schemas/nullable-types.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
@@ -128,7 +128,7 @@ public sealed partial class OpenApiGeneratorTests
     public void NumericMultiplesAndBounds()
     {
         const string path = "TestData/Valid/Schemas/numeric-multiples-and-bounds.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
@@ -137,7 +137,7 @@ public sealed partial class OpenApiGeneratorTests
     public void NumericTypes()
     {
         const string path = "TestData/Valid/Schemas/numeric-types.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
@@ -146,7 +146,7 @@ public sealed partial class OpenApiGeneratorTests
     public void ObjectsAdditionalProperties()
     {
         const string path = "TestData/Valid/Schemas/objects-additional-properties.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
@@ -155,7 +155,7 @@ public sealed partial class OpenApiGeneratorTests
     public void ObjectsBasic()
     {
         const string path = "TestData/Valid/Schemas/objects-basic.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
@@ -165,7 +165,7 @@ public sealed partial class OpenApiGeneratorTests
     public void PatternProperties()
     {
         const string path = "TestData/Valid/Schemas/pattern-properties.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
@@ -184,7 +184,7 @@ public sealed partial class OpenApiGeneratorTests
     public void PrimitiveString()
     {
         const string path = "TestData/Valid/Schemas/primitive-string.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
@@ -203,7 +203,7 @@ public sealed partial class OpenApiGeneratorTests
     public void SchemaConst()
     {
         const string path = "TestData/Valid/Schemas/schema-const.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
@@ -212,7 +212,7 @@ public sealed partial class OpenApiGeneratorTests
     public void SchemaDefaultValuesPrimitives()
     {
         const string path = "TestData/Valid/Schemas/schema-default-values-primitives.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
@@ -222,7 +222,7 @@ public sealed partial class OpenApiGeneratorTests
     public void SchemaWithNot()
     {
         const string path = "TestData/Valid/Schemas/schema-with-not.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
@@ -232,7 +232,7 @@ public sealed partial class OpenApiGeneratorTests
     public void Tuples()
     {
         const string path = "TestData/Valid/Schemas/tuples.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }

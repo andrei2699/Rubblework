@@ -1,12 +1,12 @@
 namespace Rubblework.OpenAPI.Test;
 
-public sealed partial class OpenApiGeneratorTests
+public sealed class ResponsesOpenApiGeneratorTests
 {
     [Fact]
     public void MultipleStatusCodes()
     {
         const string path = "TestData/Valid/Responses/multiple-status-codes.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
@@ -15,7 +15,7 @@ public sealed partial class OpenApiGeneratorTests
     public void PrimitiveResponses()
     {
         const string path = "TestData/Valid/Responses/primitive-responses.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
@@ -24,7 +24,7 @@ public sealed partial class OpenApiGeneratorTests
     public void ResponseHeaders()
     {
         const string path = "TestData/Valid/Responses/response-headers.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
@@ -33,7 +33,7 @@ public sealed partial class OpenApiGeneratorTests
     public void ResponseLinks()
     {
         const string path = "TestData/Valid/Responses/response-links.json";
-        var source = GetSourceWithPathWithFileScopedNamespace(path);
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
     }
