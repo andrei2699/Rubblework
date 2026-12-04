@@ -12,7 +12,7 @@ internal static class GenerationUtils
         var applyOnPrefix = string.IsNullOrEmpty(applyOnHint) ? "" : $"{applyOnHint}: ";
 
         return string.IsNullOrEmpty(deprecatedMessage)
-            ? $"[{applyOnPrefix}System.ObsoleteAttribute]"
-            : $"[{applyOnPrefix}System.ObsoleteAttribute(\"{deprecatedMessage}\")]";
+            ? $"[{applyOnPrefix}global::System.ObsoleteAttribute]"
+            : $"[{applyOnPrefix}global::System.ObsoleteAttribute(\"{deprecatedMessage}\")]";
     }
 }

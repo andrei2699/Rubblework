@@ -82,14 +82,8 @@ public static class TestHelper
                 {s.SourceText}
                 """
             )
-            .Aggregate(
-                (current, acc) =>
-                    current + Environment.NewLine + "-----" + Environment.NewLine + acc
-            );
-        if (!textResult.EndsWith(Environment.NewLine))
-        {
-            textResult += Environment.NewLine;
-        }
+            .Aggregate((current, acc) => current + "\n-----\n" + acc);
+        textResult = textResult.Replace("\r\n", "\n").Replace('\r', '\n').TrimEnd('\n') + "\n\n";
 
         var subFolder = DetermineSnapshotSubFolder(specPath);
         var discriminator = string.IsNullOrWhiteSpace(specPath)
