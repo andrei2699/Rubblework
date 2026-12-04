@@ -4,12 +4,12 @@ namespace Rubblework.OpenApi.Generation.Context;
 
 internal sealed class SchemaGenerator
 {
-    private readonly GenerationContext _context;
+    private readonly GeneratedTypeReferenceRegistry _typeReferences;
     private readonly List<ISchemaTypeGenerator> _typeGenerators;
 
-    public SchemaGenerator(GenerationContext context)
+    public SchemaGenerator(GeneratedTypeReferenceRegistry typeReferences)
     {
-        _context = context;
+        _typeReferences = typeReferences;
         _typeGenerators =
         [
             new CompositionSchemaGenerator(this),
@@ -42,7 +42,13 @@ internal sealed class SchemaGenerator
             );
         }
 
-        return typeGenerator.Generate(generatedTypeName, schema, mode);
+        var result = typeGenerator.Generate(generatedTypeName, schema, mode);
+        foreach (var reference in result.AllReferences)
+        {
+            _typeReferences.Register(reference);
+        }
+
+        return result;
     }
 
     private bool TryGetExistingGeneratedType(
@@ -52,10 +58,7 @@ internal sealed class SchemaGenerator
     {
         if (
             schema is OpenApiSchemaReference { Reference.Id: not null } reference
-            && _context.TryGetGeneratedTypeReference(
-                reference.Reference.Id,
-                out var existingReference
-            )
+            && _typeReferences.TryGet(reference.Reference.Id, out var existingReference)
         )
         {
             generatedTypeReference = existingReference;

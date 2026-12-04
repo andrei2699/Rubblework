@@ -18,12 +18,12 @@ internal sealed class ArraySchemaGenerator(SchemaGenerator schemaGenerator) : IS
         var isNullable = SchemaTypeGeneration.IsNullable(schema);
         if (schema.Items is null)
         {
-            return SchemaTypeGeneration.Resolved(
-                new Array(
-                    GeneratedTypeReference.FromResolved(new Primitive("object", true)),
-                    isNullable,
-                    schema.UniqueItems ?? false
-                )
+            var itemType = GeneratedTypeReference.FromResolved(new Primitive("object", true));
+            return new GeneratedTypeGenerationResult(
+                GeneratedTypeReference.FromResolved(
+                    new Array(itemType, isNullable, schema.UniqueItems ?? false)
+                ),
+                [itemType]
             );
         }
 

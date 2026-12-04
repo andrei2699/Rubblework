@@ -97,7 +97,7 @@ Client_spec.g.cs
 
    }
    
-   public sealed record Client_getNullableValues_200_Response(string? optionalString, int? optionalInteger, Client_getNullableValues_200_Response_optionalObject? optionalObject);
-public sealed record Client_getNullableValues_200_Response_optionalObject(string name);
+   public sealed record Client_getNullableValues_200_Response_optionalObject(string name);
+public sealed record Client_getNullableValues_200_Response(string? optionalString, int? optionalInteger, Client_getNullableValues_200_Response_optionalObject? optionalObject);
 
    #nullable restore

@@ -98,9 +98,9 @@ Client_spec.g.cs
 
    }
    
-   public union Client_applyFiltersRequest(Client_applyFiltersRequest_Union_0, Client_applyFiltersRequest_Union_1, Client_applyFiltersRequest_Union_2);
-public sealed record Client_applyFiltersRequest_Union_0(string textQuery);
+   public sealed record Client_applyFiltersRequest_Union_0(string textQuery);
 public sealed record Client_applyFiltersRequest_Union_1(global::System.Collections.Generic.List<int> categoryIds);
 public sealed record Client_applyFiltersRequest_Union_2(global::System.DateTimeOffset createdAfter, global::System.DateTimeOffset createdBefore);
+public union Client_applyFiltersRequest(Client_applyFiltersRequest_Union_0, Client_applyFiltersRequest_Union_1, Client_applyFiltersRequest_Union_2);
 
    #nullable restore

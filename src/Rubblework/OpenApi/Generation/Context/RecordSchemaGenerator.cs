@@ -42,11 +42,10 @@ internal sealed class RecordSchemaGenerator(SchemaGenerator schemaGenerator) : I
                 );
             }
 
-            return SchemaTypeGeneration.Resolved(
-                new Dictionary(
-                    GeneratedTypeReference.FromResolved(new Primitive("object", true)),
-                    isNullable
-                )
+            var valueType = GeneratedTypeReference.FromResolved(new Primitive("object", true));
+            return new GeneratedTypeGenerationResult(
+                GeneratedTypeReference.FromResolved(new Dictionary(valueType, isNullable)),
+                [valueType]
             );
         }
 

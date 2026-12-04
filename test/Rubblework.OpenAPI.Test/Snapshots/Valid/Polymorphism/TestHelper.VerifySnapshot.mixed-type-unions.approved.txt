@@ -99,7 +99,7 @@ Client_spec.g.cs
    }
    
    public sealed record Client_InlineCustomer(string name, string email, string phone);
-public sealed record Client_placeOrderRequest(global::System.Guid orderId, Client_placeOrderRequest_customer customer);
 public union Client_placeOrderRequest_customer(global::System.Guid, Client_InlineCustomer);
+public sealed record Client_placeOrderRequest(global::System.Guid orderId, Client_placeOrderRequest_customer customer);
 
    #nullable restore

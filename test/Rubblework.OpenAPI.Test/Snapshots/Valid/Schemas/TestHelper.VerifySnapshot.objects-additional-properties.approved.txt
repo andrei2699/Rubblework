@@ -97,7 +97,7 @@ Client_spec.g.cs
 
    }
    
-   public sealed record Client_getDictionaries_200_Response(global::System.Collections.Generic.Dictionary<string, string> metadata, Client_getDictionaries_200_Response_strictObject strictObject, global::System.Collections.Generic.Dictionary<string, object?> freeForm);
-public sealed record Client_getDictionaries_200_Response_strictObject(string id);
+   public sealed record Client_getDictionaries_200_Response_strictObject(string id);
+public sealed record Client_getDictionaries_200_Response(global::System.Collections.Generic.Dictionary<string, string> metadata, Client_getDictionaries_200_Response_strictObject strictObject, global::System.Collections.Generic.Dictionary<string, object?> freeForm);
 
    #nullable restore
