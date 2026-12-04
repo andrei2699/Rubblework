@@ -11,7 +11,7 @@ internal sealed class FormattingContext(IGeneratedTypeLookup context, List<Metho
         return context
             .Types.OfType<ICodeDeclarationFormatter>()
             .Aggregate(codeSnippet, (current, declaration) =>
-                current.WithSnippet(declaration.Format(context, null)).WithNewLine()
+                current.WithSnippet(declaration.Format(context)).WithNewLine()
             );
     }
 
@@ -20,7 +20,7 @@ internal sealed class FormattingContext(IGeneratedTypeLookup context, List<Metho
         var codeSnippet = CodeSnippet.FromString("");
 
         return methods.Aggregate(codeSnippet, (current, method) =>
-            current.WithSnippet(method.Format(context, null)).WithNewLine()
+            current.WithSnippet(method.Format(context)).WithNewLine()
         );
     }
 }

@@ -11,9 +11,13 @@ internal sealed record Dictionary(GeneratedTypeReference WrappedTypeReference, b
         return $"{GetCollectionType()}<{GetKeyType().GetTypeName()}, {WrappedTypeReference.Name}>";
     }
 
-    public CodeSnippet Format(IGeneratedTypeLookup context, GeneratedType? ownerType)
+    public CodeSnippet Format(IGeneratedTypeLookup context)
     {
-        var wrappedType = context[WrappedTypeReference.Name];
+        var wrappedType = context[WrappedTypeReference.Name] with
+        {
+            IsNullable =
+                context[WrappedTypeReference.Name].IsNullable || WrappedTypeReference.IsNullable,
+        };
 
         return CodeSnippet
             .FromString($"{GetCollectionType()}<")

@@ -10,7 +10,7 @@ internal sealed record Union(
 {
     public override string GetTypeName() => Name;
 
-    public CodeSnippet Format(IGeneratedTypeLookup context, GeneratedType? ownerType)
+    public CodeSnippet Format(IGeneratedTypeLookup context)
     {
         var types = GetTypes(context);
         var typesString = CodeSnippet.Join(", ", types.Select(CodeSnippet.FromTypeReference));

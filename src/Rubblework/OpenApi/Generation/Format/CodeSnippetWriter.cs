@@ -16,7 +16,7 @@ internal sealed class CodeSnippetWriter(
 
         if (generatedType is ICodeFormatter formatter)
         {
-            return formatter.Format(types, null).Compile(this);
+            return formatter.Format(types).Compile(this);
         }
 
         return generatedType.GetTypeName();
