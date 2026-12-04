@@ -64,13 +64,13 @@ partial class Client
 
     public async global::System.Threading.Tasks.Task<Client_SpecialCharacterModel> processSpecialNames(string? filter_by_tag, Client_SpecialCharacterModel __requestBody__, string? X_Client_Api_Version, global::System.Threading.CancellationToken token = default)
     {
-        var query = global::System.Web.HttpUtility.ParseQueryString(string.Empty);
+        var query = new global::System.Collections.Generic.List<string>();
         if (filter_by_tag is not null)
         {
-            query["filter-by-tag"] = filter_by_tag;
+            query.Add(global::System.Uri.EscapeDataString("filter-by-tag") + "=" + global::System.Uri.EscapeDataString(filter_by_tag));
         }
 
-        var queryString = query.ToString();
+        var queryString = global::System.String.Join("&", query);
         if (queryString.Length > 0)
         {
             queryString = $"?{queryString}";

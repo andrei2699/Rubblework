@@ -64,31 +64,31 @@ partial class Client
 
     public async global::System.Threading.Tasks.Task exportData(global::System.Collections.Generic.List<int>? csvIds, global::System.Collections.Generic.List<string>? multiStatus, global::System.Collections.Generic.List<string>? spaceFields, global::System.Collections.Generic.List<string>? pipeTags, global::System.Threading.CancellationToken token = default)
     {
-        var query = global::System.Web.HttpUtility.ParseQueryString(string.Empty);
+        var query = new global::System.Collections.Generic.List<string>();
         if (csvIds is not null)
         {
-            query["csvIds"] = global::System.String.Join(",", global::System.Linq.Enumerable.Select(csvIds, value => value.ToString()));
+            query.Add(global::System.Uri.EscapeDataString("csvIds") + "=" + global::System.String.Join("%2C", global::System.Linq.Enumerable.Select(csvIds, value => global::System.Uri.EscapeDataString(global::System.Convert.ToString(value, global::System.Globalization.CultureInfo.InvariantCulture)!))));
         }
 
         if (multiStatus is not null)
         {
             foreach (var value in multiStatus)
             {
-                query.Add("multiStatus", value);
+                query.Add(global::System.Uri.EscapeDataString("multiStatus") + "=" + global::System.Uri.EscapeDataString(value));
             }
         }
 
         if (spaceFields is not null)
         {
-            query["spaceFields"] = global::System.String.Join(" ", global::System.Linq.Enumerable.Select(spaceFields, value => value));
+            query.Add(global::System.Uri.EscapeDataString("spaceFields") + "=" + global::System.String.Join("%20", global::System.Linq.Enumerable.Select(spaceFields, value => global::System.Uri.EscapeDataString(value))));
         }
 
         if (pipeTags is not null)
         {
-            query["pipeTags"] = global::System.String.Join("|", global::System.Linq.Enumerable.Select(pipeTags, value => value));
+            query.Add(global::System.Uri.EscapeDataString("pipeTags") + "=" + global::System.String.Join("%7C", global::System.Linq.Enumerable.Select(pipeTags, value => global::System.Uri.EscapeDataString(value))));
         }
 
-        var queryString = query.ToString();
+        var queryString = global::System.String.Join("&", query);
         if (queryString.Length > 0)
         {
             queryString = $"?{queryString}";

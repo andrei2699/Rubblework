@@ -82,7 +82,10 @@ internal sealed class RecordSchemaGenerator(SchemaGenerator schemaGenerator) : I
                     types.TypeReference,
                     false,
                     parameterSchema.Default,
-                    deprecatedMessage
+                    deprecatedMessage,
+                    ParameterSerializationStyle.Form,
+                    false,
+                    false
                 )
             );
         }

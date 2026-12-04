@@ -64,13 +64,13 @@ partial class Client
 
     public async global::System.Threading.Tasks.Task listMembers(string? role, global::System.Threading.CancellationToken token = default)
     {
-        var query = global::System.Web.HttpUtility.ParseQueryString(string.Empty);
+        var query = new global::System.Collections.Generic.List<string>();
         if (role is not null)
         {
-            query["role"] = role;
+            query.Add(global::System.Uri.EscapeDataString("role") + "=" + global::System.Uri.EscapeDataString(role));
         }
 
-        var queryString = query.ToString();
+        var queryString = global::System.String.Join("&", query);
         if (queryString.Length > 0)
         {
             queryString = $"?{queryString}";

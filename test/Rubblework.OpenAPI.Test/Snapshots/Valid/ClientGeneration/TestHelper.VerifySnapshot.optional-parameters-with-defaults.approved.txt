@@ -64,28 +64,28 @@ partial class Client
 
     public async global::System.Threading.Tasks.Task<global::System.Collections.Generic.List<string>> getLogs(int? limit = 50, int? offset = 0, Client_direction? direction = Client_direction.desc, bool? verbose = false, global::System.Threading.CancellationToken token = default)
     {
-        var query = global::System.Web.HttpUtility.ParseQueryString(string.Empty);
+        var query = new global::System.Collections.Generic.List<string>();
         if (limit is not null)
         {
-            query["limit"] = limit.ToString();
+            query.Add(global::System.Uri.EscapeDataString("limit") + "=" + global::System.Uri.EscapeDataString(global::System.Convert.ToString(limit, global::System.Globalization.CultureInfo.InvariantCulture)!));
         }
 
         if (offset is not null)
         {
-            query["offset"] = offset.ToString();
+            query.Add(global::System.Uri.EscapeDataString("offset") + "=" + global::System.Uri.EscapeDataString(global::System.Convert.ToString(offset, global::System.Globalization.CultureInfo.InvariantCulture)!));
         }
 
         if (direction is not null)
         {
-            query["direction"] = global::System.Text.Json.JsonSerializer.Deserialize<string>(global::System.Text.Json.JsonSerializer.Serialize(direction))!;
+            query.Add(global::System.Uri.EscapeDataString("direction") + "=" + global::System.Uri.EscapeDataString(global::System.Text.Json.JsonSerializer.Deserialize<string>(global::System.Text.Json.JsonSerializer.Serialize(direction))!));
         }
 
         if (verbose is not null)
         {
-            query["verbose"] = verbose.ToString().ToLowerInvariant();
+            query.Add(global::System.Uri.EscapeDataString("verbose") + "=" + global::System.Uri.EscapeDataString(verbose.ToString().ToLowerInvariant()));
         }
 
-        var queryString = query.ToString();
+        var queryString = global::System.String.Join("&", query);
         if (queryString.Length > 0)
         {
             queryString = $"?{queryString}";

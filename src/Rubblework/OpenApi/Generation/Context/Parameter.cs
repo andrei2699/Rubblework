@@ -3,11 +3,15 @@ using Rubblework.OpenApi.Generation.Format;
 
 namespace Rubblework.OpenApi.Generation.Context;
 
-internal enum QueryParameterStyle
+internal enum ParameterSerializationStyle
 {
     Form,
     SpaceDelimited,
     PipeDelimited,
+    DeepObject,
+    Simple,
+    Label,
+    Matrix,
 }
 
 internal sealed record Parameter(
@@ -16,8 +20,9 @@ internal sealed record Parameter(
     bool IsNullable,
     JsonNode? DefaultValue,
     string? DeprecatedMessage,
-    QueryParameterStyle? Style = null,
-    bool Explode = false
+    ParameterSerializationStyle Style,
+    bool Explode,
+    bool AllowReserved
 ) : RecordField(Name, DeprecatedMessage)
 {
     public override CodeSnippet Format(

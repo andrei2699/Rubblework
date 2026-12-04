@@ -64,7 +64,7 @@ partial class Client
 
     public async global::System.Threading.Tasks.Task updateArticleOptimisticLock(string articleId, Client_updateArticleOptimisticLockRequest __requestBody__, string If_Match, global::System.DateTimeOffset? If_Unmodified_Since, global::System.Threading.CancellationToken token = default)
     {
-        var url = $"/articles/{articleId}";
+        var url = $"/articles/{(global::System.Uri.EscapeDataString(articleId))}";
         using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Put, url);
         if (If_Match is not null)
         {
@@ -73,7 +73,7 @@ partial class Client
 
         if (If_Unmodified_Since is not null)
         {
-            requestMessage.Headers.Add("If-Unmodified-Since", If_Unmodified_Since.ToString());
+            requestMessage.Headers.Add("If-Unmodified-Since", global::System.Convert.ToString(If_Unmodified_Since, global::System.Globalization.CultureInfo.InvariantCulture)!);
         }
 
         requestMessage.Content = new global::System.Net.Http.StringContent(global::System.Text.Json.JsonSerializer.Serialize(__requestBody__), global::System.Text.Encoding.UTF8, "application/json");
