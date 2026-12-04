@@ -67,7 +67,7 @@ partial class Client
         var query = global::System.Web.HttpUtility.ParseQueryString(string.Empty);
         if (source is not null)
         {
-            query["source"] = source.ToString();
+            query["source"] = source;
         }
 
         var queryString = query.ToString();

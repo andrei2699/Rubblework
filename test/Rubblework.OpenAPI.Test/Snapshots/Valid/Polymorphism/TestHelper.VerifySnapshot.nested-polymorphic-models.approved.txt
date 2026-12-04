@@ -77,6 +77,7 @@ partial class Client
     }
 }
 
+public sealed record Client_PipelineStepConfig(string stepName, Client_PipelineStepConfig_trigger trigger, Client_PipelineStepConfig_action action);
 public sealed record Client_CronTrigger(string cronExpression) : Client_PipelineStepConfig_trigger();
 public sealed record Client_EventTrigger(string topicName) : Client_PipelineStepConfig_trigger();
 [global::System.Text.Json.Serialization.JsonPolymorphicAttribute(TypeDiscriminatorPropertyName = "triggerType")]
@@ -89,6 +90,5 @@ public sealed record Client_EmailAlertAction(string recipientEmail) : Client_Pip
 [global::System.Text.Json.Serialization.JsonDerivedTypeAttribute(typeof(Client_HttpRequestAction), typeDiscriminator: "HttpRequestAction")]
 [global::System.Text.Json.Serialization.JsonDerivedTypeAttribute(typeof(Client_EmailAlertAction), typeDiscriminator: "EmailAlertAction")]
 public closed record Client_PipelineStepConfig_action();
-public sealed record Client_PipelineStepConfig(string stepName, Client_PipelineStepConfig_trigger trigger, Client_PipelineStepConfig_action action);
 #nullable restore
 

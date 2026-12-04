@@ -67,7 +67,7 @@ partial class Client
         var query = global::System.Web.HttpUtility.ParseQueryString(string.Empty);
         if (role is not null)
         {
-            query["role"] = role.ToString();
+            query["role"] = role;
         }
 
         var queryString = query.ToString();

@@ -82,7 +82,7 @@ partial class Client
 
         if (verbose is not null)
         {
-            query["verbose"] = verbose.ToString();
+            query["verbose"] = verbose.ToString().ToLowerInvariant();
         }
 
         var queryString = query.ToString();

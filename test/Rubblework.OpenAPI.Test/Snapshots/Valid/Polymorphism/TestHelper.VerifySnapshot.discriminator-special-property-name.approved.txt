@@ -78,12 +78,12 @@ partial class Client
     }
 }
 
-public sealed record Client_FileNode(string nodeId, global::System.Int64 sizeBytes) : Client_TypedNode(nodeId);
-public sealed record Client_DirectoryNode(string nodeId, int itemCount) : Client_TypedNode(nodeId);
 [global::System.Text.Json.Serialization.JsonPolymorphicAttribute(TypeDiscriminatorPropertyName = "$type")]
 [global::System.Text.Json.Serialization.JsonDerivedTypeAttribute(typeof(Client_FileNode), typeDiscriminator: "file")]
 [global::System.Text.Json.Serialization.JsonDerivedTypeAttribute(typeof(Client_DirectoryNode), typeDiscriminator: "directory")]
 public closed record Client_TypedNode(string nodeId);
+public sealed record Client_FileNode(string nodeId, global::System.Int64 sizeBytes) : Client_TypedNode(nodeId);
+public sealed record Client_DirectoryNode(string nodeId, int itemCount) : Client_TypedNode(nodeId);
 public sealed record Client_FileNode_AllOf_1(global::System.Int64 sizeBytes);
 public sealed record Client_DirectoryNode_AllOf_1(int itemCount);
 #nullable restore

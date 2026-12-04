@@ -67,7 +67,7 @@ partial class Client
         var query = global::System.Web.HttpUtility.ParseQueryString(string.Empty);
         if (category is not null)
         {
-            query["category"] = category.ToString();
+            query["category"] = category;
         }
 
         var queryString = query.ToString();

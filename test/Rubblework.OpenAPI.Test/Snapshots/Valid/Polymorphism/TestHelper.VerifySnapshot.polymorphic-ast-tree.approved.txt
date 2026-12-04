@@ -79,14 +79,14 @@ partial class Client
     }
 }
 
-public sealed record Client_LiteralExpression(double @value) : Client_Expression();
-public sealed record Client_BinaryExpression(Client_BinaryExpression_AllOf_1_operator @operator, Client_Expression left, Client_Expression right) : Client_Expression();
-public sealed record Client_UnaryExpression(Client_UnaryExpression_AllOf_1_operator @operator, Client_Expression operand) : Client_Expression();
 [global::System.Text.Json.Serialization.JsonPolymorphicAttribute(TypeDiscriminatorPropertyName = "nodeType")]
 [global::System.Text.Json.Serialization.JsonDerivedTypeAttribute(typeof(Client_LiteralExpression), typeDiscriminator: "literal")]
 [global::System.Text.Json.Serialization.JsonDerivedTypeAttribute(typeof(Client_BinaryExpression), typeDiscriminator: "binary")]
 [global::System.Text.Json.Serialization.JsonDerivedTypeAttribute(typeof(Client_UnaryExpression), typeDiscriminator: "unary")]
 public closed record Client_Expression();
+public sealed record Client_LiteralExpression(double @value) : Client_Expression();
+public sealed record Client_BinaryExpression(Client_BinaryExpression_AllOf_1_operator @operator, Client_Expression left, Client_Expression right) : Client_Expression();
+public sealed record Client_UnaryExpression(Client_UnaryExpression_AllOf_1_operator @operator, Client_Expression operand) : Client_Expression();
 public sealed record Client_LiteralExpression_AllOf_1(double @value);
 [global::System.Text.Json.Serialization.JsonConverter(typeof(Client_BinaryExpression_AllOf_1_operator_JsonConverter))]
 public enum Client_BinaryExpression_AllOf_1_operator
@@ -112,7 +112,7 @@ internal sealed class Client_BinaryExpression_AllOf_1_operator_JsonConverter : g
 
         return reader.GetString() switch
         {
-            "+" => Client_BinaryExpression_AllOf_1_operator._,
+            "\u002B" => Client_BinaryExpression_AllOf_1_operator._,
             "-" => Client_BinaryExpression_AllOf_1_operator.__2,
             "*" => Client_BinaryExpression_AllOf_1_operator.__3,
             "/" => Client_BinaryExpression_AllOf_1_operator.__4,
@@ -124,7 +124,7 @@ internal sealed class Client_BinaryExpression_AllOf_1_operator_JsonConverter : g
     {
         var wireValue = value switch
         {
-            Client_BinaryExpression_AllOf_1_operator._ => "+",
+            Client_BinaryExpression_AllOf_1_operator._ => "\u002B",
             Client_BinaryExpression_AllOf_1_operator.__2 => "-",
             Client_BinaryExpression_AllOf_1_operator.__3 => "*",
             Client_BinaryExpression_AllOf_1_operator.__4 => "/",

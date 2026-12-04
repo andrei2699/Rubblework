@@ -68,12 +68,12 @@ partial class Client
         var query = global::System.Web.HttpUtility.ParseQueryString(string.Empty);
         if (legacyFilter is not null)
         {
-            query["legacyFilter"] = legacyFilter.ToString();
+            query["legacyFilter"] = legacyFilter;
         }
 
         if (currentFilter is not null)
         {
-            query["currentFilter"] = currentFilter.ToString();
+            query["currentFilter"] = currentFilter;
         }
 
         var queryString = query.ToString();

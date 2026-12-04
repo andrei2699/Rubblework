@@ -79,6 +79,7 @@ partial class Client
     }
 }
 
+public sealed record Client_NumericPrefixEntity(string _1stAddress, string _2ndContact, bool _2faEnabled, Client_NumericPrefixEntity_3dSecureStatus _3dSecureStatus);
 [global::System.Text.Json.Serialization.JsonConverter(typeof(Client_NumericPrefixEntity_3dSecureStatus_JsonConverter))]
 public enum Client_NumericPrefixEntity_3dSecureStatus
 {
@@ -121,7 +122,5 @@ internal sealed class Client_NumericPrefixEntity_3dSecureStatus_JsonConverter : 
         writer.WriteStringValue(wireValue);
     }
 }
-
-public sealed record Client_NumericPrefixEntity(string _1stAddress, string _2ndContact, bool _2faEnabled, Client_NumericPrefixEntity_3dSecureStatus _3dSecureStatus);
 #nullable restore
 

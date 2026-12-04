@@ -1,7 +1,15 @@
+using System.Globalization;
+using System.Text.Json;
+
 namespace Rubblework.OpenApi.Generation.Context;
 
 internal static class GenerationUtils
 {
+    internal static string FormatStringLiteral(string value)
+    {
+        return JsonSerializer.Serialize(value);
+    }
+
     internal static string GetNormalizedName(string name)
     {
         name = IsReservedKeywordName(name) ? $"@{name}" : name;
@@ -38,6 +46,26 @@ internal static class GenerationUtils
             .Replace('~', '_')
             .Replace('\'', '_')
             .Replace('\\', '_');
+    }
+
+    internal static string GetNormalizedEnumMemberName(string value)
+    {
+        var normalizedName = GetNormalizedName(value);
+        var isEscaped = normalizedName.StartsWith("@", StringComparison.Ordinal);
+        var identifier = isEscaped ? normalizedName.Substring(1) : normalizedName;
+        var characters = identifier
+            .Select(
+                (character, index) => IsIdentifierCharacter(character, index == 0) ? character : '_'
+            )
+            .ToArray();
+        var name = new string(characters);
+
+        if (name.Length == 0)
+        {
+            name = "Value";
+        }
+
+        return isEscaped ? $"@{name}" : name;
     }
 
     internal static string? GetObsoleteAttribute(string? deprecatedMessage, string? applyOnHint)
@@ -182,5 +210,34 @@ internal static class GenerationUtils
                 or "where"
                 or "with"
                 or "yield";
+    }
+
+    private static bool IsIdentifierCharacter(char character, bool isStart)
+    {
+        var category = char.GetUnicodeCategory(character);
+
+        if (
+            category
+            is UnicodeCategory.UppercaseLetter
+                or UnicodeCategory.LowercaseLetter
+                or UnicodeCategory.TitlecaseLetter
+                or UnicodeCategory.ModifierLetter
+                or UnicodeCategory.OtherLetter
+                or UnicodeCategory.LetterNumber
+        )
+        {
+            return true;
+        }
+
+        return character == '_'
+            || (
+                !isStart
+                && category
+                    is UnicodeCategory.NonSpacingMark
+                        or UnicodeCategory.SpacingCombiningMark
+                        or UnicodeCategory.DecimalDigitNumber
+                        or UnicodeCategory.ConnectorPunctuation
+                        or UnicodeCategory.Format
+            );
     }
 }

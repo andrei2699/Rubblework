@@ -78,6 +78,7 @@ partial class Client
     }
 }
 
+public sealed record Client_UserPreferencesDto(Client_UserPreferencesDto_theme? theme, Client_UserPreferencesDto_notificationFrequency? notificationFrequency);
 [global::System.Text.Json.Serialization.JsonConverter(typeof(Client_UserPreferencesDto_theme_JsonConverter))]
 public enum Client_UserPreferencesDto_theme
 {
@@ -127,7 +128,5 @@ public enum Client_UserPreferencesDto_notificationFrequency : long
     _7 = 7,
     _30 = 30,
 }
-
-public sealed record Client_UserPreferencesDto(Client_UserPreferencesDto_theme? theme, Client_UserPreferencesDto_notificationFrequency? notificationFrequency);
 #nullable restore
 

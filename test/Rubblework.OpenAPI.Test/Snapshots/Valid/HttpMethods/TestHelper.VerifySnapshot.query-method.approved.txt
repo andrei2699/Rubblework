@@ -80,7 +80,7 @@ partial class Client
 }
 
 public sealed record Client_ItemSearchCriteria(string query, double maxPrice, global::System.Collections.Generic.List<string> tags);
-public sealed record Client_ItemSearchResult_results(string id, string name);
 public sealed record Client_ItemSearchResult(int total, global::System.Collections.Generic.List<Client_ItemSearchResult_results> results);
+public sealed record Client_ItemSearchResult_results(string id, string name);
 #nullable restore
 

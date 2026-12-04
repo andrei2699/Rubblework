@@ -100,8 +100,8 @@ partial class Client
 }
 
 public sealed record Client_PaymentSuccessDto(global::System.Guid receiptId, double amountPaid, global::System.DateTimeOffset paidAt);
-public sealed record Client_ValidationErrorDto_validationErrors(string @field, string message);
 public sealed record Client_ValidationErrorDto(global::System.Collections.Generic.List<Client_ValidationErrorDto_validationErrors> validationErrors);
+public sealed record Client_ValidationErrorDto_validationErrors(string @field, string message);
 public sealed record Client_PaymentDeclinedDto(string declineCode, string reason, bool retryAllowed);
 public sealed record Client_NotFoundDto(string resourceName, string resourceId);
 public union Client_payInvoice_Union_Response(Client_PaymentSuccessDto, Client_ValidationErrorDto, Client_PaymentDeclinedDto, Client_NotFoundDto);

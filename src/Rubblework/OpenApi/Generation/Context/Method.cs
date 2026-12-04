@@ -131,17 +131,7 @@ internal sealed record Method(
         var queryParameters = new StringBuilder();
         foreach (var queryParameter in QueryParameters)
         {
-            var normalizedName = queryParameter.GetNormalizedName();
-            var valueExpression = GetParameterStringValue(context, queryParameter);
-
-            queryParameters.AppendLine(
-                $$"""
-                   if ({{normalizedName}} is not null)
-                   {
-                       query["{{queryParameter.Name}}"] = {{valueExpression}};
-                   }
-                """
-            );
+            queryParameters.AppendLine(FormatQueryParameter(context, queryParameter));
         }
 
         return QueryParameters.Count > 0
@@ -162,15 +152,102 @@ internal sealed record Method(
                 """;
     }
 
+    private static string FormatQueryParameter(IGeneratedTypeLookup context, Parameter parameter)
+    {
+        var parameterName = parameter.GetNormalizedName();
+        var parameterKey = GenerationUtils.FormatStringLiteral(parameter.Name);
+
+        if (context[parameter.TypeReference.Name] is not Array array)
+        {
+            var value = GetParameterStringValue(context, parameter);
+            return $$"""
+                   if ({{parameterName}} is not null)
+                   {
+                       query[{{parameterKey}}] = {{value}};
+                   }
+                """;
+        }
+
+        if (parameter.Style == QueryParameterStyle.Form && parameter.Explode)
+        {
+            var itemValue = GetParameterValueString(context, array.WrappedTypeReference, "value");
+            return $$"""
+                   if ({{parameterName}} is not null)
+                   {
+                       foreach (var value in {{parameterName}})
+                       {
+                           query.Add({{parameterKey}}, {{itemValue}});
+                       }
+                   }
+                """;
+        }
+
+        var separator = parameter.Style switch
+        {
+            QueryParameterStyle.Form => ",",
+            QueryParameterStyle.SpaceDelimited => " ",
+            QueryParameterStyle.PipeDelimited => "|",
+            _ => throw new InvalidOperationException(
+                $"Query array parameter '{parameter.Name}' uses unsupported style '{parameter.Style}'."
+            ),
+        };
+        var serializedItems = GetJoinedQueryArrayValues(context, parameter, array, separator);
+
+        return $$"""
+               if ({{parameterName}} is not null)
+               {
+                   query[{{parameterKey}}] = {{serializedItems}};
+               }
+            """;
+    }
+
+    private static string GetJoinedQueryArrayValues(
+        IGeneratedTypeLookup context,
+        Parameter parameter,
+        Array array,
+        string separator
+    )
+    {
+        var itemValue = GetParameterValueString(context, array.WrappedTypeReference, "value");
+        var separatorLiteral = GenerationUtils.FormatStringLiteral(separator);
+        var parameterName = parameter.GetNormalizedName();
+
+        return $"global::System.String.Join({separatorLiteral}, global::System.Linq.Enumerable.Select({parameterName}, value => {itemValue}))";
+    }
+
     private static string GetParameterStringValue(IGeneratedTypeLookup context, Parameter parameter)
     {
         var parameterName = parameter.GetNormalizedName();
-        return context[parameter.TypeReference.Name] switch
+        return GetParameterValueString(
+            context,
+            context[parameter.TypeReference.Name],
+            parameterName
+        );
+    }
+
+    private static string GetParameterValueString(
+        IGeneratedTypeLookup context,
+        GeneratedTypeReference typeReference,
+        string valueExpression
+    )
+    {
+        return GetParameterValueString(context, context[typeReference.Name], valueExpression);
+    }
+
+    private static string GetParameterValueString(
+        IGeneratedTypeLookup context,
+        GeneratedType type,
+        string valueExpression
+    )
+    {
+        return type switch
         {
             EnumType { Kind: EnumKind.String } =>
-                $"global::System.Text.Json.JsonSerializer.Deserialize<string>(global::System.Text.Json.JsonSerializer.Serialize({parameterName}))!",
-            EnumType => $"global::System.Text.Json.JsonSerializer.Serialize({parameterName})",
-            _ => $"{parameterName}.ToString()",
+                $"global::System.Text.Json.JsonSerializer.Deserialize<string>(global::System.Text.Json.JsonSerializer.Serialize({valueExpression}))!",
+            EnumType => $"global::System.Text.Json.JsonSerializer.Serialize({valueExpression})",
+            Primitive { Name: "string" } => valueExpression,
+            Primitive { Name: "bool" } => $"{valueExpression}.ToString().ToLowerInvariant()",
+            _ => $"{valueExpression}.ToString()",
         };
     }
 
