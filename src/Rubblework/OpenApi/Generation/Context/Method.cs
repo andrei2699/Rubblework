@@ -333,7 +333,7 @@ internal sealed record Method(
     {
         var responseTypes = Responses
             .Select(r => r.Reference)
-            .Where(r => r is GeneratedTypeReference.ResolvedType { Type: not VoidType })
+            .Where(r => r is not GeneratedTypeReference.ResolvedType { Type: VoidType })
             .ToList();
 
         return responseTypes.Count <= 1
