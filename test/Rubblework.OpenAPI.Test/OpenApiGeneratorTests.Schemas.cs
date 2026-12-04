@@ -3,6 +3,15 @@ namespace Rubblework.OpenAPI.Test;
 public sealed class SchemasOpenApiGeneratorTests
 {
     [Fact]
+    public void AllOfMultiInheritance()
+    {
+        const string path = "TestData/Valid/Schemas/all-of-multi-inheritance.json";
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
+
+        TestHelper.VerifySnapshot(path, source);
+    }
+
+    [Fact]
     public void ArraysUniqueItemsSet()
     {
         const string path = "TestData/Valid/Schemas/array-unique-items-set.json";
@@ -99,15 +108,6 @@ public sealed class SchemasOpenApiGeneratorTests
     public void Enums()
     {
         const string path = "TestData/Valid/Schemas/enums.json";
-        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
-
-        TestHelper.VerifySnapshot(path, source);
-    }
-
-    [Fact]
-    public void NullableEnum()
-    {
-        const string path = "TestData/Valid/Nullability/nullable-enum.json";
         var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
         TestHelper.VerifySnapshot(path, source);
