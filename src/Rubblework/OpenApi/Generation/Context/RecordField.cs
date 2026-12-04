@@ -2,9 +2,12 @@ using Rubblework.OpenApi.Generation.Format;
 
 namespace Rubblework.OpenApi.Generation.Context;
 
-internal closed record RecordField(string Name, string? DeprecatedMessage) : ICodeFormatter
+internal closed record RecordField(string Name, string? DeprecatedMessage)
 {
-    public abstract CodeSnippet Format(IGeneratedTypeLookup context, GeneratedType? ownerType);
+    public abstract CodeSnippet Format(
+        IGeneratedTypeLookup context,
+        string? obsoleteAttributeTarget
+    );
 
     public string GetNormalizedName()
     {
@@ -46,11 +49,12 @@ internal closed record RecordField(string Name, string? DeprecatedMessage) : ICo
         return name;
     }
 
-    protected CodeSnippet GetDeprecatedAttributeSnippetIfNeeded(GeneratedType? ownerType)
+    protected CodeSnippet GetDeprecatedAttributeSnippetIfNeeded(string? obsoleteAttributeTarget)
     {
-        var applyOn = ownerType is Record ? "property" : null;
-
-        var obsoleteAttribute = GenerationUtils.GetObsoleteAttribute(DeprecatedMessage, applyOn);
+        var obsoleteAttribute = GenerationUtils.GetObsoleteAttribute(
+            DeprecatedMessage,
+            obsoleteAttributeTarget
+        );
 
         return obsoleteAttribute is not null
             ? CodeSnippet.FromString(obsoleteAttribute)

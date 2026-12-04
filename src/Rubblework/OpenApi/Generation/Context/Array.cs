@@ -8,9 +8,13 @@ internal sealed record Array(
     bool UniqueElements
 ) : GeneratedType(IsNullable), ICodeFormatter
 {
-    public CodeSnippet Format(IGeneratedTypeLookup context, GeneratedType? ownerType)
+    public CodeSnippet Format(IGeneratedTypeLookup context)
     {
-        var wrappedType = context[WrappedTypeReference.Name];
+        var wrappedType = context[WrappedTypeReference.Name] with
+        {
+            IsNullable =
+                context[WrappedTypeReference.Name].IsNullable || WrappedTypeReference.IsNullable,
+        };
 
         return CodeSnippet
             .FromString($"{GetCollectionType()}<")

@@ -42,7 +42,7 @@ internal sealed record Method(
         return types;
     }
 
-    public CodeSnippet Format(IGeneratedTypeLookup context, GeneratedType? ownerType)
+    public CodeSnippet Format(IGeneratedTypeLookup context)
     {
         var methodParameters = PathParameters
             .Concat(QueryParameters)

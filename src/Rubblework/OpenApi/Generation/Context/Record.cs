@@ -14,14 +14,14 @@ internal sealed record Record(
 
     public override string GetTypeName() => Name;
 
-    public CodeSnippet Format(IGeneratedTypeLookup context, GeneratedType? ownerType)
+    public CodeSnippet Format(IGeneratedTypeLookup context)
     {
         var nullableParametersAtTheEnd = GetNonPolymorphicParameters()
             .OrderBy(p => p.DefaultValue is not null);
 
         var parametersString = CodeSnippet.Join(
             ", ",
-            nullableParametersAtTheEnd.Select(p => p.Format(context, this))
+            nullableParametersAtTheEnd.Select(p => p.Format(context, "property"))
         );
 
         var recordDefinitionSnippet = CodeSnippet
@@ -41,7 +41,7 @@ internal sealed record Record(
 
         var constantsString = CodeSnippet.Join(
             "\n",
-            Constants.Select(c => c.Format(context, this))
+            Constants.Select(c => c.Format(context, "property"))
         );
 
         return recordDefinitionSnippet
