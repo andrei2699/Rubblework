@@ -54,7 +54,9 @@ internal sealed record Record(
 
     private string GetModifiers()
     {
-        return PolymorphicInfo?.Subtypes.Count > 0 ? "public closed" : "public sealed";
+        return PolymorphicInfo?.DiscriminatorMapping.Count > 0
+            ? "public closed"
+            : "public sealed";
     }
 
     private CodeSnippet GetBaseRecordDefinition()
@@ -104,12 +106,16 @@ internal sealed record Record(
 
     private List<Parameter> GetNonPolymorphicParameters()
     {
-        return
-        [
-            .. Parameters.Where(p =>
-                p.Name != PolymorphicInfo?.DiscriminatorPropertyName
-                && p.Name != BaseRecord?.PolymorphicInfo?.DiscriminatorPropertyName
-            ),
-        ];
+        var discriminatorPropertyNames = new HashSet<string>();
+
+        for (var record = this; record is not null; record = record.BaseRecord)
+        {
+            if (record.PolymorphicInfo is not null)
+            {
+                discriminatorPropertyNames.Add(record.PolymorphicInfo.DiscriminatorPropertyName);
+            }
+        }
+
+        return [.. Parameters.Where(p => !discriminatorPropertyNames.Contains(p.Name))];
     }
 }

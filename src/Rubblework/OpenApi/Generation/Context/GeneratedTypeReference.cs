@@ -20,6 +20,7 @@ internal closed class GeneratedTypeReference
     internal sealed class AllOfReference : GeneratedTypeReference
     {
         public List<GeneratedTypeReference> References { get; init; } = [];
+        public PolymorphicInfo? PolymorphicInfo { get; init; }
     }
 
     internal sealed class AnyOfReference : GeneratedTypeReference

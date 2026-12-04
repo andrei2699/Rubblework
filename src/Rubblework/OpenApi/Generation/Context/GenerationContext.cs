@@ -47,7 +47,7 @@ internal sealed class GenerationContext
 
     public void AddComponent(string componentName, IOpenApiSchema schema)
     {
-        var generatedReferences = GetOrGenerateTypeReferences(componentName, schema);
+        var generatedReferences = GetOrGenerateTypeReferences(componentName, schema, true);
 
         foreach (var reference in generatedReferences)
         {
@@ -60,7 +60,7 @@ internal sealed class GenerationContext
         IOpenApiSchema schema
     )
     {
-        return GetOrGenerateTypeReferences(generatedTypeName, schema).Last();
+        return GetOrGenerateTypeReferences(generatedTypeName, schema, true).Last();
     }
 
     private GeneratedTypeReference.ResolvedType ResolveReference(GeneratedTypeReference reference)
@@ -91,10 +91,13 @@ internal sealed class GenerationContext
                     .Select(r => r!)
                     .Cast<Record>()
                     .ToList();
-                var baseRecord =
+                var referencedRecord =
                     references.Count == 1
                         ? allRecords.FirstOrDefault(r => r.Name == references[0].Name)
                         : null;
+                var baseRecord = referencedRecord?.PolymorphicInfo is not null
+                    ? referencedRecord
+                    : null;
 
                 var parameters = allRecords
                     .SelectMany(r => r.Parameters)
@@ -108,7 +111,13 @@ internal sealed class GenerationContext
                     .ToList();
 
                 var resolvedRecord = GeneratedTypeReference.FromResolved(
-                    new Record(reference.Name, reference.IsNullable, parameters, constants, null)
+                    new Record(
+                        reference.Name,
+                        reference.IsNullable,
+                        parameters,
+                        constants,
+                        allOfReference.PolymorphicInfo
+                    )
                     {
                         BaseRecord = baseRecord,
                     }
@@ -156,7 +165,8 @@ internal sealed class GenerationContext
 
     private List<GeneratedTypeReference> GetOrGenerateTypeReferences(
         string generatedTypeName,
-        IOpenApiSchema schema
+        IOpenApiSchema schema,
+        bool includeDiscriminator
     )
     {
         if (TryGetExistingGeneratedType(schema, out var existingType))
@@ -166,7 +176,12 @@ internal sealed class GenerationContext
 
         if (schema.OneOf is not null)
         {
-            return GenerateUnions(generatedTypeName, schema.OneOf, false, schema.Discriminator);
+            return GenerateUnions(
+                generatedTypeName,
+                schema.OneOf,
+                false,
+                includeDiscriminator ? schema.Discriminator : null
+            );
         }
 
         if (schema.AnyOf is not null)
@@ -213,11 +228,17 @@ internal sealed class GenerationContext
                 ),
             ],
             JsonSchemaType.Array => GetOrGenerateArrayType(generatedTypeName, schema, isNullable),
-            JsonSchemaType.Object => GetOrGenerateRecordType(generatedTypeName, schema, isNullable),
+            JsonSchemaType.Object => GetOrGenerateRecordType(
+                generatedTypeName,
+                schema,
+                isNullable,
+                includeDiscriminator
+            ),
             null when schema.Properties is not null => GetOrGenerateRecordType(
                 generatedTypeName,
                 schema,
-                isNullable
+                isNullable,
+                includeDiscriminator
             ),
             null or JsonSchemaType.Null =>
             [
@@ -230,7 +251,8 @@ internal sealed class GenerationContext
     private List<GeneratedTypeReference> GetOrGenerateRecordType(
         string generatedTypeName,
         IOpenApiSchema schema,
-        bool isNullable
+        bool isNullable,
+        bool includeDiscriminator
     )
     {
         var generatedTypes = new List<GeneratedTypeReference>();
@@ -241,7 +263,23 @@ internal sealed class GenerationContext
             || schema.Properties is null
         )
         {
-            // TODO: can we do better to infer the types?
+            if (schema.AdditionalProperties is not null)
+            {
+                var valueTypes = GetOrGenerateTypeReferences(
+                    generatedTypeName,
+                    schema.AdditionalProperties,
+                    includeDiscriminator
+                );
+                generatedTypes.AddRange(valueTypes);
+
+                generatedTypes.Add(
+                    GeneratedTypeReference.FromResolved(
+                        new Dictionary(valueTypes.Last(), isNullable)
+                    )
+                );
+                return generatedTypes;
+            }
+
             generatedTypes.Add(
                 GeneratedTypeReference.FromResolved(
                     new Dictionary(
@@ -276,7 +314,8 @@ internal sealed class GenerationContext
             {
                 var types = GetOrGenerateTypeReferences(
                     $"{generatedTypeName}_{parameterName}",
-                    parameterSchema
+                    parameterSchema,
+                    true
                 );
 
                 generatedTypes.AddRange(types);
@@ -293,7 +332,9 @@ internal sealed class GenerationContext
             }
         }
 
-        var polymorphicInfo = GetPolymorphicInfo(schema.Discriminator);
+        var polymorphicInfo = includeDiscriminator
+            ? GetPolymorphicInfo(schema.Discriminator)
+            : null;
 
         generatedTypes.AddRange(polymorphicInfo?.Subtypes ?? []);
 
@@ -325,7 +366,7 @@ internal sealed class GenerationContext
             ];
         }
 
-        var generatedItemTypes = GetOrGenerateTypeReferences(generatedTypeName, schema.Items);
+        var generatedItemTypes = GetOrGenerateTypeReferences(generatedTypeName, schema.Items, true);
 
         var itemType = generatedItemTypes.Last();
 
@@ -359,7 +400,11 @@ internal sealed class GenerationContext
             }
             else
             {
-                types = GetOrGenerateTypeReferences($"{generatedTypeName}_Union_{index}", oneOf);
+                types = GetOrGenerateTypeReferences(
+                    $"{generatedTypeName}_Union_{index}",
+                    oneOf,
+                    true
+                );
             }
 
             firstLevelTypeReferences.Add(types.Last());
@@ -382,7 +427,6 @@ internal sealed class GenerationContext
                     IsNullable = isNullable,
                     References = uniqueTypesForUnion,
                 },
-                // GeneratedTypeReference.FromResolved(new Union(generatedTypeName, isNullable, uniqueTypesForUnion))
             ];
         }
 
@@ -404,16 +448,9 @@ internal sealed class GenerationContext
             .. generatedTypesReferences,
             .. polymorphicInfo.Subtypes,
             GeneratedTypeReference.FromResolved(
-                new Record(
-                    generatedTypeName,
-                    isNullable,
-                    [],
-                    [],
-                    polymorphicInfo
-                )
+                new Record(generatedTypeName, isNullable, [], [], polymorphicInfo)
             ),
         ];
-
     }
 
     private List<GeneratedTypeReference> GenerateAllOf(
@@ -422,7 +459,11 @@ internal sealed class GenerationContext
     )
     {
         var generatedTypeReferences = new List<GeneratedTypeReference>();
-        // var topLevelRecordsToMerge = new List<Record>();
+        var allOfReferences = new List<GeneratedTypeReference>();
+        var polymorphicInfo = allOfVariants
+            .Where(variant => variant is not OpenApiSchemaReference)
+            .Select(variant => GetPolymorphicInfo(variant.Discriminator))
+            .FirstOrDefault(info => info is not null);
 
         for (var index = 0; index < allOfVariants.Count; index++)
         {
@@ -437,42 +478,16 @@ internal sealed class GenerationContext
             {
                 references = GetOrGenerateTypeReferences(
                     $"{generatedTypeName}_AllOf_{index}",
-                    allOf
+                    allOf,
+                    false
                 );
-
-                // var topLevelType = references.Last();
-                // if (topLevelType.Type is Record record)
-                // {
-                //     topLevelRecordsToMerge.Add(record);
-                // }
-                // else
-                // {
-                //     throw new InvalidOperationException(
-                //         $"AllOf variant {index} did not generate a record type."
-                //     );
-                // }
             }
 
             generatedTypeReferences.AddRange(references);
+            allOfReferences.Add(references.Last());
         }
 
-        // var parameters = topLevelRecordsToMerge
-        //     .SelectMany(record => record.Parameters)
-        //     .GroupBy(p => p.Name)
-        //     .Select(g => g.First())
-        //     .ToList();
-        // var constants = topLevelRecordsToMerge
-        //     .SelectMany(record => record.Constants)
-        //     .GroupBy(c => c.Name)
-        //     .Select(g => g.First())
-        //     .ToList();
-
         // TODO: handle null value in type with allOf,anyOf,oneOf
-        // generatedTypeReferences.Add(
-        //     GeneratedTypeReference.FromResolved(
-        //         new Record(generatedTypeName, false, parameters, constants, null, null)
-        //     )
-        // );
         return
         [
             .. generatedTypeReferences,
@@ -480,15 +495,9 @@ internal sealed class GenerationContext
             {
                 Name = generatedTypeName,
                 IsNullable = false,
-                References = generatedTypeReferences,
+                References = allOfReferences,
+                PolymorphicInfo = polymorphicInfo,
             },
-            // new GeneratedTypeReference(
-            //     Name: generatedTypeName,
-            //     IsNullable: false,
-            //     AnyOfReferences: null,
-            //     AllOfReferences: generatedTypeReferences,
-            //     Type: new Record(generatedTypeName, false, parameters, constants, null, null)
-            // ),
         ];
     }
 
@@ -619,7 +628,10 @@ internal sealed class GenerationContext
         {
             if (
                 !_generatedTypeReferences.TryGetValue(@ref.Name, out var existingRef)
-                || existingRef is not GeneratedTypeReference.ResolvedType
+                || (
+                    existingRef is not GeneratedTypeReference.ResolvedType
+                    && @ref is not GeneratedTypeReference.Reference
+                )
             )
             {
                 _generatedTypeReferences[@ref.Name] = @ref;
@@ -635,6 +647,16 @@ internal sealed class GenerationContext
 
         if (reference is not GeneratedTypeReference.ResolvedType resolvedType)
         {
+            switch (reference)
+            {
+                case GeneratedTypeReference.AllOfReference allOfReference:
+                    references.AddRange(allOfReference.References);
+                    break;
+                case GeneratedTypeReference.AnyOfReference anyOfReference:
+                    references.AddRange(anyOfReference.References);
+                    break;
+            }
+
             return references;
         }
 
