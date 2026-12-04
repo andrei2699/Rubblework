@@ -17,9 +17,9 @@ internal sealed record Dictionary(GeneratedTypeReference WrappedTypeReference, b
 
         return CodeSnippet
             .FromString($"{GetCollectionType()}<")
-            .WithIdentifier(GetKeyType())
+            .WithTypeReference(GetKeyType())
             .WithString(", ")
-            .WithIdentifier(wrappedType)
+            .WithTypeReference(wrappedType)
             .WithString(">");
     }
 

@@ -7,20 +7,15 @@ internal sealed class FormattingContext(
     List<Method> methods
 )
 {
-    public Dictionary<string, GeneratedType> Context => context;
-
-    public CodeSnippet FormatRecords()
+    public CodeSnippet FormatDeclarations()
     {
         var codeSnippet = CodeSnippet.FromString("");
 
-        return context.Values.Aggregate(codeSnippet, (current, resolvedType) =>
-            resolvedType switch
-            {
-                Record record => current.WithSnippet(record.Format(context, null)).WithNewLine(),
-                Union union => current.WithSnippet(union.Format(context, null)).WithNewLine(),
-                _ => current,
-            }
-        );
+        return context
+            .Values.OfType<ICodeDeclarationFormatter>()
+            .Aggregate(codeSnippet, (current, declaration) =>
+                current.WithSnippet(declaration.Format(context, null)).WithNewLine()
+            );
     }
 
     public CodeSnippet FormatMethods()

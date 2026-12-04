@@ -21,8 +21,10 @@ internal sealed record Parameter(
         type = type with { IsNullable = type.IsNullable | IsNullable };
 
         return GetDeprecatedAttributeSnippetIfNeeded(ownerType)
-            .WithIdentifier(type)
-            .WithString($" {GetNormalizedName()}{GetFormattedDefaultValue()}");
+            .WithTypeReference(type)
+            .WithString(" ")
+            .WithIdentifier(GetNormalizedName())
+            .WithString(GetFormattedDefaultValue());
     }
 
     private string GetFormattedDefaultValue()

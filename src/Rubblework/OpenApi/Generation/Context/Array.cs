@@ -14,7 +14,7 @@ internal sealed record Array(
 
         return CodeSnippet
             .FromString($"{GetCollectionType()}<")
-            .WithIdentifier(wrappedType)
+            .WithTypeReference(wrappedType)
             .WithString(">");
     }
 

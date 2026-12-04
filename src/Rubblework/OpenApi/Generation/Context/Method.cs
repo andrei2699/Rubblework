@@ -74,7 +74,9 @@ internal sealed record Method(
         return deprecatedMessage
             .WithString("public async ")
             .WithSnippet(GetReturnValue(context))
-            .WithString($" {Name}(")
+            .WithString(" ")
+            .WithIdentifier(Name)
+            .WithString("(")
             .WithSnippet(parametersString)
             .WithStringNewLine(")")
             .WithStringNewLine(
@@ -211,7 +213,7 @@ internal sealed record Method(
 
         return CodeSnippet
             .FromString("global::System.Threading.Tasks.Task<")
-            .WithIdentifier(responseType)
+            .WithTypeReference(responseType)
             .WithString(">");
     }
 
@@ -283,7 +285,7 @@ internal sealed record Method(
                             var r = await global::System.Text.Json.JsonSerializer.DeserializeAsync<
                     """
                 )
-                .WithIdentifier(resolvedType)
+                .WithTypeReference(resolvedType)
                 .WithStringNewLine(
                     """
                     >(responseStream, cancellationToken: token);

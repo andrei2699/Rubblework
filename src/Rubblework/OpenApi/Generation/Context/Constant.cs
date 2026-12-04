@@ -11,6 +11,8 @@ internal sealed record Constant(string Name, string Value, string? DeprecatedMes
     )
     {
         return GetDeprecatedAttributeSnippetIfNeeded(ownerType)
-            .WithString($"public const string {GetNormalizedName()} = \"{Value}\";");
+            .WithString("public const string ")
+            .WithIdentifier(GetNormalizedName())
+            .WithString($" = \"{Value}\";");
     }
 }

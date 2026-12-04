@@ -8,7 +8,7 @@ internal sealed record Record(
     List<Parameter> Parameters,
     List<Constant> Constants,
     PolymorphicInfo? PolymorphicInfo
-) : GeneratedType(IsNullable), ICodeFormatter
+) : GeneratedType(IsNullable), ICodeDeclarationFormatter, INamedGeneratedType
 {
     public Record? BaseRecord { get; set; }
 
@@ -28,7 +28,7 @@ internal sealed record Record(
             .FromString("")
             .WithSnippet(GetPolymorphicAnnotations(context))
             .WithString($"{GetModifiers()} record ")
-            .WithTypeName(this)
+            .WithDeclarationName(this)
             .WithString("(")
             .WithSnippet(parametersString)
             .WithString(")")
@@ -71,7 +71,7 @@ internal sealed record Record(
 
         return CodeSnippet
             .FromString(" : ")
-            .WithTypeName(BaseRecord)
+            .WithTypeReference(BaseRecord)
             .WithString($"({parametersString})");
     }
 
@@ -91,7 +91,7 @@ internal sealed record Record(
                 .WithString(
                     "[global::System.Text.Json.Serialization.JsonDerivedTypeAttribute(typeof("
                 )
-                .WithTypeName(typeName)
+                .WithTypeReference(typeName)
                 .WithStringNewLine($"), typeDiscriminator: \"{mapping.Key}\")]");
         }
 
