@@ -34,6 +34,8 @@ internal sealed class GenerationContext
         {
             ResolveReference(reference);
         }
+
+        UpdateBaseRecord();
     }
 
     public void AddMethod(Method method)
@@ -67,6 +69,10 @@ internal sealed class GenerationContext
         {
             case GeneratedTypeReference.AllOfReference allOfReference:
             {
+                var references = allOfReference
+                    .References.Where(r => r is GeneratedTypeReference.Reference)
+                    .ToList();
+
                 var allRecords = allOfReference
                     .References.Select(r =>
                     {
@@ -98,14 +104,8 @@ internal sealed class GenerationContext
                     .ToList();
 
                 var resolvedRecord = GeneratedTypeReference.FromResolved(
-                    new Record(
-                        reference.Name,
-                        reference.IsNullable,
-                        parameters,
-                        constants,
-                        null,
-                        null
-                    )
+                    new Record(reference.Name, reference.IsNullable, parameters, constants, null)
+                
                 );
                 _generatedTypeReferences[reference.Name] = resolvedRecord;
 
@@ -287,20 +287,13 @@ internal sealed class GenerationContext
             }
         }
 
-        var polymorphicInfo = GetPolymorphicInfo(generatedTypeName, schema.Discriminator);
+        var polymorphicInfo = GetPolymorphicInfo(schema.Discriminator);
 
         generatedTypes.AddRange(polymorphicInfo?.Subtypes ?? []);
 
         generatedTypes.Add(
             GeneratedTypeReference.FromResolved(
-                new Record(
-                    generatedTypeName,
-                    isNullable,
-                    parameters,
-                    constants,
-                    polymorphicInfo,
-                    null
-                )
+                new Record(generatedTypeName, isNullable, parameters, constants, polymorphicInfo)
             )
         );
         return generatedTypes;
@@ -473,17 +466,9 @@ internal sealed class GenerationContext
         };
     }
 
-    private PolymorphicInfo? GetPolymorphicInfo(
-        string generatedTypeName,
-        OpenApiDiscriminator? discriminator
-    )
+    private static PolymorphicInfo? GetPolymorphicInfo(OpenApiDiscriminator? discriminator)
     {
-        if (discriminator is null)
-        {
-            return null;
-        }
-
-        if (discriminator.Mapping is null || discriminator.Mapping.Count == 0)
+        if (discriminator?.Mapping is null || discriminator.Mapping.Count == 0)
         {
             return null;
         }
@@ -631,6 +616,40 @@ internal sealed class GenerationContext
         }
 
         return references;
+    }
+
+    private void UpdateBaseRecord()
+    {
+        foreach (var reference in _generatedTypeReferences.Values)
+        {
+            if (
+                reference
+                is not GeneratedTypeReference.ResolvedType
+                {
+                    Type: Record { PolymorphicInfo: not null } parentRecord
+                }
+            )
+            {
+                continue;
+            }
+
+            foreach (
+                var subTypeResolved in parentRecord.PolymorphicInfo.Subtypes.Select(
+                    generatedTypeReference => _generatedTypeReferences[generatedTypeReference.Name]
+                )
+            )
+            {
+                if (
+                    subTypeResolved is GeneratedTypeReference.ResolvedType
+                    {
+                        Type: Record subTypeRecord
+                    }
+                )
+                {
+                    subTypeRecord.BaseRecord = parentRecord;
+                }
+            }
+        }
     }
 
     private static string GetIntegerType(string? format)

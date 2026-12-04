@@ -7,15 +7,17 @@ internal sealed record Record(
     bool IsNullable,
     List<Parameter> Parameters,
     List<Constant> Constants,
-    PolymorphicInfo? PolymorphicInfo,
-    Record? ParentRecord
+    PolymorphicInfo? PolymorphicInfo
 ) : GeneratedType(IsNullable), ICodeFormatter
 {
+    public Record? BaseRecord { get; set; }
+
     public override string GetTypeName() => Name;
 
     public CodeSnippet Format(Dictionary<string, GeneratedType> context, GeneratedType? ownerType)
     {
-        var nullableParametersAtTheEnd = Parameters.OrderBy(p => p.DefaultValue is not null);
+        var nullableParametersAtTheEnd = GetNonPolymorphicParameters()
+            .OrderBy(p => p.DefaultValue is not null);
 
         var parametersString = CodeSnippet.Join(
             ", ",
@@ -23,12 +25,14 @@ internal sealed record Record(
         );
 
         var recordDefinitionSnippet = CodeSnippet
-            .FromString(GetPolymorphicAnnotations())
+            .FromString("")
+            .WithSnippet(GetPolymorphicAnnotations(context))
             .WithString($"{GetModifiers()} record ")
             .WithTypeName(this)
             .WithString("(")
             .WithSnippet(parametersString)
-            .WithString(")");
+            .WithString(")")
+            .WithSnippet(GetBaseRecordDefinition());
 
         if (Constants.Count <= 0)
         {
@@ -53,8 +57,53 @@ internal sealed record Record(
         return PolymorphicInfo?.Subtypes.Count > 0 ? "public closed" : "public sealed";
     }
 
-    private string GetPolymorphicAnnotations()
+    private CodeSnippet GetBaseRecordDefinition()
     {
-        return "";
+        if (BaseRecord is null)
+        {
+            return CodeSnippet.FromString("");
+        }
+
+        var parametersString = string.Join(
+            ", ",
+            BaseRecord.GetNonPolymorphicParameters().Select(p => p.Name)
+        );
+
+        return CodeSnippet
+            .FromString(" : ")
+            .WithTypeName(BaseRecord)
+            .WithString($"({parametersString})");
+    }
+
+    private CodeSnippet GetPolymorphicAnnotations(Dictionary<string, GeneratedType> context)
+    {
+        if (PolymorphicInfo is null)
+        {
+            return CodeSnippet.FromString("");
+        }
+
+        var derivedTypesSnippet = CodeSnippet.FromString("");
+
+        foreach (var mapping in PolymorphicInfo.DiscriminatorMapping)
+        {
+            var typeName = context[mapping.Value.Name];
+            derivedTypesSnippet = derivedTypesSnippet
+                .WithString(
+                    "[global::System.Text.Json.Serialization.JsonDerivedTypeAttribute(typeof("
+                )
+                .WithTypeName(typeName)
+                .WithStringNewLine($"), typeDiscriminator: \"{mapping.Key}\")]");
+        }
+
+        return CodeSnippet
+            .FromStringNewLine(
+                $"[global::System.Text.Json.Serialization.JsonPolymorphicAttribute(TypeDiscriminatorPropertyName = \"{PolymorphicInfo.DiscriminatorPropertyName}\")]"
+            )
+            .WithSnippet(derivedTypesSnippet);
+    }
+
+    private List<Parameter> GetNonPolymorphicParameters()
+    {
+        return [.. Parameters.Where(p => p.Name != PolymorphicInfo?.DiscriminatorPropertyName)];
     }
 }
