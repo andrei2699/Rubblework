@@ -97,9 +97,9 @@ Client_spec.g.cs
 
    }
    
-   public sealed record Client_EmailNotification(string channel, string recipient, string subject, string htmlBody) : Client_Notification(recipient);
-public sealed record Client_SmsNotification(string channel, string recipient, string messageText) : Client_Notification(recipient);
-public sealed record Client_PushNotification(string channel, string recipient, int badge, string sound) : Client_Notification(recipient);
+   public sealed record Client_EmailNotification(string recipient, string subject, string htmlBody) : Client_Notification(recipient);
+public sealed record Client_SmsNotification(string recipient, string messageText) : Client_Notification(recipient);
+public sealed record Client_PushNotification(string recipient, int badge, string sound) : Client_Notification(recipient);
 [global::System.Text.Json.Serialization.JsonPolymorphicAttribute(TypeDiscriminatorPropertyName = "channel")]
 [global::System.Text.Json.Serialization.JsonDerivedTypeAttribute(typeof(Client_EmailNotification), typeDiscriminator: "email_channel")]
 [global::System.Text.Json.Serialization.JsonDerivedTypeAttribute(typeof(Client_SmsNotification), typeDiscriminator: "sms_channel")]

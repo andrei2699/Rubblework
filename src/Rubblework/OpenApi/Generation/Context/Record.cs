@@ -104,6 +104,12 @@ internal sealed record Record(
 
     private List<Parameter> GetNonPolymorphicParameters()
     {
-        return [.. Parameters.Where(p => p.Name != PolymorphicInfo?.DiscriminatorPropertyName)];
+        return
+        [
+            .. Parameters.Where(p =>
+                p.Name != PolymorphicInfo?.DiscriminatorPropertyName
+                && p.Name != BaseRecord?.PolymorphicInfo?.DiscriminatorPropertyName
+            ),
+        ];
     }
 }

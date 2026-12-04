@@ -91,6 +91,10 @@ internal sealed class GenerationContext
                     .Select(r => r!)
                     .Cast<Record>()
                     .ToList();
+                var baseRecord =
+                    references.Count == 1
+                        ? allRecords.FirstOrDefault(r => r.Name == references[0].Name)
+                        : null;
 
                 var parameters = allRecords
                     .SelectMany(r => r.Parameters)
@@ -105,7 +109,9 @@ internal sealed class GenerationContext
 
                 var resolvedRecord = GeneratedTypeReference.FromResolved(
                     new Record(reference.Name, reference.IsNullable, parameters, constants, null)
-                
+                    {
+                        BaseRecord = baseRecord,
+                    }
                 );
                 _generatedTypeReferences[reference.Name] = resolvedRecord;
 
@@ -160,12 +166,12 @@ internal sealed class GenerationContext
 
         if (schema.OneOf is not null)
         {
-            return GenerateUnions(generatedTypeName, schema.OneOf, false);
+            return GenerateUnions(generatedTypeName, schema.OneOf, false, schema.Discriminator);
         }
 
         if (schema.AnyOf is not null)
         {
-            return GenerateUnions(generatedTypeName, schema.AnyOf, false);
+            return GenerateUnions(generatedTypeName, schema.AnyOf, false, null);
         }
 
         if (schema.AllOf is not null)
@@ -335,7 +341,8 @@ internal sealed class GenerationContext
     private List<GeneratedTypeReference> GenerateUnions(
         string generatedTypeName,
         IList<IOpenApiSchema> oneOfVariants,
-        bool isNullable
+        bool isNullable,
+        OpenApiDiscriminator? discriminator
     )
     {
         // TODO: handle nullable combinations
@@ -364,17 +371,49 @@ internal sealed class GenerationContext
             .Select(g => g.First())
             .ToList();
 
+        if (discriminator is null)
+        {
+            return
+            [
+                .. generatedTypesReferences,
+                new GeneratedTypeReference.AnyOfReference
+                {
+                    Name = generatedTypeName,
+                    IsNullable = isNullable,
+                    References = uniqueTypesForUnion,
+                },
+                // GeneratedTypeReference.FromResolved(new Union(generatedTypeName, isNullable, uniqueTypesForUnion))
+            ];
+        }
+
+        var polymorphicInfo = GetPolymorphicInfo(discriminator)!;
+
+        foreach (var variant in oneOfVariants.OfType<OpenApiSchemaReference>())
+        {
+            var subtypeName = variant.Reference.Id;
+            if (subtypeName is null)
+            {
+                continue;
+            }
+
+            AddImplicitDiscriminatorMapping(polymorphicInfo, subtypeName);
+        }
+
         return
         [
             .. generatedTypesReferences,
-            new GeneratedTypeReference.AnyOfReference
-            {
-                Name = generatedTypeName,
-                IsNullable = isNullable,
-                References = uniqueTypesForUnion,
-            },
-            // GeneratedTypeReference.FromResolved(new Union(generatedTypeName, isNullable, uniqueTypesForUnion))
+            .. polymorphicInfo.Subtypes,
+            GeneratedTypeReference.FromResolved(
+                new Record(
+                    generatedTypeName,
+                    isNullable,
+                    [],
+                    [],
+                    polymorphicInfo
+                )
+            ),
         ];
+
     }
 
     private List<GeneratedTypeReference> GenerateAllOf(
@@ -468,13 +507,15 @@ internal sealed class GenerationContext
 
     private static PolymorphicInfo? GetPolymorphicInfo(OpenApiDiscriminator? discriminator)
     {
-        if (discriminator?.Mapping is null || discriminator.Mapping.Count == 0)
+        if (discriminator is null)
         {
             return null;
         }
 
-        var discriminatorMapping = discriminator
-            .Mapping.Select(kvp =>
+        var mapping = discriminator.Mapping ?? new Dictionary<string, OpenApiSchemaReference>();
+
+        var discriminatorMapping = mapping
+            .Select(kvp =>
             {
                 var subtypeName = kvp.Key;
                 var subTypeReference = kvp.Value;
@@ -650,6 +691,44 @@ internal sealed class GenerationContext
                 }
             }
         }
+
+        foreach (var reference in _generatedTypeReferences.Values)
+        {
+            if (
+                reference
+                is not GeneratedTypeReference.ResolvedType
+                {
+                    Type: Record { BaseRecord.PolymorphicInfo: not null } subTypeRecord
+                }
+            )
+            {
+                continue;
+            }
+
+            AddImplicitDiscriminatorMapping(
+                subTypeRecord.BaseRecord.PolymorphicInfo,
+                subTypeRecord.Name
+            );
+        }
+    }
+
+    private static void AddImplicitDiscriminatorMapping(
+        PolymorphicInfo polymorphicInfo,
+        string subtypeName
+    )
+    {
+        if (
+            polymorphicInfo.DiscriminatorMapping.ContainsKey(subtypeName)
+            || polymorphicInfo.DiscriminatorMapping.Values.Any(r => r.Name == subtypeName)
+        )
+        {
+            return;
+        }
+
+        polymorphicInfo.DiscriminatorMapping.Add(
+            subtypeName,
+            new GeneratedTypeReference.Reference { Name = subtypeName, IsNullable = false }
+        );
     }
 
     private static string GetIntegerType(string? format)
