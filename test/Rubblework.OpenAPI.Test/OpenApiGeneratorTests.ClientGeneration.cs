@@ -105,25 +105,23 @@ public sealed class ClientGenerationOpenApiGeneratorTests
         TestHelper.VerifySnapshot(path, source);
     }
 
-    // TODO: handle this types
-    // [Fact]
-    // public void PaginationWrappers()
-    // {
-    //     const string path = "TestData/Valid/ClientGeneration/pagination-wrappers.json";
-    //     var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
-    //
-    //     TestHelper.VerifySnapshot(path, source);
-    // }
+    [Fact]
+    public void PaginationWrappers()
+    {
+        const string path = "TestData/Valid/ClientGeneration/pagination-wrappers.json";
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
 
-    // TODO: handle this types for list in query parameters with explode and not explode
-    // [Fact]
-    // public void ParameterCollectionFormats()
-    // {
-    //     const string path = "TestData/Valid/ClientGeneration/parameter-collection-formats.json";
-    //     var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
-    //
-    //     TestHelper.VerifySnapshot(path, source);
-    // }
+        TestHelper.VerifySnapshot(path, source);
+    }
+
+    [Fact]
+    public void ParameterCollectionFormats()
+    {
+        const string path = "TestData/Valid/ClientGeneration/parameter-collection-formats.json";
+        var source = TestHelper.GetSourceWithPathWithFileScopedNamespace(path);
+
+        TestHelper.VerifySnapshot(path, source);
+    }
 
     [Fact]
     public void PartialContentRange206()

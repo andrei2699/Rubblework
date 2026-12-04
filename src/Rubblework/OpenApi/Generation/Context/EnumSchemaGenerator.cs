@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.OpenApi;
 
 namespace Rubblework.OpenApi.Generation.Context;
@@ -99,7 +98,7 @@ internal sealed class EnumSchemaGenerator : ISchemaTypeGenerator
 
         foreach (var wireValue in values)
         {
-            var name = GetNormalizedMemberName(wireValue);
+            var name = GenerationUtils.GetNormalizedEnumMemberName(wireValue);
             var identifier = name;
             var suffix = 2;
 
@@ -112,38 +111,6 @@ internal sealed class EnumSchemaGenerator : ISchemaTypeGenerator
         }
 
         return enumValues;
-    }
-
-    private static string GetNormalizedMemberName(string value)
-    {
-        var normalizedName = GenerationUtils.GetNormalizedName(value);
-        var isEscaped = normalizedName.StartsWith("@", StringComparison.Ordinal);
-        var identifier = isEscaped ? normalizedName.Substring(1) : normalizedName;
-        var characters = identifier
-            .Select(
-                (character, index) =>
-                    (
-                        index == 0
-                            ? SyntaxFacts.IsIdentifierStartCharacter(character)
-                            : SyntaxFacts.IsIdentifierPartCharacter(character)
-                    )
-                        ? character
-                        : '_'
-            )
-            .ToArray();
-        var result = new string(characters);
-
-        if (result.Length == 0)
-        {
-            result = "Value";
-        }
-
-        if (!SyntaxFacts.IsIdentifierStartCharacter(result[0]))
-        {
-            result = $"_{result}";
-        }
-
-        return isEscaped ? $"@{result}" : result;
     }
 
     private static bool IsNullSentinel(JsonNode? value)

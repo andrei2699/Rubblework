@@ -78,6 +78,7 @@ partial class Client
     }
 }
 
+public sealed record Client_DefaultsModel(string stringWithDefault = "unassigned", int intWithDefault = 100, double doubleWithDefault = 9.99, bool boolWithDefault = true, Client_DefaultsModel_enumWithDefault enumWithDefault = Client_DefaultsModel_enumWithDefault.Pending, global::System.Collections.Generic.List<string> emptyArrayDefault = default!);
 [global::System.Text.Json.Serialization.JsonConverter(typeof(Client_DefaultsModel_enumWithDefault_JsonConverter))]
 public enum Client_DefaultsModel_enumWithDefault
 {
@@ -120,7 +121,5 @@ internal sealed class Client_DefaultsModel_enumWithDefault_JsonConverter : globa
         writer.WriteStringValue(wireValue);
     }
 }
-
-public sealed record Client_DefaultsModel(string stringWithDefault = "unassigned", int intWithDefault = 100, double doubleWithDefault = 9.99, bool boolWithDefault = true, Client_DefaultsModel_enumWithDefault enumWithDefault = Client_DefaultsModel_enumWithDefault.Pending, global::System.Collections.Generic.List<string> emptyArrayDefault = default!);
 #nullable restore
 

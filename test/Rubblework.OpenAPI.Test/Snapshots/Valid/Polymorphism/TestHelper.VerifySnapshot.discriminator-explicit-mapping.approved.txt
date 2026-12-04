@@ -78,14 +78,14 @@ partial class Client
     }
 }
 
-public sealed record Client_EmailNotification(string recipient, string subject, string htmlBody) : Client_Notification(recipient);
-public sealed record Client_SmsNotification(string recipient, string messageText) : Client_Notification(recipient);
-public sealed record Client_PushNotification(string recipient, int badge, string sound) : Client_Notification(recipient);
 [global::System.Text.Json.Serialization.JsonPolymorphicAttribute(TypeDiscriminatorPropertyName = "channel")]
 [global::System.Text.Json.Serialization.JsonDerivedTypeAttribute(typeof(Client_EmailNotification), typeDiscriminator: "email_channel")]
 [global::System.Text.Json.Serialization.JsonDerivedTypeAttribute(typeof(Client_SmsNotification), typeDiscriminator: "sms_channel")]
 [global::System.Text.Json.Serialization.JsonDerivedTypeAttribute(typeof(Client_PushNotification), typeDiscriminator: "push_channel")]
 public closed record Client_Notification(string recipient);
+public sealed record Client_EmailNotification(string recipient, string subject, string htmlBody) : Client_Notification(recipient);
+public sealed record Client_SmsNotification(string recipient, string messageText) : Client_Notification(recipient);
+public sealed record Client_PushNotification(string recipient, int badge, string sound) : Client_Notification(recipient);
 public sealed record Client_EmailNotification_AllOf_1(string subject, string htmlBody);
 public sealed record Client_SmsNotification_AllOf_1(string messageText);
 public sealed record Client_PushNotification_AllOf_1(int badge, string sound);

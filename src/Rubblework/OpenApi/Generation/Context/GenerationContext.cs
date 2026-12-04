@@ -36,6 +36,24 @@ internal sealed class GenerationContext
 
     public void AddComponent(string componentName, IOpenApiSchema schema)
     {
+        if (
+            (
+                SchemaTypeGeneration.IsType(schema, JsonSchemaType.Object)
+                || (schema.Type is null && schema.Properties is not null)
+            )
+            && schema.Properties is not null
+            && schema.AdditionalProperties is null
+        )
+        {
+            _typeReferences.Register(
+                new GeneratedTypeReference.Reference
+                {
+                    Name = componentName,
+                    IsNullable = SchemaTypeGeneration.IsNullable(schema),
+                }
+            );
+        }
+
         _schemaGenerator.Generate(componentName, schema, SchemaGenerationMode.IncludeDiscriminator);
     }
 

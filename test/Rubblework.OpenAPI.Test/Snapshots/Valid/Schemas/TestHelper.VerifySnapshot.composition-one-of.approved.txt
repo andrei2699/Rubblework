@@ -79,6 +79,7 @@ partial class Client
 
 public sealed record Client_CreditCardPayment(string cardNumber, int expiryMonth, int expiryYear, string cvv);
 public sealed record Client_BankTransferPayment(string iban, string bic);
+public sealed record Client_CryptoPayment(string walletAddress, Client_CryptoPayment_currency currency);
 [global::System.Text.Json.Serialization.JsonConverter(typeof(Client_CryptoPayment_currency_JsonConverter))]
 public enum Client_CryptoPayment_currency
 {
@@ -122,7 +123,6 @@ internal sealed class Client_CryptoPayment_currency_JsonConverter : global::Syst
     }
 }
 
-public sealed record Client_CryptoPayment(string walletAddress, Client_CryptoPayment_currency currency);
 public union Client_processPaymentRequest(Client_CreditCardPayment, Client_BankTransferPayment, Client_CryptoPayment);
 #nullable restore
 

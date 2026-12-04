@@ -78,6 +78,11 @@ partial class Client
     }
 }
 
+[global::System.Text.Json.Serialization.JsonPolymorphicAttribute(TypeDiscriminatorPropertyName = "deviceType")]
+[global::System.Text.Json.Serialization.JsonDerivedTypeAttribute(typeof(Client_MobileDevice), typeDiscriminator: "Mobile")]
+[global::System.Text.Json.Serialization.JsonDerivedTypeAttribute(typeof(Client_DesktopDevice), typeDiscriminator: "Desktop")]
+[global::System.Text.Json.Serialization.JsonDerivedTypeAttribute(typeof(Client_TabletDevice), typeDiscriminator: "Tablet")]
+public closed record Client_Device(string serialNumber);
 [global::System.Text.Json.Serialization.JsonConverter(typeof(Client_Device_deviceType_JsonConverter))]
 public enum Client_Device_deviceType
 {
@@ -124,11 +129,6 @@ internal sealed class Client_Device_deviceType_JsonConverter : global::System.Te
 public sealed record Client_MobileDevice(string serialNumber, string imei, bool has5G) : Client_Device(serialNumber);
 public sealed record Client_DesktopDevice(string serialNumber, Client_DesktopDevice_AllOf_1_formFactor formFactor) : Client_Device(serialNumber);
 public sealed record Client_TabletDevice(string serialNumber, double screenDiagonalInches) : Client_Device(serialNumber);
-[global::System.Text.Json.Serialization.JsonPolymorphicAttribute(TypeDiscriminatorPropertyName = "deviceType")]
-[global::System.Text.Json.Serialization.JsonDerivedTypeAttribute(typeof(Client_MobileDevice), typeDiscriminator: "Mobile")]
-[global::System.Text.Json.Serialization.JsonDerivedTypeAttribute(typeof(Client_DesktopDevice), typeDiscriminator: "Desktop")]
-[global::System.Text.Json.Serialization.JsonDerivedTypeAttribute(typeof(Client_TabletDevice), typeDiscriminator: "Tablet")]
-public closed record Client_Device(string serialNumber);
 public sealed record Client_MobileDevice_AllOf_1(string imei, bool has5G);
 [global::System.Text.Json.Serialization.JsonConverter(typeof(Client_DesktopDevice_AllOf_1_formFactor_JsonConverter))]
 public enum Client_DesktopDevice_AllOf_1_formFactor

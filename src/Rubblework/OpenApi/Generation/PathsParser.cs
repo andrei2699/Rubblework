@@ -134,11 +134,28 @@ internal static class PathsParser
                             typeReference,
                             !parameter.Required,
                             parameter.Schema!.Default,
-                            null
+                            null,
+                            parameterLocation == ParameterLocation.Query
+                                ? GetQueryParameterStyle(parameter.Style)
+                                : null,
+                            parameter.Explode
                         );
                     }
                 ),
         ];
+    }
+
+    private static QueryParameterStyle GetQueryParameterStyle(ParameterStyle? style)
+    {
+        return style switch
+        {
+            null or ParameterStyle.Form => QueryParameterStyle.Form,
+            ParameterStyle.SpaceDelimited => QueryParameterStyle.SpaceDelimited,
+            ParameterStyle.PipeDelimited => QueryParameterStyle.PipeDelimited,
+            _ => throw new InvalidOperationException(
+                $"Unsupported query parameter style '{style}'."
+            ),
+        };
     }
 
     private static GeneratedTypeReference? ParseMethodRequestBody(

@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
-using Microsoft.CodeAnalysis.CSharp;
 using Rubblework.OpenApi.Generation.Format;
 
 namespace Rubblework.OpenApi.Generation.Context;
@@ -222,7 +221,7 @@ internal sealed record EnumType(
             "\n",
             Values.Select(value =>
                 CodeSnippet
-                    .FromString($" {SymbolDisplay.FormatLiteral(value.WireValue, quote: true)} => ")
+                    .FromString($" {GenerationUtils.FormatStringLiteral(value.WireValue)} => ")
                     .WithDeclarationName(this)
                     .WithString($".{value.Identifier},")
             )
@@ -265,7 +264,7 @@ internal sealed record EnumType(
                     .FromString(" ")
                     .WithDeclarationName(this)
                     .WithString(
-                        $".{value.Identifier} => {SymbolDisplay.FormatLiteral(value.WireValue, quote: true)},"
+                        $".{value.Identifier} => {GenerationUtils.FormatStringLiteral(value.WireValue)},"
                     )
             )
         );

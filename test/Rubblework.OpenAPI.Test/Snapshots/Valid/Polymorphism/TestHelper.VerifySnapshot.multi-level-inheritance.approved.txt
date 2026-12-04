@@ -78,15 +78,15 @@ partial class Client
     }
 }
 
+[global::System.Text.Json.Serialization.JsonPolymorphicAttribute(TypeDiscriminatorPropertyName = "kingdom")]
+[global::System.Text.Json.Serialization.JsonDerivedTypeAttribute(typeof(Client_Animal), typeDiscriminator: "animal")]
+[global::System.Text.Json.Serialization.JsonDerivedTypeAttribute(typeof(Client_Plant), typeDiscriminator: "plant")]
+public closed record Client_LivingEntity();
 [global::System.Text.Json.Serialization.JsonPolymorphicAttribute(TypeDiscriminatorPropertyName = "classType")]
 [global::System.Text.Json.Serialization.JsonDerivedTypeAttribute(typeof(Client_Mammal), typeDiscriminator: "mammal")]
 [global::System.Text.Json.Serialization.JsonDerivedTypeAttribute(typeof(Client_Bird), typeDiscriminator: "bird")]
 public closed record Client_Animal() : Client_LivingEntity();
 public sealed record Client_Plant(bool photosynthetic = true) : Client_LivingEntity();
-[global::System.Text.Json.Serialization.JsonPolymorphicAttribute(TypeDiscriminatorPropertyName = "kingdom")]
-[global::System.Text.Json.Serialization.JsonDerivedTypeAttribute(typeof(Client_Animal), typeDiscriminator: "animal")]
-[global::System.Text.Json.Serialization.JsonDerivedTypeAttribute(typeof(Client_Plant), typeDiscriminator: "plant")]
-public closed record Client_LivingEntity();
 public sealed record Client_Animal_AllOf_1(string classType);
 public sealed record Client_Plant_AllOf_1(bool photosynthetic = true);
 public sealed record Client_Mammal_AllOf_1(string furColor, bool warmBlooded = true);

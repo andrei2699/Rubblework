@@ -67,7 +67,7 @@ partial class Client
         var query = global::System.Web.HttpUtility.ParseQueryString(string.Empty);
         if (@params is not null)
         {
-            query["params"] = @params.ToString();
+            query["params"] = @params;
         }
 
         var queryString = query.ToString();
@@ -80,7 +80,7 @@ partial class Client
         using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Post, url);
         if (@default is not null)
         {
-            requestMessage.Headers.Add("default", @default.ToString());
+            requestMessage.Headers.Add("default", @default.ToString().ToLowerInvariant());
         }
 
         requestMessage.Content = new global::System.Net.Http.StringContent(global::System.Text.Json.JsonSerializer.Serialize(__requestBody__), global::System.Text.Encoding.UTF8, "application/json");

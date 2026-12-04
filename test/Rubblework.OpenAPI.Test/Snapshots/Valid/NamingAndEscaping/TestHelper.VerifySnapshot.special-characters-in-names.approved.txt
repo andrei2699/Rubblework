@@ -67,7 +67,7 @@ partial class Client
         var query = global::System.Web.HttpUtility.ParseQueryString(string.Empty);
         if (filter_by_tag is not null)
         {
-            query["filter-by-tag"] = filter_by_tag.ToString();
+            query["filter-by-tag"] = filter_by_tag;
         }
 
         var queryString = query.ToString();
@@ -80,7 +80,7 @@ partial class Client
         using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Post, url);
         if (X_Client_Api_Version is not null)
         {
-            requestMessage.Headers.Add("X-Client-Api-Version", X_Client_Api_Version.ToString());
+            requestMessage.Headers.Add("X-Client-Api-Version", X_Client_Api_Version);
         }
 
         requestMessage.Content = new global::System.Net.Http.StringContent(global::System.Text.Json.JsonSerializer.Serialize(__requestBody__), global::System.Text.Encoding.UTF8, "application/json");
@@ -96,6 +96,7 @@ partial class Client
     }
 }
 
+public sealed record Client_SpecialCharacterModel(string @type, string @context, global::System.Uri _id, string _schema, string first_name, string last_name, string address_line1, Client_SpecialCharacterModel_enumWithSymbols enumWithSymbols);
 [global::System.Text.Json.Serialization.JsonConverter(typeof(Client_SpecialCharacterModel_enumWithSymbols_JsonConverter))]
 public enum Client_SpecialCharacterModel_enumWithSymbols
 {
@@ -122,7 +123,7 @@ internal sealed class Client_SpecialCharacterModel_enumWithSymbols_JsonConverter
 
         return reader.GetString() switch
         {
-            "+1" => Client_SpecialCharacterModel_enumWithSymbols._1,
+            "\u002B1" => Client_SpecialCharacterModel_enumWithSymbols._1,
             "-1" => Client_SpecialCharacterModel_enumWithSymbols._1_2,
             "N/A" => Client_SpecialCharacterModel_enumWithSymbols.N_A,
             "in progress" => Client_SpecialCharacterModel_enumWithSymbols.in_progress,
@@ -136,7 +137,7 @@ internal sealed class Client_SpecialCharacterModel_enumWithSymbols_JsonConverter
     {
         var wireValue = value switch
         {
-            Client_SpecialCharacterModel_enumWithSymbols._1 => "+1",
+            Client_SpecialCharacterModel_enumWithSymbols._1 => "\u002B1",
             Client_SpecialCharacterModel_enumWithSymbols._1_2 => "-1",
             Client_SpecialCharacterModel_enumWithSymbols.N_A => "N/A",
             Client_SpecialCharacterModel_enumWithSymbols.in_progress => "in progress",
@@ -147,7 +148,5 @@ internal sealed class Client_SpecialCharacterModel_enumWithSymbols_JsonConverter
         writer.WriteStringValue(wireValue);
     }
 }
-
-public sealed record Client_SpecialCharacterModel(string @type, string @context, global::System.Uri _id, string _schema, string first_name, string last_name, string address_line1, Client_SpecialCharacterModel_enumWithSymbols enumWithSymbols);
 #nullable restore
 
