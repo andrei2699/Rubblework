@@ -54,9 +54,7 @@ internal sealed record Record(
 
     private string GetModifiers()
     {
-        return PolymorphicInfo?.DiscriminatorMapping.Count > 0
-            ? "public closed"
-            : "public sealed";
+        return PolymorphicInfo?.DiscriminatorMapping.Count > 0 ? "public closed" : "public sealed";
     }
 
     private CodeSnippet GetBaseRecordDefinition()
