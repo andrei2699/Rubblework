@@ -11,18 +11,17 @@ internal sealed record Parameter(
     string? DeprecatedMessage
 ) : RecordField(Name, DeprecatedMessage)
 {
-    public override CodeSnippet Format(
-        Dictionary<string, GeneratedType> context,
-        GeneratedType? ownerType
-    )
+    public override CodeSnippet Format(IGeneratedTypeLookup context, GeneratedType? ownerType)
     {
         var type = context[TypeReference.Name];
 
         type = type with { IsNullable = type.IsNullable | IsNullable };
 
         return GetDeprecatedAttributeSnippetIfNeeded(ownerType)
-            .WithIdentifier(type)
-            .WithString($" {GetNormalizedName()}{GetFormattedDefaultValue()}");
+            .WithTypeReference(type)
+            .WithString(" ")
+            .WithIdentifier(GetNormalizedName())
+            .WithString(GetFormattedDefaultValue());
     }
 
     private string GetFormattedDefaultValue()

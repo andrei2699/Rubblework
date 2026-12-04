@@ -19,10 +19,10 @@ internal class CodeSnippet
         return FromString(content + "\n");
     }
 
-    public static CodeSnippet FromIdentifier(GeneratedType generatedType)
+    public static CodeSnippet FromTypeReference(GeneratedType generatedType)
     {
         var codeSnippet = new CodeSnippet();
-        codeSnippet.Contents.Add(new CodeSnippetContent.Identifier(generatedType));
+        codeSnippet.Contents.Add(new CodeSnippetContent.TypeReference(generatedType));
         return codeSnippet;
     }
 
@@ -50,15 +50,21 @@ internal class CodeSnippet
         return snippet;
     }
 
-    public CodeSnippet WithTypeName(GeneratedType generatedType)
+    public CodeSnippet WithDeclarationName(INamedGeneratedType namedType)
     {
-        Contents.Add(new CodeSnippetContent.TypeName(generatedType));
+        Contents.Add(new CodeSnippetContent.DeclarationName(namedType));
         return this;
     }
 
-    public CodeSnippet WithIdentifier(GeneratedType generatedType)
+    public CodeSnippet WithTypeReference(GeneratedType generatedType)
     {
-        Contents.Add(new CodeSnippetContent.Identifier(generatedType));
+        Contents.Add(new CodeSnippetContent.TypeReference(generatedType));
+        return this;
+    }
+
+    public CodeSnippet WithIdentifier(string identifier)
+    {
+        Contents.Add(new CodeSnippetContent.Identifier(identifier));
         return this;
     }
 
@@ -84,7 +90,7 @@ internal class CodeSnippet
         return this;
     }
 
-    public string Compile(FormattingContext context, ICodeSnippetRewriter rewriter)
+    public string Compile(ICodeSnippetRewriter rewriter)
     {
         var stringBuilder = new StringBuilder();
 
@@ -93,24 +99,27 @@ internal class CodeSnippet
             switch (content)
             {
                 case CodeSnippetContent.Identifier identifier:
+                    stringBuilder.Append(identifier.Value);
+                    break;
+                case CodeSnippetContent.TypeReference typeReference:
                     {
-                        var type = rewriter.Rewrite(context, identifier.Value);
+                        var type = rewriter.RewriteTypeReference(typeReference.Value);
 
                         var shouldAppendNullable =
-                            identifier.Value.IsNullable && !type.EndsWith("?");
+                            typeReference.Value.IsNullable && !type.EndsWith("?");
 
                         stringBuilder.Append(shouldAppendNullable ? $"{type}?" : $"{type}");
                     }
                     break;
-                case CodeSnippetContent.TypeName typeName:
+                case CodeSnippetContent.DeclarationName declarationName:
                     {
-                        var type = rewriter.Rewrite(context, typeName.Value);
+                        var type = rewriter.RewriteDeclarationName(declarationName.Value);
 
                         stringBuilder.Append(type);
                     }
                     break;
-                case CodeSnippetContent.String s:
-                    stringBuilder.Append(s.Value);
+                case CodeSnippetContent.String text:
+                    stringBuilder.Append(text.Value);
                     break;
             }
         }
@@ -122,8 +131,10 @@ internal class CodeSnippet
     {
         internal record String(string Value) : CodeSnippetContent;
 
-        internal record TypeName(GeneratedType Value) : CodeSnippetContent;
+        internal record DeclarationName(INamedGeneratedType Value) : CodeSnippetContent;
 
-        internal record Identifier(GeneratedType Value) : CodeSnippetContent;
+        internal record TypeReference(GeneratedType Value) : CodeSnippetContent;
+
+        internal record Identifier(string Value) : CodeSnippetContent;
     }
 }

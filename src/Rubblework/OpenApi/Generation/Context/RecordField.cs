@@ -4,10 +4,7 @@ namespace Rubblework.OpenApi.Generation.Context;
 
 internal closed record RecordField(string Name, string? DeprecatedMessage) : ICodeFormatter
 {
-    public abstract CodeSnippet Format(
-        Dictionary<string, GeneratedType> context,
-        GeneratedType? ownerType
-    );
+    public abstract CodeSnippet Format(IGeneratedTypeLookup context, GeneratedType? ownerType);
 
     public string GetNormalizedName()
     {

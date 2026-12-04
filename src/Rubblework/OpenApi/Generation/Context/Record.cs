@@ -8,13 +8,13 @@ internal sealed record Record(
     List<Parameter> Parameters,
     List<Constant> Constants,
     PolymorphicInfo? PolymorphicInfo
-) : GeneratedType(IsNullable), ICodeFormatter
+) : GeneratedType(IsNullable), ICodeDeclarationFormatter, INamedGeneratedType
 {
     public Record? BaseRecord { get; set; }
 
     public override string GetTypeName() => Name;
 
-    public CodeSnippet Format(Dictionary<string, GeneratedType> context, GeneratedType? ownerType)
+    public CodeSnippet Format(IGeneratedTypeLookup context, GeneratedType? ownerType)
     {
         var nullableParametersAtTheEnd = GetNonPolymorphicParameters()
             .OrderBy(p => p.DefaultValue is not null);
@@ -28,7 +28,7 @@ internal sealed record Record(
             .FromString("")
             .WithSnippet(GetPolymorphicAnnotations(context))
             .WithString($"{GetModifiers()} record ")
-            .WithTypeName(this)
+            .WithDeclarationName(this)
             .WithString("(")
             .WithSnippet(parametersString)
             .WithString(")")
@@ -71,11 +71,11 @@ internal sealed record Record(
 
         return CodeSnippet
             .FromString(" : ")
-            .WithTypeName(BaseRecord)
+            .WithTypeReference(BaseRecord)
             .WithString($"({parametersString})");
     }
 
-    private CodeSnippet GetPolymorphicAnnotations(Dictionary<string, GeneratedType> context)
+    private CodeSnippet GetPolymorphicAnnotations(IGeneratedTypeLookup context)
     {
         if (PolymorphicInfo is null)
         {
@@ -91,7 +91,7 @@ internal sealed record Record(
                 .WithString(
                     "[global::System.Text.Json.Serialization.JsonDerivedTypeAttribute(typeof("
                 )
-                .WithTypeName(typeName)
+                .WithTypeReference(typeName)
                 .WithStringNewLine($"), typeDiscriminator: \"{mapping.Key}\")]");
         }
 
