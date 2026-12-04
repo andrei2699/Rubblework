@@ -1,0 +1,172 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Parameter Serialization API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/files/{fileDescriptor}": {
+      "get": {
+        "operationId": "getFileWithLabelStyle",
+        "parameters": [
+          {
+            "name": "fileDescriptor",
+            "in": "path",
+            "required": true,
+            "style": "label",
+            "explode": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/matrix-resource/{params}": {
+      "get": {
+        "operationId": "getWithMatrixParams",
+        "parameters": [
+          {
+            "name": "params",
+            "in": "path",
+            "required": true,
+            "style": "matrix",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "color",
+                "size"
+              ],
+              "properties": {
+                "color": {
+                  "type": "string"
+                },
+                "size": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/filter-search": {
+      "get": {
+        "operationId": "searchDeepObject",
+        "parameters": [
+          {
+            "name": "filter",
+            "in": "query",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "role",
+                "active",
+                "range"
+              ],
+              "properties": {
+                "role": {
+                  "type": "string"
+                },
+                "active": {
+                  "type": "boolean"
+                },
+                "range": {
+                  "type": "object",
+                  "required": [
+                    "start",
+                    "end"
+                  ],
+                  "properties": {
+                    "start": {
+                      "type": "integer"
+                    },
+                    "end": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/form-search": {
+      "get": {
+        "operationId": "searchFormFilter",
+        "parameters": [
+          {
+            "name": "criteria",
+            "in": "query",
+            "style": "form",
+            "explode": false,
+            "schema": {
+              "type": "object",
+              "required": [
+                "role",
+                "active"
+              ],
+              "properties": {
+                "role": {
+                  "type": "string"
+                },
+                "active": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/proxy/fetch": {
+      "get": {
+        "operationId": "fetchProxyUrl",
+        "parameters": [
+          {
+            "name": "targetUrl",
+            "in": "query",
+            "required": true,
+            "allowReserved": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  }
+}

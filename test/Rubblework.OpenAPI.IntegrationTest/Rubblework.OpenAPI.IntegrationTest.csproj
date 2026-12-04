@@ -17,5 +17,6 @@
     <AdditionalFiles Include="OpenApi/advanced-api.json" />
     <AdditionalFiles Include="OpenApi/complex-features-api.json" />
     <AdditionalFiles Include="OpenApi/enum-api.json" />
+    <AdditionalFiles Include="OpenApi/parameter-serialization-api.json" />
   </ItemGroup>
 </Project>

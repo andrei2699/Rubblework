@@ -64,13 +64,13 @@ partial class Client
 
     public async global::System.Threading.Tasks.Task<Client_createUserWithExamples_201_Response> createUserWithExamples(string? source, Client_createUserWithExamplesRequest __requestBody__, global::System.Threading.CancellationToken token = default)
     {
-        var query = global::System.Web.HttpUtility.ParseQueryString(string.Empty);
+        var query = new global::System.Collections.Generic.List<string>();
         if (source is not null)
         {
-            query["source"] = source;
+            query.Add(global::System.Uri.EscapeDataString("source") + "=" + global::System.Uri.EscapeDataString(source));
         }
 
-        var queryString = query.ToString();
+        var queryString = global::System.String.Join("&", query);
         if (queryString.Length > 0)
         {
             queryString = $"?{queryString}";

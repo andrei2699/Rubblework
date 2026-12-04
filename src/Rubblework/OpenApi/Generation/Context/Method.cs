@@ -1,5 +1,4 @@
 using System.Net;
-using System.Text;
 using Rubblework.OpenApi.Generation.Format;
 using Rubblework.Utils;
 
@@ -62,7 +61,7 @@ internal sealed record Method(
         );
 
         var requestMessageCustomizations = $"""
-               {AddHeaders(context)}
+               {ParameterSerializer.FormatHeaders(context, Headers)}
                {AddRequestBody(context)}
             """.Trim();
 
@@ -82,7 +81,7 @@ internal sealed record Method(
             .WithStringNewLine(
                 $$"""
                 {
-                    {{AddUrlWithQueryParameters(context)}}
+                    {{ParameterSerializer.FormatUrl(context, Url, PathParameters, QueryParameters)}}
                     using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.{{GetHttpMethod()}}, url);
                     {{requestMessageCustomizations}}
 
@@ -92,174 +91,6 @@ internal sealed record Method(
             )
             .WithSnippet(GetResponses(context))
             .WithString("}");
-    }
-
-    private string AddHeaders(IGeneratedTypeLookup context)
-    {
-        var stringBuilder = new StringBuilder();
-
-        foreach (var header in Headers)
-        {
-            var normalizedName = header.GetNormalizedName();
-            var valueExpression = GetParameterStringValue(context, header);
-            stringBuilder.AppendLine(
-                $$"""
-                if ({{normalizedName}} is not null)
-                {
-                    requestMessage.Headers.Add("{{header.Name}}", {{valueExpression}});
-                }
-                """
-            );
-        }
-
-        return stringBuilder.ToString();
-    }
-
-    private string AddUrlWithQueryParameters(IGeneratedTypeLookup context)
-    {
-        var formattedUrl = PathParameters
-            .Where(pathParameter => context[pathParameter.TypeReference.Name] is EnumType)
-            .Aggregate(Url, (current, pathParameter) =>
-                current.Replace(
-                    $"{{{pathParameter.Name}}}",
-                    $"{{({GetPathParameterStringValue(context, pathParameter)})}}"
-                )
-            );
-
-        var url = PathParameters.Count == 0 ? $"\"{formattedUrl}\"" : $"$\"{formattedUrl}\"";
-
-        var queryParameters = new StringBuilder();
-        foreach (var queryParameter in QueryParameters)
-        {
-            queryParameters.AppendLine(FormatQueryParameter(context, queryParameter));
-        }
-
-        return QueryParameters.Count > 0
-            ? $$"""
-                   var query = global::System.Web.HttpUtility.ParseQueryString(string.Empty);
-                   {{queryParameters}}
-                   
-                   var queryString = query.ToString();
-                   if (queryString.Length > 0)
-                   {
-                       queryString = $"?{queryString}";
-                   }
-                   var url = {{url}} + queryString;
-                """
-            : $"""
-                    var url = {url};
-
-                """;
-    }
-
-    private static string FormatQueryParameter(IGeneratedTypeLookup context, Parameter parameter)
-    {
-        var parameterName = parameter.GetNormalizedName();
-        var parameterKey = GenerationUtils.FormatStringLiteral(parameter.Name);
-
-        if (context[parameter.TypeReference.Name] is not Array array)
-        {
-            var value = GetParameterStringValue(context, parameter);
-            return $$"""
-                   if ({{parameterName}} is not null)
-                   {
-                       query[{{parameterKey}}] = {{value}};
-                   }
-                """;
-        }
-
-        if (parameter.Style == QueryParameterStyle.Form && parameter.Explode)
-        {
-            var itemValue = GetParameterValueString(context, array.WrappedTypeReference, "value");
-            return $$"""
-                   if ({{parameterName}} is not null)
-                   {
-                       foreach (var value in {{parameterName}})
-                       {
-                           query.Add({{parameterKey}}, {{itemValue}});
-                       }
-                   }
-                """;
-        }
-
-        var separator = parameter.Style switch
-        {
-            QueryParameterStyle.Form => ",",
-            QueryParameterStyle.SpaceDelimited => " ",
-            QueryParameterStyle.PipeDelimited => "|",
-            _ => throw new InvalidOperationException(
-                $"Query array parameter '{parameter.Name}' uses unsupported style '{parameter.Style}'."
-            ),
-        };
-        var serializedItems = GetJoinedQueryArrayValues(context, parameter, array, separator);
-
-        return $$"""
-               if ({{parameterName}} is not null)
-               {
-                   query[{{parameterKey}}] = {{serializedItems}};
-               }
-            """;
-    }
-
-    private static string GetJoinedQueryArrayValues(
-        IGeneratedTypeLookup context,
-        Parameter parameter,
-        Array array,
-        string separator
-    )
-    {
-        var itemValue = GetParameterValueString(context, array.WrappedTypeReference, "value");
-        var separatorLiteral = GenerationUtils.FormatStringLiteral(separator);
-        var parameterName = parameter.GetNormalizedName();
-
-        return $"global::System.String.Join({separatorLiteral}, global::System.Linq.Enumerable.Select({parameterName}, value => {itemValue}))";
-    }
-
-    private static string GetParameterStringValue(IGeneratedTypeLookup context, Parameter parameter)
-    {
-        var parameterName = parameter.GetNormalizedName();
-        return GetParameterValueString(
-            context,
-            context[parameter.TypeReference.Name],
-            parameterName
-        );
-    }
-
-    private static string GetParameterValueString(
-        IGeneratedTypeLookup context,
-        GeneratedTypeReference typeReference,
-        string valueExpression
-    )
-    {
-        return GetParameterValueString(context, context[typeReference.Name], valueExpression);
-    }
-
-    private static string GetParameterValueString(
-        IGeneratedTypeLookup context,
-        GeneratedType type,
-        string valueExpression
-    )
-    {
-        return type switch
-        {
-            EnumType { Kind: EnumKind.String } =>
-                $"global::System.Text.Json.JsonSerializer.Deserialize<string>(global::System.Text.Json.JsonSerializer.Serialize({valueExpression}))!",
-            EnumType => $"global::System.Text.Json.JsonSerializer.Serialize({valueExpression})",
-            Primitive { Name: "string" } => valueExpression,
-            Primitive { Name: "bool" } => $"{valueExpression}.ToString().ToLowerInvariant()",
-            _ => $"{valueExpression}.ToString()",
-        };
-    }
-
-    private static string GetPathParameterStringValue(
-        IGeneratedTypeLookup context,
-        Parameter parameter
-    )
-    {
-        var valueExpression = GetParameterStringValue(context, parameter);
-        return context[parameter.TypeReference.Name] is EnumType { Kind: EnumKind.String }
-            ? $"global::System.Uri.EscapeDataString({valueExpression})"
-            : valueExpression;
     }
 
     private string AddRequestBody(IGeneratedTypeLookup context)
@@ -294,7 +125,19 @@ internal sealed record Method(
             return [];
         }
 
-        return [new Parameter(RequestBodyParameterName, RequestBody, false, null, null)];
+        return
+        [
+            new Parameter(
+                RequestBodyParameterName,
+                RequestBody,
+                false,
+                null,
+                null,
+                ParameterSerializationStyle.Form,
+                false,
+                false
+            ),
+        ];
     }
 
     private string GetHttpMethod()
@@ -438,15 +281,13 @@ internal sealed record Method(
             return "true";
         }
 
-        if (statusCodePattern.ToUpperInvariant().EndsWith("XX"))
+        if (!statusCodePattern.ToUpperInvariant().EndsWith("XX"))
         {
-            var statusCodeRange = int.Parse(
-                statusCodePattern.ToUpperInvariant().Replace("XX", "00")
-            );
-
-            return $"(int)response.StatusCode >= {statusCodeRange} && (int)response.StatusCode <= {statusCodeRange + 99}";
+            throw new NotImplementedException("Pattern not supported");
         }
 
-        throw new NotImplementedException("Pattern not supported");
+        var statusCodeRange = int.Parse(statusCodePattern.ToUpperInvariant().Replace("XX", "00"));
+
+        return $"(int)response.StatusCode >= {statusCodeRange} && (int)response.StatusCode <= {statusCodeRange + 99}";
     }
 }

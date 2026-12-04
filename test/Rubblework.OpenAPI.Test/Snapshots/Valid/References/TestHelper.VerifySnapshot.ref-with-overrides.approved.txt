@@ -64,13 +64,13 @@ partial class Client
 
     public async global::System.Threading.Tasks.Task<global::System.Collections.Generic.List<string>> listItems(int? limit = 20, global::System.Threading.CancellationToken token = default)
     {
-        var query = global::System.Web.HttpUtility.ParseQueryString(string.Empty);
+        var query = new global::System.Collections.Generic.List<string>();
         if (limit is not null)
         {
-            query["limit"] = limit.ToString();
+            query.Add(global::System.Uri.EscapeDataString("limit") + "=" + global::System.Uri.EscapeDataString(global::System.Convert.ToString(limit, global::System.Globalization.CultureInfo.InvariantCulture)!));
         }
 
-        var queryString = query.ToString();
+        var queryString = global::System.String.Join("&", query);
         if (queryString.Length > 0)
         {
             queryString = $"?{queryString}";

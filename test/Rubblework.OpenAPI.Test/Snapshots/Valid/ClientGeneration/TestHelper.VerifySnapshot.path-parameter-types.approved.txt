@@ -64,7 +64,7 @@ partial class Client
 
     public async global::System.Threading.Tasks.Task getTypedRouteRecord(global::System.Guid orgId, global::System.Int32 deptCode, global::System.DateOnly recordDate, Client_status status, global::System.Threading.CancellationToken token = default)
     {
-        var url = $"/organizations/{orgId}/departments/{deptCode}/records/{recordDate}/{(global::System.Uri.EscapeDataString(global::System.Text.Json.JsonSerializer.Deserialize<string>(global::System.Text.Json.JsonSerializer.Serialize(status))!))}";
+        var url = $"/organizations/{(global::System.Uri.EscapeDataString(global::System.Convert.ToString(orgId, global::System.Globalization.CultureInfo.InvariantCulture)!))}/departments/{(global::System.Uri.EscapeDataString(global::System.Convert.ToString(deptCode, global::System.Globalization.CultureInfo.InvariantCulture)!))}/records/{(global::System.Uri.EscapeDataString(global::System.Convert.ToString(recordDate, global::System.Globalization.CultureInfo.InvariantCulture)!))}/{(global::System.Uri.EscapeDataString(global::System.Text.Json.JsonSerializer.Deserialize<string>(global::System.Text.Json.JsonSerializer.Serialize(status))!))}";
         using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Get, url);
         var response = await _client.SendAsync(requestMessage, cancellationToken: token);
         if ((int)response.StatusCode == 200)

@@ -64,18 +64,18 @@ partial class Client
 
     public async global::System.Threading.Tasks.Task<Client_PaginatedProductList> listPaginatedProducts(int? page = 1, int? pageSize = 20, global::System.Threading.CancellationToken token = default)
     {
-        var query = global::System.Web.HttpUtility.ParseQueryString(string.Empty);
+        var query = new global::System.Collections.Generic.List<string>();
         if (page is not null)
         {
-            query["page"] = page.ToString();
+            query.Add(global::System.Uri.EscapeDataString("page") + "=" + global::System.Uri.EscapeDataString(global::System.Convert.ToString(page, global::System.Globalization.CultureInfo.InvariantCulture)!));
         }
 
         if (pageSize is not null)
         {
-            query["pageSize"] = pageSize.ToString();
+            query.Add(global::System.Uri.EscapeDataString("pageSize") + "=" + global::System.Uri.EscapeDataString(global::System.Convert.ToString(pageSize, global::System.Globalization.CultureInfo.InvariantCulture)!));
         }
 
-        var queryString = query.ToString();
+        var queryString = global::System.String.Join("&", query);
         if (queryString.Length > 0)
         {
             queryString = $"?{queryString}";

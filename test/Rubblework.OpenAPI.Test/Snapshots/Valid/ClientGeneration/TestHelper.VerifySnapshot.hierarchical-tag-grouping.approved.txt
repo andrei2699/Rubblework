@@ -64,7 +64,7 @@ partial class Client
 
     public async global::System.Threading.Tasks.Task getWarehouseById(string id, global::System.Threading.CancellationToken token = default)
     {
-        var url = $"/inventory/warehouses/{id}";
+        var url = $"/inventory/warehouses/{(global::System.Uri.EscapeDataString(id))}";
         using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Get, url);
         var response = await _client.SendAsync(requestMessage, cancellationToken: token);
         if ((int)response.StatusCode == 200)

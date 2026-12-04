@@ -64,7 +64,7 @@ partial class Client
 
     public async global::System.Threading.Tasks.Task cancelOrder(global::System.Guid orderId, global::System.Threading.CancellationToken token = default)
     {
-        var url = $"/orders/{orderId}/cancel";
+        var url = $"/orders/{(global::System.Uri.EscapeDataString(global::System.Convert.ToString(orderId, global::System.Globalization.CultureInfo.InvariantCulture)!))}/cancel";
         using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Post, url);
         var response = await _client.SendAsync(requestMessage, cancellationToken: token);
         if ((int)response.StatusCode == 204)

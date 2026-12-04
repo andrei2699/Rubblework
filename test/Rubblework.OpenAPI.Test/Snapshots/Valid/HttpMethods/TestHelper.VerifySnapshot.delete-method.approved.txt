@@ -64,7 +64,7 @@ partial class Client
 
     public async global::System.Threading.Tasks.Task<Client_DeleteConfirmationResponse> deleteItem(global::System.Guid id, global::System.Threading.CancellationToken token = default)
     {
-        var url = $"/items/{id}";
+        var url = $"/items/{(global::System.Uri.EscapeDataString(global::System.Convert.ToString(id, global::System.Globalization.CultureInfo.InvariantCulture)!))}";
         using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Delete, url);
         var response = await _client.SendAsync(requestMessage, cancellationToken: token);
         if ((int)response.StatusCode == 200)

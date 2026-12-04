@@ -65,18 +65,18 @@ partial class Client
     [global::System.ObsoleteAttribute]
     public async global::System.Threading.Tasks.Task<Client_SearchResultDto> legacySearch(string? legacyFilter, string? currentFilter, global::System.Threading.CancellationToken token = default)
     {
-        var query = global::System.Web.HttpUtility.ParseQueryString(string.Empty);
+        var query = new global::System.Collections.Generic.List<string>();
         if (legacyFilter is not null)
         {
-            query["legacyFilter"] = legacyFilter;
+            query.Add(global::System.Uri.EscapeDataString("legacyFilter") + "=" + global::System.Uri.EscapeDataString(legacyFilter));
         }
 
         if (currentFilter is not null)
         {
-            query["currentFilter"] = currentFilter;
+            query.Add(global::System.Uri.EscapeDataString("currentFilter") + "=" + global::System.Uri.EscapeDataString(currentFilter));
         }
 
-        var queryString = query.ToString();
+        var queryString = global::System.String.Join("&", query);
         if (queryString.Length > 0)
         {
             queryString = $"?{queryString}";

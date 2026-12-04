@@ -135,26 +135,32 @@ internal static class PathsParser
                             !parameter.Required,
                             parameter.Schema!.Default,
                             null,
-                            parameterLocation == ParameterLocation.Query
-                                ? GetQueryParameterStyle(parameter.Style)
-                                : null,
-                            parameter.Explode
+                            GetParameterSerializationStyle(parameter.Style, parameterLocation),
+                            parameter.Explode,
+                            parameter.AllowReserved
                         );
                     }
                 ),
         ];
     }
 
-    private static QueryParameterStyle GetQueryParameterStyle(ParameterStyle? style)
+    private static ParameterSerializationStyle GetParameterSerializationStyle(
+        ParameterStyle? style,
+        ParameterLocation? location
+    )
     {
         return style switch
         {
-            null or ParameterStyle.Form => QueryParameterStyle.Form,
-            ParameterStyle.SpaceDelimited => QueryParameterStyle.SpaceDelimited,
-            ParameterStyle.PipeDelimited => QueryParameterStyle.PipeDelimited,
-            _ => throw new InvalidOperationException(
-                $"Unsupported query parameter style '{style}'."
-            ),
+            ParameterStyle.Form => ParameterSerializationStyle.Form,
+            ParameterStyle.SpaceDelimited => ParameterSerializationStyle.SpaceDelimited,
+            ParameterStyle.PipeDelimited => ParameterSerializationStyle.PipeDelimited,
+            ParameterStyle.DeepObject => ParameterSerializationStyle.DeepObject,
+            ParameterStyle.Simple => ParameterSerializationStyle.Simple,
+            ParameterStyle.Label => ParameterSerializationStyle.Label,
+            ParameterStyle.Matrix => ParameterSerializationStyle.Matrix,
+            null when location == ParameterLocation.Query => ParameterSerializationStyle.Form,
+            null => ParameterSerializationStyle.Simple,
+            _ => throw new InvalidOperationException($"Unsupported parameter style '{style}'."),
         };
     }
 
