@@ -8,6 +8,7 @@ Rubblework uses Roslyn Source Generators to turn OpenAPI specifications into typ
 
 - **Compile-Time Generation**: Generates strongly typed clients and DTO models directly from OpenAPI 3.x (JSON/YAML) specifications.
 - **Zero Heavy Runtime Dependencies**: Generated code relies exclusively on standard .NET `HttpClient` and `System.Text.Json`.
+- **Typed Enums**: Generates string and integer enums, preserving string enum wire values during JSON serialization and deserialization.
 
 ## Getting Started
 

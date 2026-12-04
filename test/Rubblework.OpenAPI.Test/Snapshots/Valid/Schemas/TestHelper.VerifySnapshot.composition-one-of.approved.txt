@@ -79,7 +79,50 @@ partial class Client
 
 public sealed record Client_CreditCardPayment(string cardNumber, int expiryMonth, int expiryYear, string cvv);
 public sealed record Client_BankTransferPayment(string iban, string bic);
-public sealed record Client_CryptoPayment(string walletAddress, string currency);
+[global::System.Text.Json.Serialization.JsonConverter(typeof(Client_CryptoPayment_currency_JsonConverter))]
+public enum Client_CryptoPayment_currency
+{
+    BTC,
+    ETH,
+    USDC,
+}
+
+internal sealed class Client_CryptoPayment_currency_JsonConverter : global::System.Text.Json.Serialization.JsonConverter<Client_CryptoPayment_currency>
+{
+    public Client_CryptoPayment_currency_JsonConverter()
+    {
+    }
+
+    public override Client_CryptoPayment_currency Read(ref global::System.Text.Json.Utf8JsonReader reader, global::System.Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
+    {
+        if (reader.TokenType != global::System.Text.Json.JsonTokenType.String)
+        {
+            throw new global::System.Text.Json.JsonException();
+        }
+
+        return reader.GetString() switch
+        {
+            "BTC" => Client_CryptoPayment_currency.BTC,
+            "ETH" => Client_CryptoPayment_currency.ETH,
+            "USDC" => Client_CryptoPayment_currency.USDC,
+            _ => throw new global::System.Text.Json.JsonException(),
+        };
+    }
+
+    public override void Write(global::System.Text.Json.Utf8JsonWriter writer, Client_CryptoPayment_currency value, global::System.Text.Json.JsonSerializerOptions options)
+    {
+        var wireValue = value switch
+        {
+            Client_CryptoPayment_currency.BTC => "BTC",
+            Client_CryptoPayment_currency.ETH => "ETH",
+            Client_CryptoPayment_currency.USDC => "USDC",
+            _ => throw new global::System.Text.Json.JsonException(),
+        };
+        writer.WriteStringValue(wireValue);
+    }
+}
+
+public sealed record Client_CryptoPayment(string walletAddress, Client_CryptoPayment_currency currency);
 public union Client_processPaymentRequest(Client_CreditCardPayment, Client_BankTransferPayment, Client_CryptoPayment);
 #nullable restore
 

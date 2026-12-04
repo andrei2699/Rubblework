@@ -62,11 +62,11 @@ partial class Client
         _client = client;
     }
 
-    public async global::System.Threading.Tasks.Task<bool> updateUserStatusDirectString(string id, string __requestBody__, global::System.Threading.CancellationToken token = default)
+    public async global::System.Threading.Tasks.Task<bool> updateUserStatusDirectString(string id, Client_updateUserStatusDirectStringRequest __requestBody__, global::System.Threading.CancellationToken token = default)
     {
         var url = $"/users/{id}/status";
         using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Put, url);
-        requestMessage.Content = new global::System.Net.Http.StringContent(__requestBody__);
+        requestMessage.Content = new global::System.Net.Http.StringContent(global::System.Text.Json.JsonSerializer.Serialize(__requestBody__), global::System.Text.Encoding.UTF8, "application/json");
         var response = await _client.SendAsync(requestMessage, cancellationToken: token);
         if ((int)response.StatusCode == 200)
         {
@@ -76,6 +76,49 @@ partial class Client
         }
 
         throw new global::System.ArgumentException("Unexpected response", "PUT");
+    }
+}
+
+[global::System.Text.Json.Serialization.JsonConverter(typeof(Client_updateUserStatusDirectStringRequest_JsonConverter))]
+public enum Client_updateUserStatusDirectStringRequest
+{
+    Active,
+    Inactive,
+    Suspended,
+}
+
+internal sealed class Client_updateUserStatusDirectStringRequest_JsonConverter : global::System.Text.Json.Serialization.JsonConverter<Client_updateUserStatusDirectStringRequest>
+{
+    public Client_updateUserStatusDirectStringRequest_JsonConverter()
+    {
+    }
+
+    public override Client_updateUserStatusDirectStringRequest Read(ref global::System.Text.Json.Utf8JsonReader reader, global::System.Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
+    {
+        if (reader.TokenType != global::System.Text.Json.JsonTokenType.String)
+        {
+            throw new global::System.Text.Json.JsonException();
+        }
+
+        return reader.GetString() switch
+        {
+            "Active" => Client_updateUserStatusDirectStringRequest.Active,
+            "Inactive" => Client_updateUserStatusDirectStringRequest.Inactive,
+            "Suspended" => Client_updateUserStatusDirectStringRequest.Suspended,
+            _ => throw new global::System.Text.Json.JsonException(),
+        };
+    }
+
+    public override void Write(global::System.Text.Json.Utf8JsonWriter writer, Client_updateUserStatusDirectStringRequest value, global::System.Text.Json.JsonSerializerOptions options)
+    {
+        var wireValue = value switch
+        {
+            Client_updateUserStatusDirectStringRequest.Active => "Active",
+            Client_updateUserStatusDirectStringRequest.Inactive => "Inactive",
+            Client_updateUserStatusDirectStringRequest.Suspended => "Suspended",
+            _ => throw new global::System.Text.Json.JsonException(),
+        };
+        writer.WriteStringValue(wireValue);
     }
 }
 #nullable restore

@@ -78,8 +78,51 @@ partial class Client
 }
 
 public sealed record Client_BaseEvent(string eventType, global::System.DateTimeOffset timestamp);
-public sealed record Client_ClickEvent_AllOf_1(int x, int y, string button);
-public sealed record Client_ClickEvent(global::System.DateTimeOffset timestamp, int x, int y, string button) : Client_publishEventBatchRequest_events();
+[global::System.Text.Json.Serialization.JsonConverter(typeof(Client_ClickEvent_AllOf_1_button_JsonConverter))]
+public enum Client_ClickEvent_AllOf_1_button
+{
+    left,
+    right,
+    middle,
+}
+
+internal sealed class Client_ClickEvent_AllOf_1_button_JsonConverter : global::System.Text.Json.Serialization.JsonConverter<Client_ClickEvent_AllOf_1_button>
+{
+    public Client_ClickEvent_AllOf_1_button_JsonConverter()
+    {
+    }
+
+    public override Client_ClickEvent_AllOf_1_button Read(ref global::System.Text.Json.Utf8JsonReader reader, global::System.Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
+    {
+        if (reader.TokenType != global::System.Text.Json.JsonTokenType.String)
+        {
+            throw new global::System.Text.Json.JsonException();
+        }
+
+        return reader.GetString() switch
+        {
+            "left" => Client_ClickEvent_AllOf_1_button.left,
+            "right" => Client_ClickEvent_AllOf_1_button.right,
+            "middle" => Client_ClickEvent_AllOf_1_button.middle,
+            _ => throw new global::System.Text.Json.JsonException(),
+        };
+    }
+
+    public override void Write(global::System.Text.Json.Utf8JsonWriter writer, Client_ClickEvent_AllOf_1_button value, global::System.Text.Json.JsonSerializerOptions options)
+    {
+        var wireValue = value switch
+        {
+            Client_ClickEvent_AllOf_1_button.left => "left",
+            Client_ClickEvent_AllOf_1_button.right => "right",
+            Client_ClickEvent_AllOf_1_button.middle => "middle",
+            _ => throw new global::System.Text.Json.JsonException(),
+        };
+        writer.WriteStringValue(wireValue);
+    }
+}
+
+public sealed record Client_ClickEvent_AllOf_1(int x, int y, Client_ClickEvent_AllOf_1_button button);
+public sealed record Client_ClickEvent(global::System.DateTimeOffset timestamp, int x, int y, Client_ClickEvent_AllOf_1_button button) : Client_publishEventBatchRequest_events();
 public sealed record Client_HoverEvent_AllOf_1(string targetElementId, int durationMs);
 public sealed record Client_HoverEvent(global::System.DateTimeOffset timestamp, string targetElementId, int durationMs) : Client_publishEventBatchRequest_events();
 public sealed record Client_SubmitEvent_AllOf_1(string formId);

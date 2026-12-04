@@ -62,9 +62,9 @@ partial class Client
         _client = client;
     }
 
-    public async global::System.Threading.Tasks.Task getTypedRouteRecord(global::System.Guid orgId, global::System.Int32 deptCode, global::System.DateOnly recordDate, string status, global::System.Threading.CancellationToken token = default)
+    public async global::System.Threading.Tasks.Task getTypedRouteRecord(global::System.Guid orgId, global::System.Int32 deptCode, global::System.DateOnly recordDate, Client_status status, global::System.Threading.CancellationToken token = default)
     {
-        var url = $"/organizations/{orgId}/departments/{deptCode}/records/{recordDate}/{status}";
+        var url = $"/organizations/{orgId}/departments/{deptCode}/records/{recordDate}/{(global::System.Uri.EscapeDataString(global::System.Text.Json.JsonSerializer.Deserialize<string>(global::System.Text.Json.JsonSerializer.Serialize(status))!))}";
         using var requestMessage = new global::System.Net.Http.HttpRequestMessage(global::System.Net.Http.HttpMethod.Get, url);
         var response = await _client.SendAsync(requestMessage, cancellationToken: token);
         if ((int)response.StatusCode == 200)
@@ -73,6 +73,49 @@ partial class Client
         }
 
         throw new global::System.ArgumentException("Unexpected response", "GET");
+    }
+}
+
+[global::System.Text.Json.Serialization.JsonConverter(typeof(Client_status_JsonConverter))]
+public enum Client_status
+{
+    Active,
+    Archived,
+    Draft,
+}
+
+internal sealed class Client_status_JsonConverter : global::System.Text.Json.Serialization.JsonConverter<Client_status>
+{
+    public Client_status_JsonConverter()
+    {
+    }
+
+    public override Client_status Read(ref global::System.Text.Json.Utf8JsonReader reader, global::System.Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
+    {
+        if (reader.TokenType != global::System.Text.Json.JsonTokenType.String)
+        {
+            throw new global::System.Text.Json.JsonException();
+        }
+
+        return reader.GetString() switch
+        {
+            "Active" => Client_status.Active,
+            "Archived" => Client_status.Archived,
+            "Draft" => Client_status.Draft,
+            _ => throw new global::System.Text.Json.JsonException(),
+        };
+    }
+
+    public override void Write(global::System.Text.Json.Utf8JsonWriter writer, Client_status value, global::System.Text.Json.JsonSerializerOptions options)
+    {
+        var wireValue = value switch
+        {
+            Client_status.Active => "Active",
+            Client_status.Archived => "Archived",
+            Client_status.Draft => "Draft",
+            _ => throw new global::System.Text.Json.JsonException(),
+        };
+        writer.WriteStringValue(wireValue);
     }
 }
 #nullable restore

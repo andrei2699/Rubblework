@@ -13,6 +13,7 @@ internal sealed class SchemaGenerator
         _typeGenerators =
         [
             new CompositionSchemaGenerator(this),
+            new EnumSchemaGenerator(),
             new ArraySchemaGenerator(this),
             new RecordSchemaGenerator(this),
             new PrimitiveSchemaGenerator(),

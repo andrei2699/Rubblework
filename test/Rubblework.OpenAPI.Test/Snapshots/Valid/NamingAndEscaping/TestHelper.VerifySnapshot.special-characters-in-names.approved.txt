@@ -96,6 +96,58 @@ partial class Client
     }
 }
 
-public sealed record Client_SpecialCharacterModel(string @type, string @context, global::System.Uri _id, string _schema, string first_name, string last_name, string address_line1, string enumWithSymbols);
+[global::System.Text.Json.Serialization.JsonConverter(typeof(Client_SpecialCharacterModel_enumWithSymbols_JsonConverter))]
+public enum Client_SpecialCharacterModel_enumWithSymbols
+{
+    _1,
+    _1_2,
+    N_A,
+    in_progress,
+    foo_bar,
+    a_b,
+}
+
+internal sealed class Client_SpecialCharacterModel_enumWithSymbols_JsonConverter : global::System.Text.Json.Serialization.JsonConverter<Client_SpecialCharacterModel_enumWithSymbols>
+{
+    public Client_SpecialCharacterModel_enumWithSymbols_JsonConverter()
+    {
+    }
+
+    public override Client_SpecialCharacterModel_enumWithSymbols Read(ref global::System.Text.Json.Utf8JsonReader reader, global::System.Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
+    {
+        if (reader.TokenType != global::System.Text.Json.JsonTokenType.String)
+        {
+            throw new global::System.Text.Json.JsonException();
+        }
+
+        return reader.GetString() switch
+        {
+            "+1" => Client_SpecialCharacterModel_enumWithSymbols._1,
+            "-1" => Client_SpecialCharacterModel_enumWithSymbols._1_2,
+            "N/A" => Client_SpecialCharacterModel_enumWithSymbols.N_A,
+            "in progress" => Client_SpecialCharacterModel_enumWithSymbols.in_progress,
+            "foo.bar" => Client_SpecialCharacterModel_enumWithSymbols.foo_bar,
+            "a/b" => Client_SpecialCharacterModel_enumWithSymbols.a_b,
+            _ => throw new global::System.Text.Json.JsonException(),
+        };
+    }
+
+    public override void Write(global::System.Text.Json.Utf8JsonWriter writer, Client_SpecialCharacterModel_enumWithSymbols value, global::System.Text.Json.JsonSerializerOptions options)
+    {
+        var wireValue = value switch
+        {
+            Client_SpecialCharacterModel_enumWithSymbols._1 => "+1",
+            Client_SpecialCharacterModel_enumWithSymbols._1_2 => "-1",
+            Client_SpecialCharacterModel_enumWithSymbols.N_A => "N/A",
+            Client_SpecialCharacterModel_enumWithSymbols.in_progress => "in progress",
+            Client_SpecialCharacterModel_enumWithSymbols.foo_bar => "foo.bar",
+            Client_SpecialCharacterModel_enumWithSymbols.a_b => "a/b",
+            _ => throw new global::System.Text.Json.JsonException(),
+        };
+        writer.WriteStringValue(wireValue);
+    }
+}
+
+public sealed record Client_SpecialCharacterModel(string @type, string @context, global::System.Uri _id, string _schema, string first_name, string last_name, string address_line1, Client_SpecialCharacterModel_enumWithSymbols enumWithSymbols);
 #nullable restore
 
