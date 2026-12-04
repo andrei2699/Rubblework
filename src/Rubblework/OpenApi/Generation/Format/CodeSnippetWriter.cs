@@ -3,7 +3,7 @@ using Rubblework.OpenApi.Generation.Context;
 namespace Rubblework.OpenApi.Generation.Format;
 
 internal sealed class CodeSnippetWriter(
-    Dictionary<string, GeneratedType> types,
+    IGeneratedTypeLookup types,
     IGeneratedTypeNamePolicy generatedTypeNamePolicy
 ) : ICodeSnippetRewriter
 {

@@ -11,10 +11,7 @@ internal sealed record Parameter(
     string? DeprecatedMessage
 ) : RecordField(Name, DeprecatedMessage)
 {
-    public override CodeSnippet Format(
-        Dictionary<string, GeneratedType> context,
-        GeneratedType? ownerType
-    )
+    public override CodeSnippet Format(IGeneratedTypeLookup context, GeneratedType? ownerType)
     {
         var type = context[TypeReference.Name];
 

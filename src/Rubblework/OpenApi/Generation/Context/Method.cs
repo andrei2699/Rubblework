@@ -42,7 +42,7 @@ internal sealed record Method(
         return types;
     }
 
-    public CodeSnippet Format(Dictionary<string, GeneratedType> context, GeneratedType? ownerType)
+    public CodeSnippet Format(IGeneratedTypeLookup context, GeneratedType? ownerType)
     {
         var methodParameters = PathParameters
             .Concat(QueryParameters)
@@ -151,7 +151,7 @@ internal sealed record Method(
                 """;
     }
 
-    private string AddRequestBody(Dictionary<string, GeneratedType> context)
+    private string AddRequestBody(IGeneratedTypeLookup context)
     {
         if (RequestBody is null)
         {
@@ -190,7 +190,7 @@ internal sealed record Method(
         return Verb.Method.ToLowerInvariant().CapitalizeFirstLetter();
     }
 
-    private CodeSnippet GetReturnValue(Dictionary<string, GeneratedType> context)
+    private CodeSnippet GetReturnValue(IGeneratedTypeLookup context)
     {
         var resolvedResponses = Responses.Select(r => context[r.Reference.Name]).ToList();
 
@@ -229,7 +229,7 @@ internal sealed record Method(
             : new Union($"{Name}_Union_Response", false, responseTypes);
     }
 
-    private CodeSnippet GetResponses(Dictionary<string, GeneratedType> context)
+    private CodeSnippet GetResponses(IGeneratedTypeLookup context)
     {
         if (Responses.Count == 0)
         {
@@ -264,7 +264,7 @@ internal sealed record Method(
     }
 
     private CodeSnippet UpdateGeneratedResponseCode(
-        Dictionary<string, GeneratedType> context,
+        IGeneratedTypeLookup context,
         Response response,
         CodeSnippet codeSnippet
     )

@@ -14,7 +14,7 @@ internal sealed record Record(
 
     public override string GetTypeName() => Name;
 
-    public CodeSnippet Format(Dictionary<string, GeneratedType> context, GeneratedType? ownerType)
+    public CodeSnippet Format(IGeneratedTypeLookup context, GeneratedType? ownerType)
     {
         var nullableParametersAtTheEnd = GetNonPolymorphicParameters()
             .OrderBy(p => p.DefaultValue is not null);
@@ -75,7 +75,7 @@ internal sealed record Record(
             .WithString($"({parametersString})");
     }
 
-    private CodeSnippet GetPolymorphicAnnotations(Dictionary<string, GeneratedType> context)
+    private CodeSnippet GetPolymorphicAnnotations(IGeneratedTypeLookup context)
     {
         if (PolymorphicInfo is null)
         {

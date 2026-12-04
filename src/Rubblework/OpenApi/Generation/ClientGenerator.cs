@@ -13,7 +13,7 @@ internal static class ClientGenerator
             : $"namespace {model.Namespace};\n";
 
         var generationContext = GenerateContext(openApiDocument);
-        var generatedTypes = generationContext.GetResolvedTypes();
+        var generatedTypes = new GeneratedTypeLookup(generationContext.GetResolvedTypes());
         var formattingContext = new FormattingContext(
             generatedTypes,
             generationContext.GetMethods()

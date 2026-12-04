@@ -11,7 +11,7 @@ internal sealed record Dictionary(GeneratedTypeReference WrappedTypeReference, b
         return $"{GetCollectionType()}<{GetKeyType().GetTypeName()}, {WrappedTypeReference.Name}>";
     }
 
-    public CodeSnippet Format(Dictionary<string, GeneratedType> context, GeneratedType? ownerType)
+    public CodeSnippet Format(IGeneratedTypeLookup context, GeneratedType? ownerType)
     {
         var wrappedType = context[WrappedTypeReference.Name];
 
