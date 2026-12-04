@@ -51,83 +51,79 @@ internal sealed class GenerationContext
 
     private void UpdateBaseRecord()
     {
+        SetBaseRecordsFromDiscriminators();
+        AddImplicitDiscriminatorMappings();
+    }
+
+    private void SetBaseRecordsFromDiscriminators()
+    {
         foreach (var reference in _typeReferences.References)
         {
-            if (
-                reference
-                is not GeneratedTypeReference.ResolvedType
-                {
-                    Type: Record { PolymorphicInfo: not null } parentRecord
-                }
-            )
+            if (!TryGetPolymorphicRecord(reference, out var parentRecord))
             {
                 continue;
             }
 
             foreach (
-                var subTypeResolved in parentRecord.PolymorphicInfo.Subtypes.Select(
-                    generatedTypeReference =>
-                    {
-                        if (!_typeReferences.TryGet(generatedTypeReference.Name, out var subtype))
-                        {
-                            throw new InvalidOperationException(
-                                $"Unresolved type reference for type {generatedTypeReference.Name}"
-                            );
-                        }
-
-                        return subtype;
-                    }
+                var subtype in parentRecord.PolymorphicInfo!.Subtypes.Select(subtypeReference =>
+                    GetRegisteredTypeReference(subtypeReference.Name)
                 )
             )
             {
-                if (
-                    subTypeResolved is GeneratedTypeReference.ResolvedType
-                    {
-                        Type: Record subTypeRecord
-                    }
-                )
+                if (subtype is GeneratedTypeReference.ResolvedType { Type: Record subtypeRecord })
                 {
-                    subTypeRecord.BaseRecord = parentRecord;
+                    subtypeRecord.BaseRecord = parentRecord;
                 }
             }
         }
+    }
 
+    private void AddImplicitDiscriminatorMappings()
+    {
         foreach (var reference in _typeReferences.References)
         {
             if (
                 reference
                 is not GeneratedTypeReference.ResolvedType
                 {
-                    Type: Record { BaseRecord.PolymorphicInfo: not null } subTypeRecord
+                    Type: Record { BaseRecord.PolymorphicInfo: not null } subtypeRecord
                 }
             )
             {
                 continue;
             }
 
-            AddImplicitDiscriminatorMapping(
-                subTypeRecord.BaseRecord.PolymorphicInfo,
-                subTypeRecord.Name
+            SchemaPolymorphism.AddImplicitDiscriminatorMapping(
+                subtypeRecord.BaseRecord.PolymorphicInfo,
+                subtypeRecord.Name
             );
         }
     }
 
-    private static void AddImplicitDiscriminatorMapping(
-        PolymorphicInfo polymorphicInfo,
-        string subtypeName
-    )
+    private GeneratedTypeReference GetRegisteredTypeReference(string name)
     {
-        if (
-            polymorphicInfo.DiscriminatorMapping.ContainsKey(subtypeName)
-            || polymorphicInfo.DiscriminatorMapping.Values.Any(r => r.Name == subtypeName)
-        )
+        if (_typeReferences.TryGet(name, out var reference))
         {
-            return;
+            return reference;
         }
 
-        polymorphicInfo.DiscriminatorMapping.Add(
-            subtypeName,
-            new GeneratedTypeReference.Reference { Name = subtypeName, IsNullable = false }
-        );
+        throw new InvalidOperationException($"Unresolved type reference for type {name}");
+    }
+
+    private static bool TryGetPolymorphicRecord(GeneratedTypeReference reference, out Record record)
+    {
+        if (
+            reference is GeneratedTypeReference.ResolvedType
+            {
+                Type: Record { PolymorphicInfo: not null } polymorphicRecord
+            }
+        )
+        {
+            record = polymorphicRecord;
+            return true;
+        }
+
+        record = null!;
+        return false;
     }
 }
