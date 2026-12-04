@@ -105,11 +105,11 @@ public sealed record Client_HoverEvent_AllOf_1(string targetElementId, int durat
 public sealed record Client_HoverEvent(global::System.DateTimeOffset timestamp, string targetElementId, int durationMs) : Client_publishEventBatchRequest_events();
 public sealed record Client_SubmitEvent_AllOf_1(string formId);
 public sealed record Client_SubmitEvent(global::System.DateTimeOffset timestamp, string formId) : Client_publishEventBatchRequest_events();
-public sealed record Client_publishEventBatchRequest(global::System.Guid batchId, global::System.Collections.Generic.List<Client_publishEventBatchRequest_events> events);
 [global::System.Text.Json.Serialization.JsonPolymorphicAttribute(TypeDiscriminatorPropertyName = "eventType")]
 [global::System.Text.Json.Serialization.JsonDerivedTypeAttribute(typeof(Client_ClickEvent), typeDiscriminator: "ClickEvent")]
 [global::System.Text.Json.Serialization.JsonDerivedTypeAttribute(typeof(Client_HoverEvent), typeDiscriminator: "HoverEvent")]
 [global::System.Text.Json.Serialization.JsonDerivedTypeAttribute(typeof(Client_SubmitEvent), typeDiscriminator: "SubmitEvent")]
 public closed record Client_publishEventBatchRequest_events();
+public sealed record Client_publishEventBatchRequest(global::System.Guid batchId, global::System.Collections.Generic.List<Client_publishEventBatchRequest_events> events);
 
    #nullable restore

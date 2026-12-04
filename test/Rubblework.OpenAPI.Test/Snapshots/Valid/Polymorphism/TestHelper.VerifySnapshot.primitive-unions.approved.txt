@@ -98,7 +98,7 @@ Client_spec.g.cs
 
    }
    
-   public sealed record Client_parseScalarRequest(Client_parseScalarRequest_scalarValue scalarValue);
-public union Client_parseScalarRequest_scalarValue(string, int, double, bool);
+   public union Client_parseScalarRequest_scalarValue(string, int, double, bool);
+public sealed record Client_parseScalarRequest(Client_parseScalarRequest_scalarValue scalarValue);
 
    #nullable restore
