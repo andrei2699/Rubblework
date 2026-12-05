@@ -4,7 +4,22 @@
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <LangVersion>Latest</LangVersion>
     <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+    <PackageId>Rubblework</PackageId>
+    <Description>Strongly typed, compile-time OpenAPI client generator for .NET.</Description>
+    <Authors>Andrei Timar</Authors>
+    <Copyright>Copyright 2026 Andrei Timar</Copyright>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <PackageTags>openapi;source-generator;roslyn;client-generator</PackageTags>
+    <PackageProjectUrl>https://github.com/andrei2699/Rubblework</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/andrei2699/Rubblework</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <None Include="../../LICENSE" Pack="true" PackagePath="/" />
+  </ItemGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="Rubblework.OpenAPI.Test" />
