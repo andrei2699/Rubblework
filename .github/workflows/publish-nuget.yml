@@ -6,7 +6,7 @@ on:
       - "v*"
 
 permissions:
-  contents: read
+  contents: write
   packages: write
 
 jobs:
@@ -30,8 +30,29 @@ jobs:
       - name: Test
         run: dotnet test --solution Rubblework.slnx --configuration Release --no-build
 
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "$GITHUB_REF_NAME" --generate-notes --verify-tag
+
+      - name: Read release notes
+        id: release_notes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          delimiter="$(openssl rand -hex 16)"
+          body="$(gh release view "$GITHUB_REF_NAME" --json body --jq .body)"
+          {
+            printf 'body<<%s\n' "$delimiter"
+            printf '%s\n' "$body"
+            printf '%s\n' "$delimiter"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Pack
-        run: dotnet pack src/Rubblework/Rubblework.csproj --configuration Release --no-build --no-restore --output ./artifacts -p:Version="${GITHUB_REF_NAME#v}" -p:RepositoryCommit="$GITHUB_SHA"
+        env:
+          PackageReleaseNotes: ${{ steps.release_notes.outputs.body }}
+          RepositoryCommit: ${{ github.sha }}
+        run: dotnet pack src/Rubblework/Rubblework.csproj --configuration Release --no-build --no-restore --output ./artifacts -p:Version="${GITHUB_REF_NAME#v}"
 
       - name: Publish to NuGet.org
         run: dotnet nuget push ./artifacts/*.nupkg --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
